@@ -1,0 +1,27 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["category", "priority", "summary", "requirement", "acceptance_criteria", "unclear_points", "risks", "duplicates"],
+  "properties": {
+    "category": {"type": "string", "enum": ["bug", "feature", "docs", "question", "other"]},
+    "priority": {"type": "string", "enum": ["p0", "p1", "p2", "p3"]},
+    "summary": {"type": "string"},
+    "requirement": {"type": "string"},
+    "acceptance_criteria": {"type": "array", "items": {"type": "string"}, "minItems": 1},
+    "unclear_points": {"type": "array", "items": {"type": "string"}},
+    "risks": {"type": "array", "items": {"type": "string"}},
+    "duplicates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["number", "reason", "confidence"],
+        "properties": {
+          "number": {"type": "integer"},
+          "reason": {"type": "string"},
+          "confidence": {"type": "string", "enum": ["high", "medium", "low"]}
+        }
+      }
+    }
+  }
+}

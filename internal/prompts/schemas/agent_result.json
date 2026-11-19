@@ -1,0 +1,30 @@
+{
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["status", "summary", "changes", "tests", "blocked_reason"],
+  "properties": {
+    "status": {"type": "string", "enum": ["done", "blocked"]},
+    "summary": {"type": "string"},
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["path", "description"],
+        "properties": {"path": {"type": "string"}, "description": {"type": "string"}}
+      }
+    },
+    "tests": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["ran", "command", "passed", "output"],
+      "properties": {
+        "ran": {"type": "boolean"},
+        "command": {"type": "string"},
+        "passed": {"type": "boolean"},
+        "output": {"type": "string"}
+      }
+    },
+    "blocked_reason": {"type": "string"}
+  }
+}
