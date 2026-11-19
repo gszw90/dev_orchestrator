@@ -1,6 +1,7 @@
 package workflow
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -47,6 +48,7 @@ type fakeGitHub struct {
 	prs      int
 	merged   bool
 	comments []string
+	ci       string // check run conclusion; "" means success
 }
 
 func (f *fakeGitHub) branchSHA(branch string) string {
@@ -105,7 +107,8 @@ func (f *fakeGitHub) handler() http.Handler {
 		return map[string]any{"sha": "m1", "merged": true}
 	})
 	reply("GET /repos/o/r/commits/{sha}/check-runs", func(*http.Request) any {
-		return map[string]any{"total_count": 1, "check_runs": []any{map[string]any{"name": "ci", "status": "completed", "conclusion": "success"}}}
+		conclusion := cmp.Or(f.ci, "success")
+		return map[string]any{"total_count": 1, "check_runs": []any{map[string]any{"name": "ci", "status": "completed", "conclusion": conclusion}}}
 	})
 	reply("GET /repos/o/r/commits/{sha}/status", func(*http.Request) any { return map[string]any{"state": "success"} })
 	reply("POST /graphql", func(*http.Request) any { return map[string]any{"data": map[string]any{}} })
@@ -381,5 +384,94 @@ func TestSecretInDiffIsBlocked(t *testing.T) {
 	tk := h.expect(AwaitingDecision)
 	if tk.WaitReason != waitSecretLeak || h.gh.branchSHA("ai/issue-1") != "" {
 		t.Fatalf("wait=%s pushed=%s", tk.WaitReason, h.gh.branchSHA("ai/issue-1"))
+	}
+}
+
+// failOnce answers fail on the first review and pass afterwards.
+func failOnce(t *testing.T) string {
+	flag := filepath.Join(t.TempDir(), "reviewed")
+	fail := strings.NewReplacer(`"verdict":"pass"`, `"verdict":"fail"`, `"findings":[]`,
+		`"findings":[{"severity":"high","blocking":true,"title":"t","detail":"d","file":"f","line":1,"suggestion":"s"}]`).Replace(reviewAgent)
+	return script(t, fmt.Sprintf("if [ -f %[1]s ]; then\n%[2]s\nelse\ntouch %[1]s\n%[3]s\nfi", flag, reviewAgent, fail))
+}
+
+func (h *harness) approveRequirement() {
+	h.e.syncAll(h.ctx)
+	h.drain()
+	h.click(h.expect(AwaitingRequirement), actApproveRequirement, owner, nil)
+	h.drain()
+}
+
+func TestReviewFailureAutoFixes(t *testing.T) {
+	h := newHarness(t)
+	h.e.cfg.Workflow.AutoFix = true
+	h.e.cfg.Agents.Providers["review"] = config.AgentProvider{Type: "claude", Command: failOnce(t)}
+	h.approveRequirement()
+	tk := h.expect(AwaitingMerge)
+	if tk.FixCount != 1 || tk.ReviewRounds != 2 {
+		t.Fatalf("fix_count=%d review_rounds=%d", tk.FixCount, tk.ReviewRounds)
+	}
+}
+
+func TestReviewFailureWaitsForOwnerWithoutAutoFix(t *testing.T) {
+	h := newHarness(t)
+	h.e.cfg.Agents.Providers["review"] = config.AgentProvider{Type: "claude", Command: failOnce(t)}
+	h.approveRequirement()
+	tk := h.expect(AwaitingDecision)
+	if tk.WaitReason != waitReviewFailed {
+		t.Fatalf("wait = %s", tk.WaitReason)
+	}
+	if r := h.click(tk, actApproveMerge, owner, nil); r.Toast != "卡片已过期" {
+		t.Fatalf("merge must not be allowed: %+v", r)
+	}
+	h.click(tk, actReReview, owner, nil)
+	h.drain()
+	h.expect(AwaitingMerge)
+}
+
+func TestCIFailureThenOwnerFix(t *testing.T) {
+	h := newHarness(t)
+	h.gh.ci = "failure"
+	h.approveRequirement()
+	tk := h.expect(AwaitingDecision)
+	if tk.WaitReason != waitCIFailed || !strings.Contains(tk.LastError, "ci: failure") {
+		t.Fatalf("wait=%s err=%q", tk.WaitReason, tk.LastError)
+	}
+	h.gh.ci = ""
+	h.click(tk, actAutoFix, owner, nil)
+	h.drain()
+	h.expect(AwaitingMerge)
+}
+
+func TestQuotaPausesUntilContinue(t *testing.T) {
+	h := newHarness(t)
+	dev := h.e.cfg.Agents.Providers["dev"]
+	h.e.cfg.Agents.Providers["dev"] = config.AgentProvider{Type: "codex", Command: script(t, `echo "usage limit reached"; exit 1`)}
+	h.approveRequirement()
+	tk := h.expect(QuotaPaused)
+	if tk.ResumeState != Developing {
+		t.Fatalf("resume = %s", tk.ResumeState)
+	}
+	h.e.cfg.Agents.Providers["dev"] = dev
+	h.click(tk, actContinue, owner, nil)
+	h.drain()
+	h.expect(AwaitingMerge)
+}
+
+func TestTakeoverCompletesWhenPRClosedByHand(t *testing.T) {
+	h := newHarness(t)
+	h.gh.ci = "failure"
+	h.approveRequirement()
+	h.click(h.expect(AwaitingDecision), actTakeover, owner, nil)
+	h.drain()
+	h.expect(Manual)
+	h.gh.mu.Lock()
+	h.gh.merged = true
+	h.gh.mu.Unlock()
+	h.e.now = func() time.Time { return time.Now().Add(2 * time.Minute) }
+	h.drain()
+	tk := h.expect(Completed)
+	if tk.WorkspaceCleanedAt == nil {
+		t.Fatal("immediate policy must clean after a manual merge")
 	}
 }

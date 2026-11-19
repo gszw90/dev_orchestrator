@@ -92,18 +92,7 @@ func (e *Engine) publish(ctx context.Context, t *ent.Task) error {
 	if err != nil {
 		return err
 	}
-	is, err := e.db.Issue.Query().Where(issue.Repo(t.Repo), issue.Number(t.IssueNumber)).Only(ctx)
-	if err != nil {
-		return err
-	}
-	kind := "feat"
-	if req.Analysis.Category == "bug" {
-		kind = "fix"
-	}
-	if err := gitx.CommitAll(ctx, t.WorktreePath, fmt.Sprintf("%s: %s (#%d)", kind, is.Title, t.IssueNumber)); err != nil {
-		return err
-	}
-	head, err := gitx.Head(ctx, t.WorktreePath)
+	head, err := e.commitWork(ctx, t, req)
 	if err != nil {
 		return err
 	}
@@ -133,6 +122,22 @@ func (e *Engine) publish(ctx context.Context, t *ent.Task) error {
 			}
 		})
 	})
+}
+
+// commitWork commits pending agent changes and returns the new HEAD.
+func (e *Engine) commitWork(ctx context.Context, t *ent.Task, req *ent.Requirement) (string, error) {
+	is, err := e.db.Issue.Query().Where(issue.Repo(t.Repo), issue.Number(t.IssueNumber)).Only(ctx)
+	if err != nil {
+		return "", err
+	}
+	kind := "feat"
+	if req.Analysis.Category == "bug" {
+		kind = "fix"
+	}
+	if err := gitx.CommitAll(ctx, t.WorktreePath, fmt.Sprintf("%s: %s (#%d)", kind, is.Title, t.IssueNumber)); err != nil {
+		return "", err
+	}
+	return gitx.Head(ctx, t.WorktreePath)
 }
 
 // push publishes head unless the remote already has it; moved means someone else pushed to the branch.
