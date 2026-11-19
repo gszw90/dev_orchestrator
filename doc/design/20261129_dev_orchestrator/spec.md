@@ -6,6 +6,8 @@
 
 ```text
 dev_orchestrator/
+├── Makefile                        # build / test / lint / generate / run
+├── .golangci.yml                   # lint 配置（跳过生成代码，测试文件不查 errcheck）
 ├── cmd/main.go                     # 参数、装配、信号处理、启动自检
 └── internal/
     ├── config/                 # 加载、展开 ~、校验
@@ -595,7 +597,8 @@ type Finding struct {
 |---|---|
 | `cmd/main.go` | 参数 `-config`、单实例锁、自检、装配、优雅退出 |
 | `internal/config` | 结构体、展开、校验、默认值 |
-| `internal/ent` | ent schema（10 张表）与生成代码 |
+| `internal/ent` | ent schema（10 张表 + `Base` 公共字段/软删除 mixin）与生成代码 |
+| `Makefile`、`.golangci.yml` | 打包、测试、lint、代码生成 |
 | `internal/store` | 打开（WAL、`busy_timeout=5000`、`foreign_keys=ON`、单连接）、ent 自动迁移、事务 |
 | `internal/types` | `IssueAnalysis`、`AgentResult`、`ReviewResult` 及校验 |
 | `internal/workflow` | 状态表、迁移、调度器、步骤 4.4–4.14、卡片动作、同步、清理、outbox 发送器 |
@@ -610,7 +613,12 @@ type Finding struct {
 
 ## 9. 数据库变更
 
-表结构定义在 `internal/ent/schema/*.go`，`go generate ./internal/ent` 生成代码；启动时 `client.Schema.Create` 自动迁移（只加表、加列、加索引，不删）。下列 DDL 为等价结构，供审阅，与 ent 实际生成的差异：每张表多一个自增 `id` 主键（原复合主键改为唯一索引）；时间字段为 `datetime`；JSON 字段为 `json`；不建外键、不用 STRICT。
+表结构定义在 `internal/ent/schema/*.go`，`go generate ./internal/ent` 生成代码；启动时 `client.Schema.Create` 自动迁移（只加表、加列、加索引，不删）。下列 DDL 为等价结构，供审阅，与 ent 实际生成的差异：
+- 每张表都有公共字段（`schema/base.go` 的 `Base` mixin）：自增主键 `id`；`created_at`（创建时自动写入，不可改）；`updated_at`（创建与每次更新自动写入）；`is_del`（软删除标记，默认 false）。业务代码不显式设置这三个字段。
+- 软删除：查询自动过滤 `is_del = true`；`Delete` 被改写为把 `is_del` 置为 true。需要看到已删除数据或物理删除时，用 `schema.IncludeDeleted(ctx)`。
+- `tasks_active_issue` 部分唯一索引条件加上 `is_del = false`，已删除任务不占位；其他唯一索引（如 `issues(repo, number)`）仍包含已删除行。
+- 原复合主键改为唯一索引；时间字段为 `datetime`；JSON 字段为 `json`；不建外键、不用 STRICT。
+- 修改 `internal/ent/schema` 后执行 `make generate` 重新生成。
 
 ```sql
 PRAGMA foreign_keys = ON;
