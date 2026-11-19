@@ -3,8 +3,8 @@
 package ent
 
 import (
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/review"
-	"dev_orchestrator/internal/types"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -40,7 +40,7 @@ type Review struct {
 	// BlockingCount holds the value of the "blocking_count" field.
 	BlockingCount int `json:"blocking_count,omitempty"`
 	// Result holds the value of the "result" field.
-	Result types.ReviewResult `json:"result,omitempty"`
+	Result dto.ReviewResult `json:"result,omitempty"`
 	// AgentRunID holds the value of the "agent_run_id" field.
 	AgentRunID   int `json:"agent_run_id,omitempty"`
 	selectValues sql.SelectValues

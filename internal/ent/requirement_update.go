@@ -4,9 +4,9 @@ package ent
 
 import (
 	"context"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/predicate"
 	"dev_orchestrator/internal/ent/requirement"
-	"dev_orchestrator/internal/types"
 	"errors"
 	"fmt"
 	"time"
@@ -92,13 +92,13 @@ func (_u *RequirementUpdate) AddVersion(v int) *RequirementUpdate {
 }
 
 // SetAnalysis sets the "analysis" field.
-func (_u *RequirementUpdate) SetAnalysis(v types.IssueAnalysis) *RequirementUpdate {
+func (_u *RequirementUpdate) SetAnalysis(v dto.IssueAnalysis) *RequirementUpdate {
 	_u.mutation.SetAnalysis(v)
 	return _u
 }
 
 // SetNillableAnalysis sets the "analysis" field if the given value is not nil.
-func (_u *RequirementUpdate) SetNillableAnalysis(v *types.IssueAnalysis) *RequirementUpdate {
+func (_u *RequirementUpdate) SetNillableAnalysis(v *dto.IssueAnalysis) *RequirementUpdate {
 	if v != nil {
 		_u.SetAnalysis(*v)
 	}
@@ -282,13 +282,13 @@ func (_u *RequirementUpdateOne) AddVersion(v int) *RequirementUpdateOne {
 }
 
 // SetAnalysis sets the "analysis" field.
-func (_u *RequirementUpdateOne) SetAnalysis(v types.IssueAnalysis) *RequirementUpdateOne {
+func (_u *RequirementUpdateOne) SetAnalysis(v dto.IssueAnalysis) *RequirementUpdateOne {
 	_u.mutation.SetAnalysis(v)
 	return _u
 }
 
 // SetNillableAnalysis sets the "analysis" field if the given value is not nil.
-func (_u *RequirementUpdateOne) SetNillableAnalysis(v *types.IssueAnalysis) *RequirementUpdateOne {
+func (_u *RequirementUpdateOne) SetNillableAnalysis(v *dto.IssueAnalysis) *RequirementUpdateOne {
 	if v != nil {
 		_u.SetAnalysis(*v)
 	}

@@ -5,7 +5,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"dev_orchestrator/internal/types"
+	"dev_orchestrator/internal/dto"
 )
 
 // Requirement is one AI-generated requirement version of a task.
@@ -17,7 +17,7 @@ func (Requirement) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("task_id"),
 		field.Int("version"),
-		field.JSON("analysis", types.IssueAnalysis{}),
+		field.JSON("analysis", dto.IssueAnalysis{}),
 		field.Text("feedback").Default(""),
 	}
 }

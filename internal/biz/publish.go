@@ -1,4 +1,4 @@
-package workflow
+package biz
 
 import (
 	"context"
@@ -8,11 +8,11 @@ import (
 	"path/filepath"
 	"strings"
 
-	"dev_orchestrator/internal/agent"
+	"dev_orchestrator/internal/ai/agent"
 	"dev_orchestrator/internal/ent"
 	"dev_orchestrator/internal/ent/issue"
-	"dev_orchestrator/internal/github"
-	"dev_orchestrator/internal/gitx"
+	"dev_orchestrator/internal/platform/git"
+	"dev_orchestrator/internal/platform/github"
 )
 
 // errSecret is a verification failure that must not be retried by the agent.
@@ -45,7 +45,7 @@ func (e *Engine) verify(ctx context.Context, t *ent.Task) error {
 // check returns the first failed verification as a reason, or "" when all pass.
 func (e *Engine) check(ctx context.Context, t *ent.Task) (string, error) {
 	r := e.repo(t)
-	files, err := gitx.ChangedFiles(ctx, t.WorktreePath, r.BaseBranch)
+	files, err := git.ChangedFiles(ctx, t.WorktreePath, r.BaseBranch)
 	if err != nil {
 		return "", err
 	}
@@ -53,7 +53,7 @@ func (e *Engine) check(ctx context.Context, t *ent.Task) (string, error) {
 		return "没有任何代码改动", nil
 	}
 	for _, f := range files {
-		if gitx.Protected(f, e.protected(t)) {
+		if git.Protected(f, e.protected(t)) {
 			return "修改了受保护文件：" + f, nil
 		}
 	}
@@ -65,7 +65,7 @@ func (e *Engine) check(ctx context.Context, t *ent.Task) (string, error) {
 	}
 	testCtx, cancel := context.WithTimeout(ctx, e.cfg.Workflow.TestTimeout)
 	defer cancel()
-	if ok, out := gitx.RunTest(testCtx, t.WorktreePath, r.TestCommand, agent.ScrubEnv(os.Environ())); !ok {
+	if ok, out := git.RunTest(testCtx, t.WorktreePath, r.TestCommand, agent.ScrubEnv(os.Environ())); !ok {
 		return "测试未通过：" + r.TestCommand + "\n" + out, nil
 	}
 	return "", nil
@@ -134,25 +134,25 @@ func (e *Engine) commitWork(ctx context.Context, t *ent.Task, req *ent.Requireme
 	if req.Analysis.Category == "bug" {
 		kind = "fix"
 	}
-	if err := gitx.CommitAll(ctx, t.WorktreePath, fmt.Sprintf("%s: %s (#%d)", kind, is.Title, t.IssueNumber)); err != nil {
+	if err := git.CommitAll(ctx, t.WorktreePath, fmt.Sprintf("%s: %s (#%d)", kind, is.Title, t.IssueNumber)); err != nil {
 		return "", err
 	}
-	return gitx.Head(ctx, t.WorktreePath)
+	return git.Head(ctx, t.WorktreePath)
 }
 
 // push publishes head unless the remote already has it; moved means someone else pushed to the branch.
 func (e *Engine) push(ctx context.Context, t *ent.Task, local, head string) (bool, error) {
-	remote, err := gitx.RemoteSHA(ctx, local, t.Branch)
+	remote, err := git.RemoteSHA(ctx, local, t.Branch)
 	if err != nil || remote == head {
 		return false, err
 	}
 	if remote != "" {
-		ok, err := gitx.Contains(ctx, t.WorktreePath, t.Branch, remote)
+		ok, err := git.Contains(ctx, t.WorktreePath, t.Branch, remote)
 		if err != nil || !ok {
 			return !ok, err
 		}
 	}
-	return false, gitx.Push(ctx, local, t.WorktreePath, t.Branch, remote)
+	return false, git.Push(ctx, local, t.WorktreePath, t.Branch, remote)
 }
 
 // ensurePR finds the branch PR or creates a draft one; created is true on first creation.

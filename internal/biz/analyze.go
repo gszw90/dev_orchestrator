@@ -1,4 +1,4 @@
-package workflow
+package biz
 
 import (
 	"bytes"
@@ -8,13 +8,13 @@ import (
 	"log/slog"
 	"strings"
 
+	"dev_orchestrator/internal/ai/llm"
+	"dev_orchestrator/internal/ai/prompts"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent"
 	"dev_orchestrator/internal/ent/approval"
 	"dev_orchestrator/internal/ent/issue"
 	"dev_orchestrator/internal/ent/requirement"
-	"dev_orchestrator/internal/llm"
-	"dev_orchestrator/internal/prompts"
-	"dev_orchestrator/internal/types"
 )
 
 const duplicateCandidates = 100
@@ -38,13 +38,13 @@ func (e *Engine) analyze(ctx context.Context, t *ent.Task) error {
 	if err != nil {
 		return err
 	}
-	var a types.IssueAnalysis
+	var a dto.IssueAnalysis
 	purpose := "analyze"
 	if data.Feedback != "" {
 		purpose = "revise"
 	}
 	err = e.llm.Complete(ctx, "只输出 JSON。", prompt, func(b []byte) error {
-		a = types.IssueAnalysis{}
+		a = dto.IssueAnalysis{}
 		if err := strictJSON(b, &a); err != nil {
 			return err
 		}

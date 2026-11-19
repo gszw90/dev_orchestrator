@@ -3,7 +3,7 @@
 package issue
 
 import (
-	"dev_orchestrator/internal/types"
+	"dev_orchestrator/internal/dto"
 	"time"
 
 	"entgo.io/ent"
@@ -97,7 +97,7 @@ var (
 	// DefaultLabels holds the default value on creation for the "labels" field.
 	DefaultLabels []string
 	// DefaultComments holds the default value on creation for the "comments" field.
-	DefaultComments []types.Comment
+	DefaultComments []dto.Comment
 )
 
 // OrderOption defines the ordering options for the Issue queries.

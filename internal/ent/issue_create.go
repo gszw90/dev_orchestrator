@@ -4,8 +4,8 @@ package ent
 
 import (
 	"context"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/issue"
-	"dev_orchestrator/internal/types"
 	"errors"
 	"fmt"
 	"time"
@@ -116,7 +116,7 @@ func (_c *IssueCreate) SetLabels(v []string) *IssueCreate {
 }
 
 // SetComments sets the "comments" field.
-func (_c *IssueCreate) SetComments(v []types.Comment) *IssueCreate {
+func (_c *IssueCreate) SetComments(v []dto.Comment) *IssueCreate {
 	_c.mutation.SetComments(v)
 	return _c
 }
@@ -503,7 +503,7 @@ func (u *IssueUpsert) UpdateLabels() *IssueUpsert {
 }
 
 // SetComments sets the "comments" field.
-func (u *IssueUpsert) SetComments(v []types.Comment) *IssueUpsert {
+func (u *IssueUpsert) SetComments(v []dto.Comment) *IssueUpsert {
 	u.Set(issue.FieldComments, v)
 	return u
 }
@@ -729,7 +729,7 @@ func (u *IssueUpsertOne) UpdateLabels() *IssueUpsertOne {
 }
 
 // SetComments sets the "comments" field.
-func (u *IssueUpsertOne) SetComments(v []types.Comment) *IssueUpsertOne {
+func (u *IssueUpsertOne) SetComments(v []dto.Comment) *IssueUpsertOne {
 	return u.Update(func(s *IssueUpsert) {
 		s.SetComments(v)
 	})
@@ -1129,7 +1129,7 @@ func (u *IssueUpsertBulk) UpdateLabels() *IssueUpsertBulk {
 }
 
 // SetComments sets the "comments" field.
-func (u *IssueUpsertBulk) SetComments(v []types.Comment) *IssueUpsertBulk {
+func (u *IssueUpsertBulk) SetComments(v []dto.Comment) *IssueUpsertBulk {
 	return u.Update(func(s *IssueUpsert) {
 		s.SetComments(v)
 	})

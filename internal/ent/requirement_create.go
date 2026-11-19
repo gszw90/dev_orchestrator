@@ -4,8 +4,8 @@ package ent
 
 import (
 	"context"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/requirement"
-	"dev_orchestrator/internal/types"
 	"errors"
 	"fmt"
 	"time"
@@ -78,7 +78,7 @@ func (_c *RequirementCreate) SetVersion(v int) *RequirementCreate {
 }
 
 // SetAnalysis sets the "analysis" field.
-func (_c *RequirementCreate) SetAnalysis(v types.IssueAnalysis) *RequirementCreate {
+func (_c *RequirementCreate) SetAnalysis(v dto.IssueAnalysis) *RequirementCreate {
 	_c.mutation.SetAnalysis(v)
 	return _c
 }
@@ -350,7 +350,7 @@ func (u *RequirementUpsert) AddVersion(v int) *RequirementUpsert {
 }
 
 // SetAnalysis sets the "analysis" field.
-func (u *RequirementUpsert) SetAnalysis(v types.IssueAnalysis) *RequirementUpsert {
+func (u *RequirementUpsert) SetAnalysis(v dto.IssueAnalysis) *RequirementUpsert {
 	u.Set(requirement.FieldAnalysis, v)
 	return u
 }
@@ -489,7 +489,7 @@ func (u *RequirementUpsertOne) UpdateVersion() *RequirementUpsertOne {
 }
 
 // SetAnalysis sets the "analysis" field.
-func (u *RequirementUpsertOne) SetAnalysis(v types.IssueAnalysis) *RequirementUpsertOne {
+func (u *RequirementUpsertOne) SetAnalysis(v dto.IssueAnalysis) *RequirementUpsertOne {
 	return u.Update(func(s *RequirementUpsert) {
 		s.SetAnalysis(v)
 	})
@@ -798,7 +798,7 @@ func (u *RequirementUpsertBulk) UpdateVersion() *RequirementUpsertBulk {
 }
 
 // SetAnalysis sets the "analysis" field.
-func (u *RequirementUpsertBulk) SetAnalysis(v types.IssueAnalysis) *RequirementUpsertBulk {
+func (u *RequirementUpsertBulk) SetAnalysis(v dto.IssueAnalysis) *RequirementUpsertBulk {
 	return u.Update(func(s *RequirementUpsert) {
 		s.SetAnalysis(v)
 	})

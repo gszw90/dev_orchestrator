@@ -1,5 +1,5 @@
-// Package gitx wraps the git CLI for task worktrees.
-package gitx
+// Package git wraps the git CLI for task worktrees.
+package git
 
 import (
 	"bytes"

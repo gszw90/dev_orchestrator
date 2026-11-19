@@ -1,4 +1,4 @@
-package store
+package repo
 
 import (
 	"context"
@@ -6,10 +6,10 @@ import (
 	"testing"
 	"time"
 
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent"
 	"dev_orchestrator/internal/ent/schema"
 	"dev_orchestrator/internal/ent/task"
-	"dev_orchestrator/internal/types"
 )
 
 func open(t *testing.T) *ent.Client {
@@ -58,7 +58,7 @@ func TestOneActiveTaskPerIssue(t *testing.T) {
 
 func TestJSONFieldsRoundTrip(t *testing.T) {
 	ctx, db := context.Background(), open(t)
-	want := types.IssueAnalysis{Summary: "s", AcceptanceCriteria: []string{"a"}}
+	want := dto.IssueAnalysis{Summary: "s", AcceptanceCriteria: []string{"a"}}
 	r, err := db.Requirement.Create().SetTaskID(1).SetVersion(1).SetAnalysis(want).
 		Save(ctx)
 	if err != nil {

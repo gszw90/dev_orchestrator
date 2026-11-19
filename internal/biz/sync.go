@@ -1,4 +1,4 @@
-package workflow
+package biz
 
 import (
 	"context"
@@ -10,11 +10,11 @@ import (
 	gh "github.com/google/go-github/v93/github"
 
 	"dev_orchestrator/internal/config"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent"
 	"dev_orchestrator/internal/ent/issue"
 	"dev_orchestrator/internal/ent/synccursor"
 	"dev_orchestrator/internal/ent/task"
-	"dev_orchestrator/internal/types"
 )
 
 // noAutoCancel states already hand control to GitHub or the owner.
@@ -82,7 +82,7 @@ func (e *Engine) syncIssue(ctx context.Context, repo string, is *gh.Issue) error
 }
 
 // comments refetches comments only when the issue changed since the last sync.
-func (e *Engine) comments(ctx context.Context, repo string, is *gh.Issue) ([]types.Comment, error) {
+func (e *Engine) comments(ctx context.Context, repo string, is *gh.Issue) ([]dto.Comment, error) {
 	old, err := e.db.Issue.Query().Where(issue.Repo(repo), issue.Number(is.GetNumber())).Only(ctx)
 	if err != nil && !ent.IsNotFound(err) {
 		return nil, err
@@ -91,15 +91,15 @@ func (e *Engine) comments(ctx context.Context, repo string, is *gh.Issue) ([]typ
 		return old.Comments, nil
 	}
 	if is.GetComments() == 0 {
-		return []types.Comment{}, nil
+		return []dto.Comment{}, nil
 	}
 	list, err := e.gh.ListComments(ctx, repo, is.GetNumber())
 	if err != nil {
 		return nil, err
 	}
-	out := make([]types.Comment, 0, len(list))
+	out := make([]dto.Comment, 0, len(list))
 	for _, c := range list {
-		out = append(out, types.Comment{Author: c.GetUser().GetLogin(), Body: c.GetBody(), CreatedAt: c.GetCreatedAt().Time})
+		out = append(out, dto.Comment{Author: c.GetUser().GetLogin(), Body: c.GetBody(), CreatedAt: c.GetCreatedAt().Time})
 	}
 	return out, nil
 }

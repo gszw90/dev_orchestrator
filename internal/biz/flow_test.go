@@ -1,4 +1,4 @@
-package workflow
+package biz
 
 import (
 	"cmp"
@@ -17,14 +17,14 @@ import (
 
 	lark "github.com/larksuite/oapi-sdk-go/v3"
 
+	"dev_orchestrator/internal/ai/llm"
 	"dev_orchestrator/internal/config"
 	"dev_orchestrator/internal/ent"
 	"dev_orchestrator/internal/ent/outbox"
 	"dev_orchestrator/internal/ent/task"
-	"dev_orchestrator/internal/feishu"
-	"dev_orchestrator/internal/github"
-	"dev_orchestrator/internal/llm"
-	"dev_orchestrator/internal/store"
+	"dev_orchestrator/internal/platform/feishu"
+	"dev_orchestrator/internal/platform/github"
+	"dev_orchestrator/internal/repo"
 )
 
 const (
@@ -133,7 +133,7 @@ func script(t *testing.T, body string) string {
 	return path
 }
 
-func git(t *testing.T, dir string, args ...string) {
+func gitRun(t *testing.T, dir string, args ...string) {
 	t.Helper()
 	if out, err := exec.Command("git", append([]string{"-C", dir}, args...)...).CombinedOutput(); err != nil {
 		t.Fatalf("git %v: %v\n%s", args, err, out)
@@ -144,12 +144,12 @@ func newHarness(t *testing.T) *harness {
 	ctx := context.Background()
 	dir := t.TempDir()
 	remote, local := filepath.Join(dir, "remote.git"), filepath.Join(dir, "local")
-	git(t, dir, "init", "-q", "--bare", "-b", "main", remote)
-	git(t, dir, "clone", "-q", remote, local)
-	git(t, local, "config", "user.email", "t@t")
-	git(t, local, "config", "user.name", "t")
-	git(t, local, "commit", "-q", "--allow-empty", "-m", "init")
-	git(t, local, "push", "-q", "origin", "main")
+	gitRun(t, dir, "init", "-q", "--bare", "-b", "main", remote)
+	gitRun(t, dir, "clone", "-q", remote, local)
+	gitRun(t, local, "config", "user.email", "t@t")
+	gitRun(t, local, "config", "user.name", "t")
+	gitRun(t, local, "commit", "-q", "--allow-empty", "-m", "init")
+	gitRun(t, local, "push", "-q", "origin", "main")
 
 	fgh := &fakeGitHub{t: t, remote: remote, issue: map[string]any{
 		"number": 1, "title": "Add feature", "body": "please", "state": "open", "comments": 0,
@@ -200,7 +200,7 @@ func newHarness(t *testing.T) *harness {
 			MaxVerifyRetries: 2, TestTimeout: 10 * time.Second, CIPollInterval: time.Minute, CIAbsentGrace: 5 * time.Minute},
 		Feishu: config.Feishu{AppID: "a", AppSecret: "secret-xyz", ChatID: "oc_1", OwnerOpenID: owner},
 	}
-	db, err := store.Open(ctx, cfg.DB.DSN)
+	db, err := repo.Open(ctx, cfg.DB.DSN)
 	if err != nil {
 		t.Fatal(err)
 	}

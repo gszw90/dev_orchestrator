@@ -4,6 +4,7 @@ package ent
 
 import (
 	"context"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/agentrun"
 	"dev_orchestrator/internal/ent/approval"
 	"dev_orchestrator/internal/ent/event"
@@ -15,7 +16,6 @@ import (
 	"dev_orchestrator/internal/ent/review"
 	"dev_orchestrator/internal/ent/synccursor"
 	"dev_orchestrator/internal/ent/task"
-	"dev_orchestrator/internal/types"
 	"errors"
 	"fmt"
 	"sync"
@@ -2941,8 +2941,8 @@ type IssueMutation struct {
 	state          *string
 	labels         *[]string
 	appendlabels   []string
-	comments       *[]types.Comment
-	appendcomments []types.Comment
+	comments       *[]dto.Comment
+	appendcomments []dto.Comment
 	html_url       *string
 	gh_updated_at  *time.Time
 	synced_at      *time.Time
@@ -3446,13 +3446,13 @@ func (m *IssueMutation) ResetLabels() {
 }
 
 // SetComments sets the "comments" field.
-func (m *IssueMutation) SetComments(t []types.Comment) {
-	m.comments = &t
+func (m *IssueMutation) SetComments(d []dto.Comment) {
+	m.comments = &d
 	m.appendcomments = nil
 }
 
 // Comments returns the value of the "comments" field in the mutation.
-func (m *IssueMutation) Comments() (r []types.Comment, exists bool) {
+func (m *IssueMutation) Comments() (r []dto.Comment, exists bool) {
 	v := m.comments
 	if v == nil {
 		return
@@ -3463,7 +3463,7 @@ func (m *IssueMutation) Comments() (r []types.Comment, exists bool) {
 // OldComments returns the old "comments" field's value of the Issue entity.
 // If the Issue object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *IssueMutation) OldComments(ctx context.Context) (v []types.Comment, err error) {
+func (m *IssueMutation) OldComments(ctx context.Context) (v []dto.Comment, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldComments is only allowed on UpdateOne operations")
 	}
@@ -3477,13 +3477,13 @@ func (m *IssueMutation) OldComments(ctx context.Context) (v []types.Comment, err
 	return oldValue.Comments, nil
 }
 
-// AppendComments adds t to the "comments" field.
-func (m *IssueMutation) AppendComments(t []types.Comment) {
-	m.appendcomments = append(m.appendcomments, t...)
+// AppendComments adds d to the "comments" field.
+func (m *IssueMutation) AppendComments(d []dto.Comment) {
+	m.appendcomments = append(m.appendcomments, d...)
 }
 
 // AppendedComments returns the list of values that were appended to the "comments" field in this mutation.
-func (m *IssueMutation) AppendedComments() ([]types.Comment, bool) {
+func (m *IssueMutation) AppendedComments() ([]dto.Comment, bool) {
 	if len(m.appendcomments) == 0 {
 		return nil, false
 	}
@@ -3834,7 +3834,7 @@ func (m *IssueMutation) SetField(name string, value ent.Value) error {
 		m.SetLabels(v)
 		return nil
 	case issue.FieldComments:
-		v, ok := value.([]types.Comment)
+		v, ok := value.([]dto.Comment)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -6074,7 +6074,7 @@ type RequirementMutation struct {
 	addtask_id    *int
 	version       *int
 	addversion    *int
-	analysis      *types.IssueAnalysis
+	analysis      *dto.IssueAnalysis
 	feedback      *string
 	clearedFields map[string]struct{}
 	done          bool
@@ -6401,12 +6401,12 @@ func (m *RequirementMutation) ResetVersion() {
 }
 
 // SetAnalysis sets the "analysis" field.
-func (m *RequirementMutation) SetAnalysis(ta types.IssueAnalysis) {
-	m.analysis = &ta
+func (m *RequirementMutation) SetAnalysis(da dto.IssueAnalysis) {
+	m.analysis = &da
 }
 
 // Analysis returns the value of the "analysis" field in the mutation.
-func (m *RequirementMutation) Analysis() (r types.IssueAnalysis, exists bool) {
+func (m *RequirementMutation) Analysis() (r dto.IssueAnalysis, exists bool) {
 	v := m.analysis
 	if v == nil {
 		return
@@ -6417,7 +6417,7 @@ func (m *RequirementMutation) Analysis() (r types.IssueAnalysis, exists bool) {
 // OldAnalysis returns the old "analysis" field's value of the Requirement entity.
 // If the Requirement object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *RequirementMutation) OldAnalysis(ctx context.Context) (v types.IssueAnalysis, err error) {
+func (m *RequirementMutation) OldAnalysis(ctx context.Context) (v dto.IssueAnalysis, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAnalysis is only allowed on UpdateOne operations")
 	}
@@ -6618,7 +6618,7 @@ func (m *RequirementMutation) SetField(name string, value ent.Value) error {
 		m.SetVersion(v)
 		return nil
 	case requirement.FieldAnalysis:
-		v, ok := value.(types.IssueAnalysis)
+		v, ok := value.(dto.IssueAnalysis)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -6800,7 +6800,7 @@ type ReviewMutation struct {
 	verdict           *string
 	blocking_count    *int
 	addblocking_count *int
-	result            *types.ReviewResult
+	result            *dto.ReviewResult
 	agent_run_id      *int
 	addagent_run_id   *int
 	clearedFields     map[string]struct{}
@@ -7348,12 +7348,12 @@ func (m *ReviewMutation) ResetBlockingCount() {
 }
 
 // SetResult sets the "result" field.
-func (m *ReviewMutation) SetResult(tr types.ReviewResult) {
-	m.result = &tr
+func (m *ReviewMutation) SetResult(dr dto.ReviewResult) {
+	m.result = &dr
 }
 
 // Result returns the value of the "result" field in the mutation.
-func (m *ReviewMutation) Result() (r types.ReviewResult, exists bool) {
+func (m *ReviewMutation) Result() (r dto.ReviewResult, exists bool) {
 	v := m.result
 	if v == nil {
 		return
@@ -7364,7 +7364,7 @@ func (m *ReviewMutation) Result() (r types.ReviewResult, exists bool) {
 // OldResult returns the old "result" field's value of the Review entity.
 // If the Review object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ReviewMutation) OldResult(ctx context.Context) (v types.ReviewResult, err error) {
+func (m *ReviewMutation) OldResult(ctx context.Context) (v dto.ReviewResult, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldResult is only allowed on UpdateOne operations")
 	}
@@ -7655,7 +7655,7 @@ func (m *ReviewMutation) SetField(name string, value ent.Value) error {
 		m.SetBlockingCount(v)
 		return nil
 	case review.FieldResult:
-		v, ok := value.(types.ReviewResult)
+		v, ok := value.(dto.ReviewResult)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

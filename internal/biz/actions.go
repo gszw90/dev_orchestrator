@@ -1,4 +1,4 @@
-package workflow
+package biz
 
 import (
 	"context"
@@ -10,10 +10,10 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent"
 	"dev_orchestrator/internal/ent/task"
-	"dev_orchestrator/internal/feishu"
-	"dev_orchestrator/internal/types"
+	"dev_orchestrator/internal/platform/feishu"
 )
 
 // allowedFrom lists the states each card action may be applied in (spec §5.1).
@@ -105,7 +105,7 @@ func (e *Engine) validate(t *ent.Task, v CardAction, feedback string) error {
 	}
 	switch v.Action {
 	case actApproveMerge:
-		if !types.IsSHA(v.SHA) || v.SHA != t.HeadSha {
+		if !dto.IsSHA(v.SHA) || v.SHA != t.HeadSha {
 			return refusal("卡片已过期：PR 已有新提交")
 		}
 	case actReviseRequirement:

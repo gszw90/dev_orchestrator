@@ -1,5 +1,5 @@
-// Package store opens the database and migrates the ent schema.
-package store
+// Package repo opens the database and migrates the ent schema.
+package repo
 
 import (
 	"context"

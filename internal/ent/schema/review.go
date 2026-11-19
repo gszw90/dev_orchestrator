@@ -5,7 +5,7 @@ import (
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
 
-	"dev_orchestrator/internal/types"
+	"dev_orchestrator/internal/dto"
 )
 
 // Review is one review round bound to a head SHA.
@@ -22,7 +22,7 @@ func (Review) Fields() []ent.Field {
 		field.String("ci_state"),
 		field.String("verdict"),
 		field.Int("blocking_count"),
-		field.JSON("result", types.ReviewResult{}),
+		field.JSON("result", dto.ReviewResult{}),
 		field.Int("agent_run_id"),
 	}
 }

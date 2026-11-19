@@ -1,5 +1,5 @@
-// Package workflow drives tasks from issue intake to merge.
-package workflow
+// Package biz drives tasks from issue intake to merge.
+package biz
 
 import (
 	"context"
@@ -11,13 +11,13 @@ import (
 	"sync"
 	"time"
 
+	"dev_orchestrator/internal/ai/llm"
 	"dev_orchestrator/internal/config"
 	"dev_orchestrator/internal/ent"
 	"dev_orchestrator/internal/ent/task"
-	"dev_orchestrator/internal/feishu"
-	"dev_orchestrator/internal/github"
-	"dev_orchestrator/internal/llm"
-	"dev_orchestrator/internal/store"
+	"dev_orchestrator/internal/platform/feishu"
+	"dev_orchestrator/internal/platform/github"
+	"dev_orchestrator/internal/repo"
 )
 
 // Task states (spec §4.1).
@@ -217,7 +217,7 @@ func (e *Engine) cancelRun(id int) {
 }
 
 func (e *Engine) tx(ctx context.Context, fn func(tx *ent.Tx) error) error {
-	return store.WithTx(ctx, e.db, fn)
+	return repo.WithTx(ctx, e.db, fn)
 }
 
 // schedulable states have a step and are picked up by the scheduler.

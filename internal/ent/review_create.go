@@ -4,8 +4,8 @@ package ent
 
 import (
 	"context"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/review"
-	"dev_orchestrator/internal/types"
 	"errors"
 	"fmt"
 	"time"
@@ -108,7 +108,7 @@ func (_c *ReviewCreate) SetBlockingCount(v int) *ReviewCreate {
 }
 
 // SetResult sets the "result" field.
-func (_c *ReviewCreate) SetResult(v types.ReviewResult) *ReviewCreate {
+func (_c *ReviewCreate) SetResult(v dto.ReviewResult) *ReviewCreate {
 	_c.mutation.SetResult(v)
 	return _c
 }
@@ -475,7 +475,7 @@ func (u *ReviewUpsert) AddBlockingCount(v int) *ReviewUpsert {
 }
 
 // SetResult sets the "result" field.
-func (u *ReviewUpsert) SetResult(v types.ReviewResult) *ReviewUpsert {
+func (u *ReviewUpsert) SetResult(v dto.ReviewResult) *ReviewUpsert {
 	u.Set(review.FieldResult, v)
 	return u
 }
@@ -704,7 +704,7 @@ func (u *ReviewUpsertOne) UpdateBlockingCount() *ReviewUpsertOne {
 }
 
 // SetResult sets the "result" field.
-func (u *ReviewUpsertOne) SetResult(v types.ReviewResult) *ReviewUpsertOne {
+func (u *ReviewUpsertOne) SetResult(v dto.ReviewResult) *ReviewUpsertOne {
 	return u.Update(func(s *ReviewUpsert) {
 		s.SetResult(v)
 	})
@@ -1104,7 +1104,7 @@ func (u *ReviewUpsertBulk) UpdateBlockingCount() *ReviewUpsertBulk {
 }
 
 // SetResult sets the "result" field.
-func (u *ReviewUpsertBulk) SetResult(v types.ReviewResult) *ReviewUpsertBulk {
+func (u *ReviewUpsertBulk) SetResult(v dto.ReviewResult) *ReviewUpsertBulk {
 	return u.Update(func(s *ReviewUpsert) {
 		s.SetResult(v)
 	})

@@ -1,5 +1,5 @@
-// Package types holds structured AI outputs shared by the store, workflow and agent layers.
-package types
+// Package dto holds structured AI outputs shared by the store, workflow and agent layers.
+package dto
 
 import (
 	"errors"

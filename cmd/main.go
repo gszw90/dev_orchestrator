@@ -13,12 +13,12 @@ import (
 	"path/filepath"
 	"syscall"
 
+	"dev_orchestrator/internal/ai/llm"
+	"dev_orchestrator/internal/biz"
 	"dev_orchestrator/internal/config"
-	"dev_orchestrator/internal/feishu"
-	"dev_orchestrator/internal/github"
-	"dev_orchestrator/internal/llm"
-	"dev_orchestrator/internal/store"
-	"dev_orchestrator/internal/workflow"
+	"dev_orchestrator/internal/platform/feishu"
+	"dev_orchestrator/internal/platform/github"
+	"dev_orchestrator/internal/repo"
 )
 
 func main() {
@@ -42,7 +42,7 @@ func run(ctx context.Context, path string) error {
 		return err
 	}
 	defer unlock()
-	db, err := store.Open(ctx, cfg.DB.DSN)
+	db, err := repo.Open(ctx, cfg.DB.DSN)
 	if err != nil {
 		return err
 	}
@@ -59,7 +59,7 @@ func run(ctx context.Context, path string) error {
 		return err
 	}
 	fs := feishu.New(cfg.Feishu)
-	engine := workflow.New(cfg, db, gh, fs, llm.New(cfg.LLM))
+	engine := biz.New(cfg, db, gh, fs, llm.New(cfg.LLM))
 
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()

@@ -3,8 +3,8 @@
 package ent
 
 import (
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/issue"
-	"dev_orchestrator/internal/types"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -40,7 +40,7 @@ type Issue struct {
 	// Labels holds the value of the "labels" field.
 	Labels []string `json:"labels,omitempty"`
 	// Comments holds the value of the "comments" field.
-	Comments []types.Comment `json:"comments,omitempty"`
+	Comments []dto.Comment `json:"comments,omitempty"`
 	// HTMLURL holds the value of the "html_url" field.
 	HTMLURL string `json:"html_url,omitempty"`
 	// GhUpdatedAt holds the value of the "gh_updated_at" field.

@@ -4,9 +4,9 @@ package ent
 
 import (
 	"context"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/issue"
 	"dev_orchestrator/internal/ent/predicate"
-	"dev_orchestrator/internal/types"
 	"errors"
 	"fmt"
 	"time"
@@ -154,13 +154,13 @@ func (_u *IssueUpdate) AppendLabels(v []string) *IssueUpdate {
 }
 
 // SetComments sets the "comments" field.
-func (_u *IssueUpdate) SetComments(v []types.Comment) *IssueUpdate {
+func (_u *IssueUpdate) SetComments(v []dto.Comment) *IssueUpdate {
 	_u.mutation.SetComments(v)
 	return _u
 }
 
 // AppendComments appends value to the "comments" field.
-func (_u *IssueUpdate) AppendComments(v []types.Comment) *IssueUpdate {
+func (_u *IssueUpdate) AppendComments(v []dto.Comment) *IssueUpdate {
 	_u.mutation.AppendComments(v)
 	return _u
 }
@@ -459,13 +459,13 @@ func (_u *IssueUpdateOne) AppendLabels(v []string) *IssueUpdateOne {
 }
 
 // SetComments sets the "comments" field.
-func (_u *IssueUpdateOne) SetComments(v []types.Comment) *IssueUpdateOne {
+func (_u *IssueUpdateOne) SetComments(v []dto.Comment) *IssueUpdateOne {
 	_u.mutation.SetComments(v)
 	return _u
 }
 
 // AppendComments appends value to the "comments" field.
-func (_u *IssueUpdateOne) AppendComments(v []types.Comment) *IssueUpdateOne {
+func (_u *IssueUpdateOne) AppendComments(v []dto.Comment) *IssueUpdateOne {
 	_u.mutation.AppendComments(v)
 	return _u
 }

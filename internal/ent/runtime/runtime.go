@@ -3,6 +3,7 @@
 package runtime
 
 import (
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/agentrun"
 	"dev_orchestrator/internal/ent/approval"
 	"dev_orchestrator/internal/ent/event"
@@ -14,7 +15,6 @@ import (
 	"dev_orchestrator/internal/ent/schema"
 	"dev_orchestrator/internal/ent/synccursor"
 	"dev_orchestrator/internal/ent/task"
-	"dev_orchestrator/internal/types"
 	"time"
 )
 
@@ -149,7 +149,7 @@ func init() {
 	// issueDescComments is the schema descriptor for comments field.
 	issueDescComments := issueFields[7].Descriptor()
 	// issue.DefaultComments holds the default value on creation for the comments field.
-	issue.DefaultComments = issueDescComments.Default.([]types.Comment)
+	issue.DefaultComments = issueDescComments.Default.([]dto.Comment)
 	llmrequestMixin := schema.LLMRequest{}.Mixin()
 	llmrequestMixinHooks0 := llmrequestMixin[0].Hooks()
 	llmrequest.Hooks[0] = llmrequestMixinHooks0[0]

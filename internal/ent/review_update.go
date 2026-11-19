@@ -4,9 +4,9 @@ package ent
 
 import (
 	"context"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/predicate"
 	"dev_orchestrator/internal/ent/review"
-	"dev_orchestrator/internal/types"
 	"errors"
 	"fmt"
 	"time"
@@ -176,13 +176,13 @@ func (_u *ReviewUpdate) AddBlockingCount(v int) *ReviewUpdate {
 }
 
 // SetResult sets the "result" field.
-func (_u *ReviewUpdate) SetResult(v types.ReviewResult) *ReviewUpdate {
+func (_u *ReviewUpdate) SetResult(v dto.ReviewResult) *ReviewUpdate {
 	_u.mutation.SetResult(v)
 	return _u
 }
 
 // SetNillableResult sets the "result" field if the given value is not nil.
-func (_u *ReviewUpdate) SetNillableResult(v *types.ReviewResult) *ReviewUpdate {
+func (_u *ReviewUpdate) SetNillableResult(v *dto.ReviewResult) *ReviewUpdate {
 	if v != nil {
 		_u.SetResult(*v)
 	}
@@ -481,13 +481,13 @@ func (_u *ReviewUpdateOne) AddBlockingCount(v int) *ReviewUpdateOne {
 }
 
 // SetResult sets the "result" field.
-func (_u *ReviewUpdateOne) SetResult(v types.ReviewResult) *ReviewUpdateOne {
+func (_u *ReviewUpdateOne) SetResult(v dto.ReviewResult) *ReviewUpdateOne {
 	_u.mutation.SetResult(v)
 	return _u
 }
 
 // SetNillableResult sets the "result" field if the given value is not nil.
-func (_u *ReviewUpdateOne) SetNillableResult(v *types.ReviewResult) *ReviewUpdateOne {
+func (_u *ReviewUpdateOne) SetNillableResult(v *dto.ReviewResult) *ReviewUpdateOne {
 	if v != nil {
 		_u.SetResult(*v)
 	}

@@ -1,4 +1,4 @@
-package workflow
+package biz
 
 import (
 	"context"
@@ -7,16 +7,16 @@ import (
 	"net/http"
 	"time"
 
-	"dev_orchestrator/internal/agent"
+	"dev_orchestrator/internal/ai/agent"
+	"dev_orchestrator/internal/ai/prompts"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent"
 	"dev_orchestrator/internal/ent/agentrun"
 	"dev_orchestrator/internal/ent/approval"
 	"dev_orchestrator/internal/ent/review"
 	"dev_orchestrator/internal/ent/task"
-	"dev_orchestrator/internal/github"
-	"dev_orchestrator/internal/gitx"
-	"dev_orchestrator/internal/prompts"
-	"dev_orchestrator/internal/types"
+	"dev_orchestrator/internal/platform/git"
+	"dev_orchestrator/internal/platform/github"
 )
 
 const maxDiff = 200 << 10
@@ -44,7 +44,7 @@ func (e *Engine) review(ctx context.Context, t *ent.Task) error {
 	if err != nil {
 		return err
 	}
-	var res types.ReviewResult
+	var res dto.ReviewResult
 	if err := strictJSON(out, &res); err != nil {
 		return fmt.Errorf("parse review result: %w", err)
 	}
@@ -64,7 +64,7 @@ func (e *Engine) review(ctx context.Context, t *ent.Task) error {
 }
 
 // afterReview applies spec §4.9: pass waits for merge approval, fail fixes or asks, uncertain blocks.
-func (e *Engine) afterReview(t *ent.Task, res types.ReviewResult) (string, func(*ent.TaskUpdate)) {
+func (e *Engine) afterReview(t *ent.Task, res dto.ReviewResult) (string, func(*ent.TaskUpdate)) {
 	w := e.cfg.Workflow
 	switch {
 	case res.Verdict == "uncertain":
@@ -91,7 +91,7 @@ func (e *Engine) reviewInput(ctx context.Context, t *ent.Task) (reviewData, erro
 	if err != nil {
 		return reviewData{}, err
 	}
-	diff, err := gitx.Diff(ctx, t.WorktreePath, e.repo(t).BaseBranch)
+	diff, err := git.Diff(ctx, t.WorktreePath, e.repo(t).BaseBranch)
 	if err != nil {
 		return reviewData{}, err
 	}
@@ -263,7 +263,7 @@ func (e *Engine) cleanup(ctx context.Context) {
 
 // clean deletes the worktree and local branch, and the remote branch when deleteRemote.
 func (e *Engine) clean(ctx context.Context, t *ent.Task, deleteRemote bool) error {
-	if err := gitx.RemoveWorktree(ctx, e.repo(t).LocalPath, t.WorktreePath, t.Branch); err != nil {
+	if err := git.RemoveWorktree(ctx, e.repo(t).LocalPath, t.WorktreePath, t.Branch); err != nil {
 		return err
 	}
 	if deleteRemote {

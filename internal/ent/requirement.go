@@ -3,8 +3,8 @@
 package ent
 
 import (
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/requirement"
-	"dev_orchestrator/internal/types"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -30,7 +30,7 @@ type Requirement struct {
 	// Version holds the value of the "version" field.
 	Version int `json:"version,omitempty"`
 	// Analysis holds the value of the "analysis" field.
-	Analysis types.IssueAnalysis `json:"analysis,omitempty"`
+	Analysis dto.IssueAnalysis `json:"analysis,omitempty"`
 	// Feedback holds the value of the "feedback" field.
 	Feedback     string `json:"feedback,omitempty"`
 	selectValues sql.SelectValues

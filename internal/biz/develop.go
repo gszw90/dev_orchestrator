@@ -1,4 +1,4 @@
-package workflow
+package biz
 
 import (
 	"context"
@@ -9,16 +9,16 @@ import (
 	"strings"
 	"time"
 
-	"dev_orchestrator/internal/agent"
+	"dev_orchestrator/internal/ai/agent"
+	"dev_orchestrator/internal/ai/prompts"
 	"dev_orchestrator/internal/config"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent"
 	"dev_orchestrator/internal/ent/agentrun"
 	"dev_orchestrator/internal/ent/issue"
 	"dev_orchestrator/internal/ent/requirement"
 	"dev_orchestrator/internal/ent/review"
-	"dev_orchestrator/internal/gitx"
-	"dev_orchestrator/internal/prompts"
-	"dev_orchestrator/internal/types"
+	"dev_orchestrator/internal/platform/git"
 )
 
 type writeData struct {
@@ -26,7 +26,7 @@ type writeData struct {
 	Issue       *ent.Issue
 	IssueText   string
 	Version     int
-	Analysis    types.IssueAnalysis
+	Analysis    dto.IssueAnalysis
 	TestCommand string
 	Protected   string
 	LastError   string
@@ -86,7 +86,7 @@ func (e *Engine) write(ctx context.Context, t *ent.Task, role, tmpl, problems st
 	if err != nil {
 		return err
 	}
-	var res types.AgentResult
+	var res dto.AgentResult
 	if err := strictJSON(out, &res); err != nil {
 		return fmt.Errorf("parse agent result: %w", err)
 	}
@@ -107,7 +107,7 @@ func (e *Engine) ensureWorktree(ctx context.Context, t *ent.Task) (bool, error) 
 	branch := fmt.Sprintf("ai/issue-%d", t.IssueNumber)
 	wt := filepath.Join(r.WorktreePath, fmt.Sprintf("issue-%d", t.IssueNumber))
 	_, statErr := os.Stat(wt)
-	if err := gitx.EnsureWorktree(ctx, r.LocalPath, wt, branch, r.BaseBranch); err != nil {
+	if err := git.EnsureWorktree(ctx, r.LocalPath, wt, branch, r.BaseBranch); err != nil {
 		return false, err
 	}
 	if t.Branch == branch && t.WorktreePath == wt {
@@ -203,7 +203,7 @@ func (e *Engine) lastSummary(ctx context.Context, t *ent.Task) string {
 	if err != nil || run.Result == nil {
 		return ""
 	}
-	var res types.AgentResult
+	var res dto.AgentResult
 	if err := json.Unmarshal([]byte(*run.Result), &res); err != nil {
 		return ""
 	}
