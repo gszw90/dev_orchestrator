@@ -54,8 +54,7 @@ func (e *Engine) review(ctx context.Context, t *ent.Task) error {
 	return e.tx(ctx, func(tx *ent.Tx) error {
 		err := tx.Review.Create().SetTaskID(t.ID).SetRound(t.ReviewRounds).SetHeadSha(t.HeadSha).
 			SetReqVersion(data.Version).SetCiState(data.CIState).SetVerdict(res.Verdict).
-			SetBlockingCount(res.BlockingCount()).SetResult(res).SetAgentRunID(e.lastRunID(ctx, tx, t)).
-			SetCreatedAt(e.now()).Exec(ctx)
+			SetBlockingCount(res.BlockingCount()).SetResult(res).SetAgentRunID(e.lastRunID(ctx, tx, t)).Exec(ctx)
 		if err != nil {
 			return err
 		}

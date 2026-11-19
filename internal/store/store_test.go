@@ -7,6 +7,8 @@ import (
 	"time"
 
 	"dev_orchestrator/internal/ent"
+	"dev_orchestrator/internal/ent/schema"
+	"dev_orchestrator/internal/ent/task"
 	"dev_orchestrator/internal/types"
 )
 
@@ -34,10 +36,8 @@ func TestOpenIsIdempotent(t *testing.T) {
 
 func TestOneActiveTaskPerIssue(t *testing.T) {
 	ctx, db := context.Background(), open(t)
-	now := time.Now()
 	create := func(state string) error {
-		return db.Task.Create().SetRepo("o/r").SetIssueNumber(1).SetState(state).
-			SetCreatedAt(now).SetUpdatedAt(now).Exec(ctx)
+		return db.Task.Create().SetRepo("o/r").SetIssueNumber(1).SetState(state).Exec(ctx)
 	}
 	if err := create("cancelled"); err != nil {
 		t.Fatal(err)
@@ -48,13 +48,19 @@ func TestOneActiveTaskPerIssue(t *testing.T) {
 	if err := create("developing"); !ent.IsConstraintError(err) {
 		t.Fatalf("second active task: got %v, want constraint error", err)
 	}
+	if _, err := db.Task.Delete().Where(task.State("analyzing")).Exec(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := create("developing"); err != nil {
+		t.Fatalf("soft-deleted task must not block a new one: %v", err)
+	}
 }
 
 func TestJSONFieldsRoundTrip(t *testing.T) {
 	ctx, db := context.Background(), open(t)
 	want := types.IssueAnalysis{Summary: "s", AcceptanceCriteria: []string{"a"}}
 	r, err := db.Requirement.Create().SetTaskID(1).SetVersion(1).SetAnalysis(want).
-		SetCreatedAt(time.Now()).Save(ctx)
+		Save(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -77,5 +83,33 @@ func TestWithTxRollsBack(t *testing.T) {
 	}
 	if n := db.SyncCursor.Query().CountX(ctx); n != 0 {
 		t.Fatalf("rows = %d, want rollback", n)
+	}
+}
+
+func TestTimestampsAreMaintained(t *testing.T) {
+	ctx, db := context.Background(), open(t)
+	c, err := db.SyncCursor.Create().SetRepo("o/r").SetIssuesSince(time.Now()).Save(ctx)
+	if err != nil || c.CreatedAt.IsZero() || c.UpdatedAt.IsZero() {
+		t.Fatalf("timestamps not set: %+v %v", c, err)
+	}
+	time.Sleep(10 * time.Millisecond)
+	u, err := c.Update().SetIssuesSince(time.Now()).Save(ctx)
+	if err != nil || !u.UpdatedAt.After(c.UpdatedAt) || !u.CreatedAt.Equal(c.CreatedAt) {
+		t.Fatalf("update: created %v -> %v, updated %v -> %v, %v", c.CreatedAt, u.CreatedAt, c.UpdatedAt, u.UpdatedAt, err)
+	}
+}
+
+func TestDeleteIsSoft(t *testing.T) {
+	ctx, db := context.Background(), open(t)
+	c := db.SyncCursor.Create().SetRepo("o/r").SetIssuesSince(time.Now()).SaveX(ctx)
+	if err := db.SyncCursor.DeleteOneID(c.ID).Exec(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if n := db.SyncCursor.Query().CountX(ctx); n != 0 {
+		t.Fatalf("deleted row still visible: %d", n)
+	}
+	all := db.SyncCursor.Query().AllX(schema.IncludeDeleted(ctx))
+	if len(all) != 1 || !all[0].IsDel {
+		t.Fatalf("row must remain with is_del=true: %+v", all)
 	}
 }

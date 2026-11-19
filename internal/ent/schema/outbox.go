@@ -9,6 +9,8 @@ import (
 // Outbox holds messages written with state changes and delivered asynchronously.
 type Outbox struct{ ent.Schema }
 
+func (Outbox) Mixin() []ent.Mixin { return []ent.Mixin{Base{}} }
+
 func (Outbox) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("kind"),
@@ -18,7 +20,6 @@ func (Outbox) Fields() []ent.Field {
 		field.Int("attempts").Default(0),
 		field.Time("next_attempt_at"),
 		field.Text("last_error").Default(""),
-		field.Time("created_at"),
 		field.Time("sent_at").Optional().Nillable(),
 	}
 }

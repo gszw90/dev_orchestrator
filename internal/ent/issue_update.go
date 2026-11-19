@@ -30,6 +30,26 @@ func (_u *IssueUpdate) Where(ps ...predicate.Issue) *IssueUpdate {
 	return _u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *IssueUpdate) SetUpdatedAt(v time.Time) *IssueUpdate {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *IssueUpdate) SetIsDel(v bool) *IssueUpdate {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *IssueUpdate) SetNillableIsDel(v *bool) *IssueUpdate {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
+}
+
 // SetRepo sets the "repo" field.
 func (_u *IssueUpdate) SetRepo(v string) *IssueUpdate {
 	_u.mutation.SetRepo(v)
@@ -194,6 +214,9 @@ func (_u *IssueUpdate) Mutation() *IssueMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *IssueUpdate) Save(ctx context.Context) (int, error) {
+	if err := _u.defaults(); err != nil {
+		return 0, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -219,6 +242,18 @@ func (_u *IssueUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *IssueUpdate) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if issue.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized issue.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := issue.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
+}
+
 func (_u *IssueUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(issue.Table, issue.Columns, sqlgraph.NewFieldSpec(issue.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
@@ -227,6 +262,12 @@ func (_u *IssueUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(issue.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(issue.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Repo(); ok {
 		_spec.SetField(issue.FieldRepo, field.TypeString, value)
@@ -292,6 +333,26 @@ type IssueUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *IssueMutation
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *IssueUpdateOne) SetUpdatedAt(v time.Time) *IssueUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *IssueUpdateOne) SetIsDel(v bool) *IssueUpdateOne {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *IssueUpdateOne) SetNillableIsDel(v *bool) *IssueUpdateOne {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
 }
 
 // SetRepo sets the "repo" field.
@@ -471,6 +532,9 @@ func (_u *IssueUpdateOne) Select(field string, fields ...string) *IssueUpdateOne
 
 // Save executes the query and returns the updated Issue entity.
 func (_u *IssueUpdateOne) Save(ctx context.Context) (*Issue, error) {
+	if err := _u.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -494,6 +558,18 @@ func (_u *IssueUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *IssueUpdateOne) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if issue.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized issue.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := issue.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
 }
 
 func (_u *IssueUpdateOne) sqlSave(ctx context.Context) (_node *Issue, err error) {
@@ -521,6 +597,12 @@ func (_u *IssueUpdateOne) sqlSave(ctx context.Context) (_node *Issue, err error)
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(issue.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(issue.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Repo(); ok {
 		_spec.SetField(issue.FieldRepo, field.TypeString, value)

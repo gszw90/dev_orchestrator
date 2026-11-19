@@ -68,7 +68,7 @@ func (e *Engine) HandleAction(ctx context.Context, a feishu.Action) feishu.Reply
 
 func (e *Engine) apply(ctx context.Context, tx *ent.Tx, a feishu.Action, v CardAction, feedback string) (string, error) {
 	err := tx.Event.Create().SetTaskID(v.TaskID).SetKind("card_action").SetSourceID(a.EventID).
-		SetDetail(map[string]any{"action": v.Action}).SetCreatedAt(e.now()).Exec(ctx)
+		SetDetail(map[string]any{"action": v.Action}).Exec(ctx)
 	if ent.IsConstraintError(err) {
 		return "", refusal("该操作已处理")
 	}
@@ -86,8 +86,7 @@ func (e *Engine) apply(ctx context.Context, tx *ent.Tx, a feishu.Action, v CardA
 		return "", err
 	}
 	err = tx.Approval.Create().SetTaskID(t.ID).SetAction(v.Action).SetOperatorOpenID(a.OpenID).
-		SetTaskRev(t.Rev).SetNillableReqVersion(t.ApprovedReqVersion).SetHeadSha(v.SHA).SetInput(feedback).
-		SetCreatedAt(e.now()).Exec(ctx)
+		SetTaskRev(t.Rev).SetNillableReqVersion(t.ApprovedReqVersion).SetHeadSha(v.SHA).SetInput(feedback).Exec(ctx)
 	if err != nil {
 		return "", err
 	}

@@ -28,6 +28,26 @@ func (_u *LLMRequestUpdate) Where(ps ...predicate.LLMRequest) *LLMRequestUpdate 
 	return _u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *LLMRequestUpdate) SetUpdatedAt(v time.Time) *LLMRequestUpdate {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *LLMRequestUpdate) SetIsDel(v bool) *LLMRequestUpdate {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *LLMRequestUpdate) SetNillableIsDel(v *bool) *LLMRequestUpdate {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
+}
+
 // SetTaskID sets the "task_id" field.
 func (_u *LLMRequestUpdate) SetTaskID(v int) *LLMRequestUpdate {
 	_u.mutation.ResetTaskID()
@@ -200,20 +220,6 @@ func (_u *LLMRequestUpdate) SetNillableError(v *string) *LLMRequestUpdate {
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *LLMRequestUpdate) SetCreatedAt(v time.Time) *LLMRequestUpdate {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *LLMRequestUpdate) SetNillableCreatedAt(v *time.Time) *LLMRequestUpdate {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
 // Mutation returns the LLMRequestMutation object of the builder.
 func (_u *LLMRequestUpdate) Mutation() *LLMRequestMutation {
 	return _u.mutation
@@ -221,6 +227,9 @@ func (_u *LLMRequestUpdate) Mutation() *LLMRequestMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *LLMRequestUpdate) Save(ctx context.Context) (int, error) {
+	if err := _u.defaults(); err != nil {
+		return 0, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -246,6 +255,18 @@ func (_u *LLMRequestUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *LLMRequestUpdate) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if llmrequest.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized llmrequest.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := llmrequest.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
+}
+
 func (_u *LLMRequestUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(llmrequest.Table, llmrequest.Columns, sqlgraph.NewFieldSpec(llmrequest.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
@@ -254,6 +275,12 @@ func (_u *LLMRequestUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(llmrequest.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(llmrequest.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.TaskID(); ok {
 		_spec.SetField(llmrequest.FieldTaskID, field.TypeInt, value)
@@ -303,9 +330,6 @@ func (_u *LLMRequestUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 	if value, ok := _u.mutation.Error(); ok {
 		_spec.SetField(llmrequest.FieldError, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(llmrequest.FieldCreatedAt, field.TypeTime, value)
-	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{llmrequest.Label}
@@ -324,6 +348,26 @@ type LLMRequestUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *LLMRequestMutation
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *LLMRequestUpdateOne) SetUpdatedAt(v time.Time) *LLMRequestUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *LLMRequestUpdateOne) SetIsDel(v bool) *LLMRequestUpdateOne {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *LLMRequestUpdateOne) SetNillableIsDel(v *bool) *LLMRequestUpdateOne {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
 }
 
 // SetTaskID sets the "task_id" field.
@@ -498,20 +542,6 @@ func (_u *LLMRequestUpdateOne) SetNillableError(v *string) *LLMRequestUpdateOne 
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *LLMRequestUpdateOne) SetCreatedAt(v time.Time) *LLMRequestUpdateOne {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *LLMRequestUpdateOne) SetNillableCreatedAt(v *time.Time) *LLMRequestUpdateOne {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
 // Mutation returns the LLMRequestMutation object of the builder.
 func (_u *LLMRequestUpdateOne) Mutation() *LLMRequestMutation {
 	return _u.mutation
@@ -532,6 +562,9 @@ func (_u *LLMRequestUpdateOne) Select(field string, fields ...string) *LLMReques
 
 // Save executes the query and returns the updated LLMRequest entity.
 func (_u *LLMRequestUpdateOne) Save(ctx context.Context) (*LLMRequest, error) {
+	if err := _u.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -555,6 +588,18 @@ func (_u *LLMRequestUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *LLMRequestUpdateOne) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if llmrequest.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized llmrequest.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := llmrequest.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
 }
 
 func (_u *LLMRequestUpdateOne) sqlSave(ctx context.Context) (_node *LLMRequest, err error) {
@@ -582,6 +627,12 @@ func (_u *LLMRequestUpdateOne) sqlSave(ctx context.Context) (_node *LLMRequest, 
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(llmrequest.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(llmrequest.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.TaskID(); ok {
 		_spec.SetField(llmrequest.FieldTaskID, field.TypeInt, value)
@@ -630,9 +681,6 @@ func (_u *LLMRequestUpdateOne) sqlSave(ctx context.Context) (_node *LLMRequest, 
 	}
 	if value, ok := _u.mutation.Error(); ok {
 		_spec.SetField(llmrequest.FieldError, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(llmrequest.FieldCreatedAt, field.TypeTime, value)
 	}
 	_node = &LLMRequest{config: _u.config}
 	_spec.Assign = _node.assignValues

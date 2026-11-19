@@ -12,6 +12,9 @@ var (
 	// AgentRunsColumns holds the columns for the "agent_runs" table.
 	AgentRunsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "is_del", Type: field.TypeBool, Default: false},
 		{Name: "task_id", Type: field.TypeInt},
 		{Name: "role", Type: field.TypeString},
 		{Name: "agent", Type: field.TypeString},
@@ -32,13 +35,16 @@ var (
 			{
 				Name:    "agentrun_task_id",
 				Unique:  false,
-				Columns: []*schema.Column{AgentRunsColumns[1]},
+				Columns: []*schema.Column{AgentRunsColumns[4]},
 			},
 		},
 	}
 	// ApprovalsColumns holds the columns for the "approvals" table.
 	ApprovalsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "is_del", Type: field.TypeBool, Default: false},
 		{Name: "task_id", Type: field.TypeInt},
 		{Name: "action", Type: field.TypeString},
 		{Name: "operator_open_id", Type: field.TypeString},
@@ -46,7 +52,6 @@ var (
 		{Name: "req_version", Type: field.TypeInt, Nullable: true},
 		{Name: "head_sha", Type: field.TypeString, Default: ""},
 		{Name: "input", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "created_at", Type: field.TypeTime},
 	}
 	// ApprovalsTable holds the schema information for the "approvals" table.
 	ApprovalsTable = &schema.Table{
@@ -57,20 +62,22 @@ var (
 			{
 				Name:    "approval_task_id_action",
 				Unique:  false,
-				Columns: []*schema.Column{ApprovalsColumns[1], ApprovalsColumns[2]},
+				Columns: []*schema.Column{ApprovalsColumns[4], ApprovalsColumns[5]},
 			},
 		},
 	}
 	// EventsColumns holds the columns for the "events" table.
 	EventsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "is_del", Type: field.TypeBool, Default: false},
 		{Name: "task_id", Type: field.TypeInt, Nullable: true},
 		{Name: "kind", Type: field.TypeString},
 		{Name: "source_id", Type: field.TypeString, Unique: true, Nullable: true},
 		{Name: "from_state", Type: field.TypeString, Default: ""},
 		{Name: "to_state", Type: field.TypeString, Default: ""},
 		{Name: "detail", Type: field.TypeJSON},
-		{Name: "created_at", Type: field.TypeTime},
 	}
 	// EventsTable holds the schema information for the "events" table.
 	EventsTable = &schema.Table{
@@ -81,13 +88,16 @@ var (
 			{
 				Name:    "event_task_id",
 				Unique:  false,
-				Columns: []*schema.Column{EventsColumns[1]},
+				Columns: []*schema.Column{EventsColumns[4]},
 			},
 		},
 	}
 	// IssuesColumns holds the columns for the "issues" table.
 	IssuesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "is_del", Type: field.TypeBool, Default: false},
 		{Name: "repo", Type: field.TypeString},
 		{Name: "number", Type: field.TypeInt},
 		{Name: "title", Type: field.TypeString},
@@ -109,13 +119,16 @@ var (
 			{
 				Name:    "issue_repo_number",
 				Unique:  true,
-				Columns: []*schema.Column{IssuesColumns[1], IssuesColumns[2]},
+				Columns: []*schema.Column{IssuesColumns[4], IssuesColumns[5]},
 			},
 		},
 	}
 	// LlmRequestsColumns holds the columns for the "llm_requests" table.
 	LlmRequestsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "is_del", Type: field.TypeBool, Default: false},
 		{Name: "task_id", Type: field.TypeInt, Nullable: true},
 		{Name: "purpose", Type: field.TypeString},
 		{Name: "provider", Type: field.TypeString},
@@ -125,7 +138,6 @@ var (
 		{Name: "latency_ms", Type: field.TypeInt64},
 		{Name: "status", Type: field.TypeString},
 		{Name: "error", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "created_at", Type: field.TypeTime},
 	}
 	// LlmRequestsTable holds the schema information for the "llm_requests" table.
 	LlmRequestsTable = &schema.Table{
@@ -136,13 +148,16 @@ var (
 			{
 				Name:    "llmrequest_task_id",
 				Unique:  false,
-				Columns: []*schema.Column{LlmRequestsColumns[1]},
+				Columns: []*schema.Column{LlmRequestsColumns[4]},
 			},
 		},
 	}
 	// OutboxesColumns holds the columns for the "outboxes" table.
 	OutboxesColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "is_del", Type: field.TypeBool, Default: false},
 		{Name: "kind", Type: field.TypeString},
 		{Name: "dedupe_key", Type: field.TypeString, Unique: true},
 		{Name: "payload", Type: field.TypeString, Size: 2147483647},
@@ -150,7 +165,6 @@ var (
 		{Name: "attempts", Type: field.TypeInt, Default: 0},
 		{Name: "next_attempt_at", Type: field.TypeTime},
 		{Name: "last_error", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "created_at", Type: field.TypeTime},
 		{Name: "sent_at", Type: field.TypeTime, Nullable: true},
 	}
 	// OutboxesTable holds the schema information for the "outboxes" table.
@@ -162,18 +176,20 @@ var (
 			{
 				Name:    "outbox_status_next_attempt_at",
 				Unique:  false,
-				Columns: []*schema.Column{OutboxesColumns[4], OutboxesColumns[6]},
+				Columns: []*schema.Column{OutboxesColumns[7], OutboxesColumns[9]},
 			},
 		},
 	}
 	// RequirementsColumns holds the columns for the "requirements" table.
 	RequirementsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "is_del", Type: field.TypeBool, Default: false},
 		{Name: "task_id", Type: field.TypeInt},
 		{Name: "version", Type: field.TypeInt},
 		{Name: "analysis", Type: field.TypeJSON},
 		{Name: "feedback", Type: field.TypeString, Size: 2147483647, Default: ""},
-		{Name: "created_at", Type: field.TypeTime},
 	}
 	// RequirementsTable holds the schema information for the "requirements" table.
 	RequirementsTable = &schema.Table{
@@ -184,13 +200,16 @@ var (
 			{
 				Name:    "requirement_task_id_version",
 				Unique:  true,
-				Columns: []*schema.Column{RequirementsColumns[1], RequirementsColumns[2]},
+				Columns: []*schema.Column{RequirementsColumns[4], RequirementsColumns[5]},
 			},
 		},
 	}
 	// ReviewsColumns holds the columns for the "reviews" table.
 	ReviewsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "is_del", Type: field.TypeBool, Default: false},
 		{Name: "task_id", Type: field.TypeInt},
 		{Name: "round", Type: field.TypeInt},
 		{Name: "head_sha", Type: field.TypeString},
@@ -200,7 +219,6 @@ var (
 		{Name: "blocking_count", Type: field.TypeInt},
 		{Name: "result", Type: field.TypeJSON},
 		{Name: "agent_run_id", Type: field.TypeInt},
-		{Name: "created_at", Type: field.TypeTime},
 	}
 	// ReviewsTable holds the schema information for the "reviews" table.
 	ReviewsTable = &schema.Table{
@@ -211,13 +229,16 @@ var (
 			{
 				Name:    "review_task_id_round",
 				Unique:  true,
-				Columns: []*schema.Column{ReviewsColumns[1], ReviewsColumns[2]},
+				Columns: []*schema.Column{ReviewsColumns[4], ReviewsColumns[5]},
 			},
 		},
 	}
 	// SyncCursorsColumns holds the columns for the "sync_cursors" table.
 	SyncCursorsColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "is_del", Type: field.TypeBool, Default: false},
 		{Name: "repo", Type: field.TypeString, Unique: true},
 		{Name: "issues_since", Type: field.TypeTime},
 	}
@@ -230,6 +251,9 @@ var (
 	// TasksColumns holds the columns for the "tasks" table.
 	TasksColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeInt, Increment: true},
+		{Name: "created_at", Type: field.TypeTime},
+		{Name: "updated_at", Type: field.TypeTime},
+		{Name: "is_del", Type: field.TypeBool, Default: false},
 		{Name: "repo", Type: field.TypeString},
 		{Name: "issue_number", Type: field.TypeInt},
 		{Name: "state", Type: field.TypeString},
@@ -251,8 +275,6 @@ var (
 		{Name: "review_rounds", Type: field.TypeInt, Default: 0},
 		{Name: "merge_sha", Type: field.TypeString, Default: ""},
 		{Name: "workspace_cleaned_at", Type: field.TypeTime, Nullable: true},
-		{Name: "created_at", Type: field.TypeTime},
-		{Name: "updated_at", Type: field.TypeTime},
 		{Name: "finished_at", Type: field.TypeTime, Nullable: true},
 	}
 	// TasksTable holds the schema information for the "tasks" table.
@@ -264,15 +286,15 @@ var (
 			{
 				Name:    "tasks_active_issue",
 				Unique:  true,
-				Columns: []*schema.Column{TasksColumns[1], TasksColumns[2]},
+				Columns: []*schema.Column{TasksColumns[4], TasksColumns[5]},
 				Annotation: &entsql.IndexAnnotation{
-					Where: "state NOT IN ('completed', 'rejected', 'skipped', 'cancelled')",
+					Where: "state NOT IN ('completed', 'rejected', 'skipped', 'cancelled') AND is_del = false",
 				},
 			},
 			{
 				Name:    "task_next_run_at",
 				Unique:  false,
-				Columns: []*schema.Column{TasksColumns[5]},
+				Columns: []*schema.Column{TasksColumns[8]},
 			},
 		},
 	}

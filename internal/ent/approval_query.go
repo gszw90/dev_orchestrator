@@ -262,12 +262,12 @@ func (_q *ApprovalQuery) Clone() *ApprovalQuery {
 // Example:
 //
 //	var v []struct {
-//		TaskID int `json:"task_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Approval.Query().
-//		GroupBy(approval.FieldTaskID).
+//		GroupBy(approval.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *ApprovalQuery) GroupBy(field string, fields ...string) *ApprovalGroupBy {
@@ -285,11 +285,11 @@ func (_q *ApprovalQuery) GroupBy(field string, fields ...string) *ApprovalGroupB
 // Example:
 //
 //	var v []struct {
-//		TaskID int `json:"task_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
 //	client.Approval.Query().
-//		Select(approval.FieldTaskID).
+//		Select(approval.FieldCreatedAt).
 //		Scan(ctx, &v)
 func (_q *ApprovalQuery) Select(fields ...string) *ApprovalSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

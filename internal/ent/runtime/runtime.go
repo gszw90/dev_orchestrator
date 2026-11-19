@@ -2,7 +2,365 @@
 
 package runtime
 
-// The schema-stitching logic is generated in dev_orchestrator/internal/ent/runtime.go
+import (
+	"dev_orchestrator/internal/ent/agentrun"
+	"dev_orchestrator/internal/ent/approval"
+	"dev_orchestrator/internal/ent/event"
+	"dev_orchestrator/internal/ent/issue"
+	"dev_orchestrator/internal/ent/llmrequest"
+	"dev_orchestrator/internal/ent/outbox"
+	"dev_orchestrator/internal/ent/requirement"
+	"dev_orchestrator/internal/ent/review"
+	"dev_orchestrator/internal/ent/schema"
+	"dev_orchestrator/internal/ent/synccursor"
+	"dev_orchestrator/internal/ent/task"
+	"dev_orchestrator/internal/types"
+	"time"
+)
+
+// The init function reads all schema descriptors with runtime code
+// (default values, validators, hooks and policies) and stitches it
+// to their package variables.
+func init() {
+	agentrunMixin := schema.AgentRun{}.Mixin()
+	agentrunMixinHooks0 := agentrunMixin[0].Hooks()
+	agentrun.Hooks[0] = agentrunMixinHooks0[0]
+	agentrunMixinInters0 := agentrunMixin[0].Interceptors()
+	agentrun.Interceptors[0] = agentrunMixinInters0[0]
+	agentrunMixinFields0 := agentrunMixin[0].Fields()
+	_ = agentrunMixinFields0
+	agentrunFields := schema.AgentRun{}.Fields()
+	_ = agentrunFields
+	// agentrunDescCreatedAt is the schema descriptor for created_at field.
+	agentrunDescCreatedAt := agentrunMixinFields0[0].Descriptor()
+	// agentrun.DefaultCreatedAt holds the default value on creation for the created_at field.
+	agentrun.DefaultCreatedAt = agentrunDescCreatedAt.Default.(func() time.Time)
+	// agentrunDescUpdatedAt is the schema descriptor for updated_at field.
+	agentrunDescUpdatedAt := agentrunMixinFields0[1].Descriptor()
+	// agentrun.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	agentrun.DefaultUpdatedAt = agentrunDescUpdatedAt.Default.(func() time.Time)
+	// agentrun.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	agentrun.UpdateDefaultUpdatedAt = agentrunDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// agentrunDescIsDel is the schema descriptor for is_del field.
+	agentrunDescIsDel := agentrunMixinFields0[2].Descriptor()
+	// agentrun.DefaultIsDel holds the default value on creation for the is_del field.
+	agentrun.DefaultIsDel = agentrunDescIsDel.Default.(bool)
+	// agentrunDescError is the schema descriptor for error field.
+	agentrunDescError := agentrunFields[7].Descriptor()
+	// agentrun.DefaultError holds the default value on creation for the error field.
+	agentrun.DefaultError = agentrunDescError.Default.(string)
+	approvalMixin := schema.Approval{}.Mixin()
+	approvalMixinHooks0 := approvalMixin[0].Hooks()
+	approval.Hooks[0] = approvalMixinHooks0[0]
+	approvalMixinInters0 := approvalMixin[0].Interceptors()
+	approval.Interceptors[0] = approvalMixinInters0[0]
+	approvalMixinFields0 := approvalMixin[0].Fields()
+	_ = approvalMixinFields0
+	approvalFields := schema.Approval{}.Fields()
+	_ = approvalFields
+	// approvalDescCreatedAt is the schema descriptor for created_at field.
+	approvalDescCreatedAt := approvalMixinFields0[0].Descriptor()
+	// approval.DefaultCreatedAt holds the default value on creation for the created_at field.
+	approval.DefaultCreatedAt = approvalDescCreatedAt.Default.(func() time.Time)
+	// approvalDescUpdatedAt is the schema descriptor for updated_at field.
+	approvalDescUpdatedAt := approvalMixinFields0[1].Descriptor()
+	// approval.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	approval.DefaultUpdatedAt = approvalDescUpdatedAt.Default.(func() time.Time)
+	// approval.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	approval.UpdateDefaultUpdatedAt = approvalDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// approvalDescIsDel is the schema descriptor for is_del field.
+	approvalDescIsDel := approvalMixinFields0[2].Descriptor()
+	// approval.DefaultIsDel holds the default value on creation for the is_del field.
+	approval.DefaultIsDel = approvalDescIsDel.Default.(bool)
+	// approvalDescHeadSha is the schema descriptor for head_sha field.
+	approvalDescHeadSha := approvalFields[5].Descriptor()
+	// approval.DefaultHeadSha holds the default value on creation for the head_sha field.
+	approval.DefaultHeadSha = approvalDescHeadSha.Default.(string)
+	// approvalDescInput is the schema descriptor for input field.
+	approvalDescInput := approvalFields[6].Descriptor()
+	// approval.DefaultInput holds the default value on creation for the input field.
+	approval.DefaultInput = approvalDescInput.Default.(string)
+	eventMixin := schema.Event{}.Mixin()
+	eventMixinHooks0 := eventMixin[0].Hooks()
+	event.Hooks[0] = eventMixinHooks0[0]
+	eventMixinInters0 := eventMixin[0].Interceptors()
+	event.Interceptors[0] = eventMixinInters0[0]
+	eventMixinFields0 := eventMixin[0].Fields()
+	_ = eventMixinFields0
+	eventFields := schema.Event{}.Fields()
+	_ = eventFields
+	// eventDescCreatedAt is the schema descriptor for created_at field.
+	eventDescCreatedAt := eventMixinFields0[0].Descriptor()
+	// event.DefaultCreatedAt holds the default value on creation for the created_at field.
+	event.DefaultCreatedAt = eventDescCreatedAt.Default.(func() time.Time)
+	// eventDescUpdatedAt is the schema descriptor for updated_at field.
+	eventDescUpdatedAt := eventMixinFields0[1].Descriptor()
+	// event.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	event.DefaultUpdatedAt = eventDescUpdatedAt.Default.(func() time.Time)
+	// event.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	event.UpdateDefaultUpdatedAt = eventDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// eventDescIsDel is the schema descriptor for is_del field.
+	eventDescIsDel := eventMixinFields0[2].Descriptor()
+	// event.DefaultIsDel holds the default value on creation for the is_del field.
+	event.DefaultIsDel = eventDescIsDel.Default.(bool)
+	// eventDescFromState is the schema descriptor for from_state field.
+	eventDescFromState := eventFields[3].Descriptor()
+	// event.DefaultFromState holds the default value on creation for the from_state field.
+	event.DefaultFromState = eventDescFromState.Default.(string)
+	// eventDescToState is the schema descriptor for to_state field.
+	eventDescToState := eventFields[4].Descriptor()
+	// event.DefaultToState holds the default value on creation for the to_state field.
+	event.DefaultToState = eventDescToState.Default.(string)
+	// eventDescDetail is the schema descriptor for detail field.
+	eventDescDetail := eventFields[5].Descriptor()
+	// event.DefaultDetail holds the default value on creation for the detail field.
+	event.DefaultDetail = eventDescDetail.Default.(map[string]interface{})
+	issueMixin := schema.Issue{}.Mixin()
+	issueMixinHooks0 := issueMixin[0].Hooks()
+	issue.Hooks[0] = issueMixinHooks0[0]
+	issueMixinInters0 := issueMixin[0].Interceptors()
+	issue.Interceptors[0] = issueMixinInters0[0]
+	issueMixinFields0 := issueMixin[0].Fields()
+	_ = issueMixinFields0
+	issueFields := schema.Issue{}.Fields()
+	_ = issueFields
+	// issueDescCreatedAt is the schema descriptor for created_at field.
+	issueDescCreatedAt := issueMixinFields0[0].Descriptor()
+	// issue.DefaultCreatedAt holds the default value on creation for the created_at field.
+	issue.DefaultCreatedAt = issueDescCreatedAt.Default.(func() time.Time)
+	// issueDescUpdatedAt is the schema descriptor for updated_at field.
+	issueDescUpdatedAt := issueMixinFields0[1].Descriptor()
+	// issue.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	issue.DefaultUpdatedAt = issueDescUpdatedAt.Default.(func() time.Time)
+	// issue.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	issue.UpdateDefaultUpdatedAt = issueDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// issueDescIsDel is the schema descriptor for is_del field.
+	issueDescIsDel := issueMixinFields0[2].Descriptor()
+	// issue.DefaultIsDel holds the default value on creation for the is_del field.
+	issue.DefaultIsDel = issueDescIsDel.Default.(bool)
+	// issueDescBody is the schema descriptor for body field.
+	issueDescBody := issueFields[3].Descriptor()
+	// issue.DefaultBody holds the default value on creation for the body field.
+	issue.DefaultBody = issueDescBody.Default.(string)
+	// issueDescLabels is the schema descriptor for labels field.
+	issueDescLabels := issueFields[6].Descriptor()
+	// issue.DefaultLabels holds the default value on creation for the labels field.
+	issue.DefaultLabels = issueDescLabels.Default.([]string)
+	// issueDescComments is the schema descriptor for comments field.
+	issueDescComments := issueFields[7].Descriptor()
+	// issue.DefaultComments holds the default value on creation for the comments field.
+	issue.DefaultComments = issueDescComments.Default.([]types.Comment)
+	llmrequestMixin := schema.LLMRequest{}.Mixin()
+	llmrequestMixinHooks0 := llmrequestMixin[0].Hooks()
+	llmrequest.Hooks[0] = llmrequestMixinHooks0[0]
+	llmrequestMixinInters0 := llmrequestMixin[0].Interceptors()
+	llmrequest.Interceptors[0] = llmrequestMixinInters0[0]
+	llmrequestMixinFields0 := llmrequestMixin[0].Fields()
+	_ = llmrequestMixinFields0
+	llmrequestFields := schema.LLMRequest{}.Fields()
+	_ = llmrequestFields
+	// llmrequestDescCreatedAt is the schema descriptor for created_at field.
+	llmrequestDescCreatedAt := llmrequestMixinFields0[0].Descriptor()
+	// llmrequest.DefaultCreatedAt holds the default value on creation for the created_at field.
+	llmrequest.DefaultCreatedAt = llmrequestDescCreatedAt.Default.(func() time.Time)
+	// llmrequestDescUpdatedAt is the schema descriptor for updated_at field.
+	llmrequestDescUpdatedAt := llmrequestMixinFields0[1].Descriptor()
+	// llmrequest.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	llmrequest.DefaultUpdatedAt = llmrequestDescUpdatedAt.Default.(func() time.Time)
+	// llmrequest.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	llmrequest.UpdateDefaultUpdatedAt = llmrequestDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// llmrequestDescIsDel is the schema descriptor for is_del field.
+	llmrequestDescIsDel := llmrequestMixinFields0[2].Descriptor()
+	// llmrequest.DefaultIsDel holds the default value on creation for the is_del field.
+	llmrequest.DefaultIsDel = llmrequestDescIsDel.Default.(bool)
+	// llmrequestDescError is the schema descriptor for error field.
+	llmrequestDescError := llmrequestFields[8].Descriptor()
+	// llmrequest.DefaultError holds the default value on creation for the error field.
+	llmrequest.DefaultError = llmrequestDescError.Default.(string)
+	outboxMixin := schema.Outbox{}.Mixin()
+	outboxMixinHooks0 := outboxMixin[0].Hooks()
+	outbox.Hooks[0] = outboxMixinHooks0[0]
+	outboxMixinInters0 := outboxMixin[0].Interceptors()
+	outbox.Interceptors[0] = outboxMixinInters0[0]
+	outboxMixinFields0 := outboxMixin[0].Fields()
+	_ = outboxMixinFields0
+	outboxFields := schema.Outbox{}.Fields()
+	_ = outboxFields
+	// outboxDescCreatedAt is the schema descriptor for created_at field.
+	outboxDescCreatedAt := outboxMixinFields0[0].Descriptor()
+	// outbox.DefaultCreatedAt holds the default value on creation for the created_at field.
+	outbox.DefaultCreatedAt = outboxDescCreatedAt.Default.(func() time.Time)
+	// outboxDescUpdatedAt is the schema descriptor for updated_at field.
+	outboxDescUpdatedAt := outboxMixinFields0[1].Descriptor()
+	// outbox.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	outbox.DefaultUpdatedAt = outboxDescUpdatedAt.Default.(func() time.Time)
+	// outbox.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	outbox.UpdateDefaultUpdatedAt = outboxDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// outboxDescIsDel is the schema descriptor for is_del field.
+	outboxDescIsDel := outboxMixinFields0[2].Descriptor()
+	// outbox.DefaultIsDel holds the default value on creation for the is_del field.
+	outbox.DefaultIsDel = outboxDescIsDel.Default.(bool)
+	// outboxDescStatus is the schema descriptor for status field.
+	outboxDescStatus := outboxFields[3].Descriptor()
+	// outbox.DefaultStatus holds the default value on creation for the status field.
+	outbox.DefaultStatus = outboxDescStatus.Default.(string)
+	// outboxDescAttempts is the schema descriptor for attempts field.
+	outboxDescAttempts := outboxFields[4].Descriptor()
+	// outbox.DefaultAttempts holds the default value on creation for the attempts field.
+	outbox.DefaultAttempts = outboxDescAttempts.Default.(int)
+	// outboxDescLastError is the schema descriptor for last_error field.
+	outboxDescLastError := outboxFields[6].Descriptor()
+	// outbox.DefaultLastError holds the default value on creation for the last_error field.
+	outbox.DefaultLastError = outboxDescLastError.Default.(string)
+	requirementMixin := schema.Requirement{}.Mixin()
+	requirementMixinHooks0 := requirementMixin[0].Hooks()
+	requirement.Hooks[0] = requirementMixinHooks0[0]
+	requirementMixinInters0 := requirementMixin[0].Interceptors()
+	requirement.Interceptors[0] = requirementMixinInters0[0]
+	requirementMixinFields0 := requirementMixin[0].Fields()
+	_ = requirementMixinFields0
+	requirementFields := schema.Requirement{}.Fields()
+	_ = requirementFields
+	// requirementDescCreatedAt is the schema descriptor for created_at field.
+	requirementDescCreatedAt := requirementMixinFields0[0].Descriptor()
+	// requirement.DefaultCreatedAt holds the default value on creation for the created_at field.
+	requirement.DefaultCreatedAt = requirementDescCreatedAt.Default.(func() time.Time)
+	// requirementDescUpdatedAt is the schema descriptor for updated_at field.
+	requirementDescUpdatedAt := requirementMixinFields0[1].Descriptor()
+	// requirement.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	requirement.DefaultUpdatedAt = requirementDescUpdatedAt.Default.(func() time.Time)
+	// requirement.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	requirement.UpdateDefaultUpdatedAt = requirementDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// requirementDescIsDel is the schema descriptor for is_del field.
+	requirementDescIsDel := requirementMixinFields0[2].Descriptor()
+	// requirement.DefaultIsDel holds the default value on creation for the is_del field.
+	requirement.DefaultIsDel = requirementDescIsDel.Default.(bool)
+	// requirementDescFeedback is the schema descriptor for feedback field.
+	requirementDescFeedback := requirementFields[3].Descriptor()
+	// requirement.DefaultFeedback holds the default value on creation for the feedback field.
+	requirement.DefaultFeedback = requirementDescFeedback.Default.(string)
+	reviewMixin := schema.Review{}.Mixin()
+	reviewMixinHooks0 := reviewMixin[0].Hooks()
+	review.Hooks[0] = reviewMixinHooks0[0]
+	reviewMixinInters0 := reviewMixin[0].Interceptors()
+	review.Interceptors[0] = reviewMixinInters0[0]
+	reviewMixinFields0 := reviewMixin[0].Fields()
+	_ = reviewMixinFields0
+	reviewFields := schema.Review{}.Fields()
+	_ = reviewFields
+	// reviewDescCreatedAt is the schema descriptor for created_at field.
+	reviewDescCreatedAt := reviewMixinFields0[0].Descriptor()
+	// review.DefaultCreatedAt holds the default value on creation for the created_at field.
+	review.DefaultCreatedAt = reviewDescCreatedAt.Default.(func() time.Time)
+	// reviewDescUpdatedAt is the schema descriptor for updated_at field.
+	reviewDescUpdatedAt := reviewMixinFields0[1].Descriptor()
+	// review.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	review.DefaultUpdatedAt = reviewDescUpdatedAt.Default.(func() time.Time)
+	// review.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	review.UpdateDefaultUpdatedAt = reviewDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// reviewDescIsDel is the schema descriptor for is_del field.
+	reviewDescIsDel := reviewMixinFields0[2].Descriptor()
+	// review.DefaultIsDel holds the default value on creation for the is_del field.
+	review.DefaultIsDel = reviewDescIsDel.Default.(bool)
+	synccursorMixin := schema.SyncCursor{}.Mixin()
+	synccursorMixinHooks0 := synccursorMixin[0].Hooks()
+	synccursor.Hooks[0] = synccursorMixinHooks0[0]
+	synccursorMixinInters0 := synccursorMixin[0].Interceptors()
+	synccursor.Interceptors[0] = synccursorMixinInters0[0]
+	synccursorMixinFields0 := synccursorMixin[0].Fields()
+	_ = synccursorMixinFields0
+	synccursorFields := schema.SyncCursor{}.Fields()
+	_ = synccursorFields
+	// synccursorDescCreatedAt is the schema descriptor for created_at field.
+	synccursorDescCreatedAt := synccursorMixinFields0[0].Descriptor()
+	// synccursor.DefaultCreatedAt holds the default value on creation for the created_at field.
+	synccursor.DefaultCreatedAt = synccursorDescCreatedAt.Default.(func() time.Time)
+	// synccursorDescUpdatedAt is the schema descriptor for updated_at field.
+	synccursorDescUpdatedAt := synccursorMixinFields0[1].Descriptor()
+	// synccursor.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	synccursor.DefaultUpdatedAt = synccursorDescUpdatedAt.Default.(func() time.Time)
+	// synccursor.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	synccursor.UpdateDefaultUpdatedAt = synccursorDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// synccursorDescIsDel is the schema descriptor for is_del field.
+	synccursorDescIsDel := synccursorMixinFields0[2].Descriptor()
+	// synccursor.DefaultIsDel holds the default value on creation for the is_del field.
+	synccursor.DefaultIsDel = synccursorDescIsDel.Default.(bool)
+	taskMixin := schema.Task{}.Mixin()
+	taskMixinHooks0 := taskMixin[0].Hooks()
+	task.Hooks[0] = taskMixinHooks0[0]
+	taskMixinInters0 := taskMixin[0].Interceptors()
+	task.Interceptors[0] = taskMixinInters0[0]
+	taskMixinFields0 := taskMixin[0].Fields()
+	_ = taskMixinFields0
+	taskFields := schema.Task{}.Fields()
+	_ = taskFields
+	// taskDescCreatedAt is the schema descriptor for created_at field.
+	taskDescCreatedAt := taskMixinFields0[0].Descriptor()
+	// task.DefaultCreatedAt holds the default value on creation for the created_at field.
+	task.DefaultCreatedAt = taskDescCreatedAt.Default.(func() time.Time)
+	// taskDescUpdatedAt is the schema descriptor for updated_at field.
+	taskDescUpdatedAt := taskMixinFields0[1].Descriptor()
+	// task.DefaultUpdatedAt holds the default value on creation for the updated_at field.
+	task.DefaultUpdatedAt = taskDescUpdatedAt.Default.(func() time.Time)
+	// task.UpdateDefaultUpdatedAt holds the default value on update for the updated_at field.
+	task.UpdateDefaultUpdatedAt = taskDescUpdatedAt.UpdateDefault.(func() time.Time)
+	// taskDescIsDel is the schema descriptor for is_del field.
+	taskDescIsDel := taskMixinFields0[2].Descriptor()
+	// task.DefaultIsDel holds the default value on creation for the is_del field.
+	task.DefaultIsDel = taskDescIsDel.Default.(bool)
+	// taskDescRev is the schema descriptor for rev field.
+	taskDescRev := taskFields[3].Descriptor()
+	// task.DefaultRev holds the default value on creation for the rev field.
+	task.DefaultRev = taskDescRev.Default.(int)
+	// taskDescAttempts is the schema descriptor for attempts field.
+	taskDescAttempts := taskFields[5].Descriptor()
+	// task.DefaultAttempts holds the default value on creation for the attempts field.
+	task.DefaultAttempts = taskDescAttempts.Default.(int)
+	// taskDescLastError is the schema descriptor for last_error field.
+	taskDescLastError := taskFields[6].Descriptor()
+	// task.DefaultLastError holds the default value on creation for the last_error field.
+	task.DefaultLastError = taskDescLastError.Default.(string)
+	// taskDescResumeState is the schema descriptor for resume_state field.
+	taskDescResumeState := taskFields[7].Descriptor()
+	// task.DefaultResumeState holds the default value on creation for the resume_state field.
+	task.DefaultResumeState = taskDescResumeState.Default.(string)
+	// taskDescWaitReason is the schema descriptor for wait_reason field.
+	taskDescWaitReason := taskFields[8].Descriptor()
+	// task.DefaultWaitReason holds the default value on creation for the wait_reason field.
+	task.DefaultWaitReason = taskDescWaitReason.Default.(string)
+	// taskDescBranch is the schema descriptor for branch field.
+	taskDescBranch := taskFields[10].Descriptor()
+	// task.DefaultBranch holds the default value on creation for the branch field.
+	task.DefaultBranch = taskDescBranch.Default.(string)
+	// taskDescWorktreePath is the schema descriptor for worktree_path field.
+	taskDescWorktreePath := taskFields[11].Descriptor()
+	// task.DefaultWorktreePath holds the default value on creation for the worktree_path field.
+	task.DefaultWorktreePath = taskDescWorktreePath.Default.(string)
+	// taskDescLastWriter is the schema descriptor for last_writer field.
+	taskDescLastWriter := taskFields[12].Descriptor()
+	// task.DefaultLastWriter holds the default value on creation for the last_writer field.
+	task.DefaultLastWriter = taskDescLastWriter.Default.(string)
+	// taskDescHeadSha is the schema descriptor for head_sha field.
+	taskDescHeadSha := taskFields[14].Descriptor()
+	// task.DefaultHeadSha holds the default value on creation for the head_sha field.
+	task.DefaultHeadSha = taskDescHeadSha.Default.(string)
+	// taskDescVerifyRetries is the schema descriptor for verify_retries field.
+	taskDescVerifyRetries := taskFields[16].Descriptor()
+	// task.DefaultVerifyRetries holds the default value on creation for the verify_retries field.
+	task.DefaultVerifyRetries = taskDescVerifyRetries.Default.(int)
+	// taskDescFixCount is the schema descriptor for fix_count field.
+	taskDescFixCount := taskFields[17].Descriptor()
+	// task.DefaultFixCount holds the default value on creation for the fix_count field.
+	task.DefaultFixCount = taskDescFixCount.Default.(int)
+	// taskDescReviewRounds is the schema descriptor for review_rounds field.
+	taskDescReviewRounds := taskFields[18].Descriptor()
+	// task.DefaultReviewRounds holds the default value on creation for the review_rounds field.
+	task.DefaultReviewRounds = taskDescReviewRounds.Default.(int)
+	// taskDescMergeSha is the schema descriptor for merge_sha field.
+	taskDescMergeSha := taskFields[19].Descriptor()
+	// task.DefaultMergeSha holds the default value on creation for the merge_sha field.
+	task.DefaultMergeSha = taskDescMergeSha.Default.(string)
+}
 
 const (
 	Version = "v0.14.6"                                         // Version of ent codegen.

@@ -19,6 +19,12 @@ type Issue struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID int `json:"id,omitempty"`
+	// CreatedAt holds the value of the "created_at" field.
+	CreatedAt time.Time `json:"created_at,omitempty"`
+	// UpdatedAt holds the value of the "updated_at" field.
+	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// IsDel holds the value of the "is_del" field.
+	IsDel bool `json:"is_del,omitempty"`
 	// Repo holds the value of the "repo" field.
 	Repo string `json:"repo,omitempty"`
 	// Number holds the value of the "number" field.
@@ -51,11 +57,13 @@ func (*Issue) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case issue.FieldLabels, issue.FieldComments:
 			values[i] = new([]byte)
+		case issue.FieldIsDel:
+			values[i] = new(sql.NullBool)
 		case issue.FieldID, issue.FieldNumber:
 			values[i] = new(sql.NullInt64)
 		case issue.FieldRepo, issue.FieldTitle, issue.FieldBody, issue.FieldAuthor, issue.FieldState, issue.FieldHTMLURL:
 			values[i] = new(sql.NullString)
-		case issue.FieldGhUpdatedAt, issue.FieldSyncedAt:
+		case issue.FieldCreatedAt, issue.FieldUpdatedAt, issue.FieldGhUpdatedAt, issue.FieldSyncedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -78,6 +86,24 @@ func (_m *Issue) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int(value.Int64)
+		case issue.FieldCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field created_at", values[i])
+			} else if value.Valid {
+				_m.CreatedAt = value.Time
+			}
+		case issue.FieldUpdatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
+			} else if value.Valid {
+				_m.UpdatedAt = value.Time
+			}
+		case issue.FieldIsDel:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field is_del", values[i])
+			} else if value.Valid {
+				_m.IsDel = value.Bool
+			}
 		case issue.FieldRepo:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field repo", values[i])
@@ -184,6 +210,15 @@ func (_m *Issue) String() string {
 	var builder strings.Builder
 	builder.WriteString("Issue(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("created_at=")
+	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("updated_at=")
+	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("is_del=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IsDel))
+	builder.WriteString(", ")
 	builder.WriteString("repo=")
 	builder.WriteString(_m.Repo)
 	builder.WriteString(", ")

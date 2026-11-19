@@ -43,7 +43,7 @@ func (e *Engine) enqueue(ctx context.Context, tx *ent.Tx, kind, key string, payl
 	}
 	now := e.now()
 	err = tx.Outbox.Create().SetKind(kind).SetDedupeKey(key).SetPayload(string(raw)).
-		SetNextAttemptAt(now).SetCreatedAt(now).Exec(ctx)
+		SetNextAttemptAt(now).Exec(ctx)
 	if ent.IsConstraintError(err) {
 		return nil
 	}

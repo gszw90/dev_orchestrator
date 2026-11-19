@@ -22,6 +22,48 @@ type EventCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *EventCreate) SetCreatedAt(v time.Time) *EventCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *EventCreate) SetNillableCreatedAt(v *time.Time) *EventCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *EventCreate) SetUpdatedAt(v time.Time) *EventCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *EventCreate) SetNillableUpdatedAt(v *time.Time) *EventCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetIsDel sets the "is_del" field.
+func (_c *EventCreate) SetIsDel(v bool) *EventCreate {
+	_c.mutation.SetIsDel(v)
+	return _c
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_c *EventCreate) SetNillableIsDel(v *bool) *EventCreate {
+	if v != nil {
+		_c.SetIsDel(*v)
+	}
+	return _c
+}
+
 // SetTaskID sets the "task_id" field.
 func (_c *EventCreate) SetTaskID(v int) *EventCreate {
 	_c.mutation.SetTaskID(v)
@@ -90,12 +132,6 @@ func (_c *EventCreate) SetDetail(v map[string]interface{}) *EventCreate {
 	return _c
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_c *EventCreate) SetCreatedAt(v time.Time) *EventCreate {
-	_c.mutation.SetCreatedAt(v)
-	return _c
-}
-
 // Mutation returns the EventMutation object of the builder.
 func (_c *EventCreate) Mutation() *EventMutation {
 	return _c.mutation
@@ -103,7 +139,9 @@ func (_c *EventCreate) Mutation() *EventMutation {
 
 // Save creates the Event in the database.
 func (_c *EventCreate) Save(ctx context.Context) (*Event, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -130,7 +168,25 @@ func (_c *EventCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *EventCreate) defaults() {
+func (_c *EventCreate) defaults() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if event.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized event.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
+		v := event.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		if event.DefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized event.DefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := event.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		v := event.DefaultIsDel
+		_c.mutation.SetIsDel(v)
+	}
 	if _, ok := _c.mutation.FromState(); !ok {
 		v := event.DefaultFromState
 		_c.mutation.SetFromState(v)
@@ -143,10 +199,20 @@ func (_c *EventCreate) defaults() {
 		v := event.DefaultDetail
 		_c.mutation.SetDetail(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *EventCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Event.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Event.updated_at"`)}
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		return &ValidationError{Name: "is_del", err: errors.New(`ent: missing required field "Event.is_del"`)}
+	}
 	if _, ok := _c.mutation.Kind(); !ok {
 		return &ValidationError{Name: "kind", err: errors.New(`ent: missing required field "Event.kind"`)}
 	}
@@ -158,9 +224,6 @@ func (_c *EventCreate) check() error {
 	}
 	if _, ok := _c.mutation.Detail(); !ok {
 		return &ValidationError{Name: "detail", err: errors.New(`ent: missing required field "Event.detail"`)}
-	}
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Event.created_at"`)}
 	}
 	return nil
 }
@@ -189,6 +252,18 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 		_spec = sqlgraph.NewCreateSpec(event.Table, sqlgraph.NewFieldSpec(event.FieldID, field.TypeInt))
 	)
 	_spec.OnConflict = _c.conflict
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(event.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(event.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.IsDel(); ok {
+		_spec.SetField(event.FieldIsDel, field.TypeBool, value)
+		_node.IsDel = value
+	}
 	if value, ok := _c.mutation.TaskID(); ok {
 		_spec.SetField(event.FieldTaskID, field.TypeInt, value)
 		_node.TaskID = &value
@@ -213,10 +288,6 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 		_spec.SetField(event.FieldDetail, field.TypeJSON, value)
 		_node.Detail = value
 	}
-	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(event.FieldCreatedAt, field.TypeTime, value)
-		_node.CreatedAt = value
-	}
 	return _node, _spec
 }
 
@@ -224,7 +295,7 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Event.Create().
-//		SetTaskID(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -233,7 +304,7 @@ func (_c *EventCreate) createSpec() (*Event, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.EventUpsert) {
-//			SetTaskID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *EventCreate) OnConflict(opts ...sql.ConflictOption) *EventUpsertOne {
@@ -268,6 +339,30 @@ type (
 		*sql.UpdateSet
 	}
 )
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *EventUpsert) SetUpdatedAt(v time.Time) *EventUpsert {
+	u.Set(event.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *EventUpsert) UpdateUpdatedAt() *EventUpsert {
+	u.SetExcluded(event.FieldUpdatedAt)
+	return u
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *EventUpsert) SetIsDel(v bool) *EventUpsert {
+	u.Set(event.FieldIsDel, v)
+	return u
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *EventUpsert) UpdateIsDel() *EventUpsert {
+	u.SetExcluded(event.FieldIsDel)
+	return u
+}
 
 // SetTaskID sets the "task_id" field.
 func (u *EventUpsert) SetTaskID(v int) *EventUpsert {
@@ -359,18 +454,6 @@ func (u *EventUpsert) UpdateDetail() *EventUpsert {
 	return u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (u *EventUpsert) SetCreatedAt(v time.Time) *EventUpsert {
-	u.Set(event.FieldCreatedAt, v)
-	return u
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *EventUpsert) UpdateCreatedAt() *EventUpsert {
-	u.SetExcluded(event.FieldCreatedAt)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -381,6 +464,11 @@ func (u *EventUpsert) UpdateCreatedAt() *EventUpsert {
 //		Exec(ctx)
 func (u *EventUpsertOne) UpdateNewValues() *EventUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(event.FieldCreatedAt)
+		}
+	}))
 	return u
 }
 
@@ -409,6 +497,34 @@ func (u *EventUpsertOne) Update(set func(*EventUpsert)) *EventUpsertOne {
 		set(&EventUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *EventUpsertOne) SetUpdatedAt(v time.Time) *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *EventUpsertOne) UpdateUpdatedAt() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *EventUpsertOne) SetIsDel(v bool) *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *EventUpsertOne) UpdateIsDel() *EventUpsertOne {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetTaskID sets the "task_id" field.
@@ -513,20 +629,6 @@ func (u *EventUpsertOne) SetDetail(v map[string]interface{}) *EventUpsertOne {
 func (u *EventUpsertOne) UpdateDetail() *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.UpdateDetail()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *EventUpsertOne) SetCreatedAt(v time.Time) *EventUpsertOne {
-	return u.Update(func(s *EventUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *EventUpsertOne) UpdateCreatedAt() *EventUpsertOne {
-	return u.Update(func(s *EventUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 
@@ -665,7 +767,7 @@ func (_c *EventCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.EventUpsert) {
-//			SetTaskID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *EventCreateBulk) OnConflict(opts ...sql.ConflictOption) *EventUpsertBulk {
@@ -704,6 +806,13 @@ type EventUpsertBulk struct {
 //		Exec(ctx)
 func (u *EventUpsertBulk) UpdateNewValues() *EventUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(event.FieldCreatedAt)
+			}
+		}
+	}))
 	return u
 }
 
@@ -732,6 +841,34 @@ func (u *EventUpsertBulk) Update(set func(*EventUpsert)) *EventUpsertBulk {
 		set(&EventUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *EventUpsertBulk) SetUpdatedAt(v time.Time) *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *EventUpsertBulk) UpdateUpdatedAt() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *EventUpsertBulk) SetIsDel(v bool) *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *EventUpsertBulk) UpdateIsDel() *EventUpsertBulk {
+	return u.Update(func(s *EventUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetTaskID sets the "task_id" field.
@@ -836,20 +973,6 @@ func (u *EventUpsertBulk) SetDetail(v map[string]interface{}) *EventUpsertBulk {
 func (u *EventUpsertBulk) UpdateDetail() *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.UpdateDetail()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *EventUpsertBulk) SetCreatedAt(v time.Time) *EventUpsertBulk {
-	return u.Update(func(s *EventUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *EventUpsertBulk) UpdateCreatedAt() *EventUpsertBulk {
-	return u.Update(func(s *EventUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 

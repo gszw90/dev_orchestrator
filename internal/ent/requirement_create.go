@@ -23,6 +23,48 @@ type RequirementCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *RequirementCreate) SetCreatedAt(v time.Time) *RequirementCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *RequirementCreate) SetNillableCreatedAt(v *time.Time) *RequirementCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *RequirementCreate) SetUpdatedAt(v time.Time) *RequirementCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *RequirementCreate) SetNillableUpdatedAt(v *time.Time) *RequirementCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetIsDel sets the "is_del" field.
+func (_c *RequirementCreate) SetIsDel(v bool) *RequirementCreate {
+	_c.mutation.SetIsDel(v)
+	return _c
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_c *RequirementCreate) SetNillableIsDel(v *bool) *RequirementCreate {
+	if v != nil {
+		_c.SetIsDel(*v)
+	}
+	return _c
+}
+
 // SetTaskID sets the "task_id" field.
 func (_c *RequirementCreate) SetTaskID(v int) *RequirementCreate {
 	_c.mutation.SetTaskID(v)
@@ -55,12 +97,6 @@ func (_c *RequirementCreate) SetNillableFeedback(v *string) *RequirementCreate {
 	return _c
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_c *RequirementCreate) SetCreatedAt(v time.Time) *RequirementCreate {
-	_c.mutation.SetCreatedAt(v)
-	return _c
-}
-
 // Mutation returns the RequirementMutation object of the builder.
 func (_c *RequirementCreate) Mutation() *RequirementMutation {
 	return _c.mutation
@@ -68,7 +104,9 @@ func (_c *RequirementCreate) Mutation() *RequirementMutation {
 
 // Save creates the Requirement in the database.
 func (_c *RequirementCreate) Save(ctx context.Context) (*Requirement, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -95,15 +133,43 @@ func (_c *RequirementCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *RequirementCreate) defaults() {
+func (_c *RequirementCreate) defaults() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if requirement.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized requirement.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
+		v := requirement.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		if requirement.DefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized requirement.DefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := requirement.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		v := requirement.DefaultIsDel
+		_c.mutation.SetIsDel(v)
+	}
 	if _, ok := _c.mutation.Feedback(); !ok {
 		v := requirement.DefaultFeedback
 		_c.mutation.SetFeedback(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *RequirementCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Requirement.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Requirement.updated_at"`)}
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		return &ValidationError{Name: "is_del", err: errors.New(`ent: missing required field "Requirement.is_del"`)}
+	}
 	if _, ok := _c.mutation.TaskID(); !ok {
 		return &ValidationError{Name: "task_id", err: errors.New(`ent: missing required field "Requirement.task_id"`)}
 	}
@@ -115,9 +181,6 @@ func (_c *RequirementCreate) check() error {
 	}
 	if _, ok := _c.mutation.Feedback(); !ok {
 		return &ValidationError{Name: "feedback", err: errors.New(`ent: missing required field "Requirement.feedback"`)}
-	}
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Requirement.created_at"`)}
 	}
 	return nil
 }
@@ -146,6 +209,18 @@ func (_c *RequirementCreate) createSpec() (*Requirement, *sqlgraph.CreateSpec) {
 		_spec = sqlgraph.NewCreateSpec(requirement.Table, sqlgraph.NewFieldSpec(requirement.FieldID, field.TypeInt))
 	)
 	_spec.OnConflict = _c.conflict
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(requirement.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(requirement.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.IsDel(); ok {
+		_spec.SetField(requirement.FieldIsDel, field.TypeBool, value)
+		_node.IsDel = value
+	}
 	if value, ok := _c.mutation.TaskID(); ok {
 		_spec.SetField(requirement.FieldTaskID, field.TypeInt, value)
 		_node.TaskID = value
@@ -162,10 +237,6 @@ func (_c *RequirementCreate) createSpec() (*Requirement, *sqlgraph.CreateSpec) {
 		_spec.SetField(requirement.FieldFeedback, field.TypeString, value)
 		_node.Feedback = value
 	}
-	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(requirement.FieldCreatedAt, field.TypeTime, value)
-		_node.CreatedAt = value
-	}
 	return _node, _spec
 }
 
@@ -173,7 +244,7 @@ func (_c *RequirementCreate) createSpec() (*Requirement, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Requirement.Create().
-//		SetTaskID(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -182,7 +253,7 @@ func (_c *RequirementCreate) createSpec() (*Requirement, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.RequirementUpsert) {
-//			SetTaskID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *RequirementCreate) OnConflict(opts ...sql.ConflictOption) *RequirementUpsertOne {
@@ -217,6 +288,30 @@ type (
 		*sql.UpdateSet
 	}
 )
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *RequirementUpsert) SetUpdatedAt(v time.Time) *RequirementUpsert {
+	u.Set(requirement.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *RequirementUpsert) UpdateUpdatedAt() *RequirementUpsert {
+	u.SetExcluded(requirement.FieldUpdatedAt)
+	return u
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *RequirementUpsert) SetIsDel(v bool) *RequirementUpsert {
+	u.Set(requirement.FieldIsDel, v)
+	return u
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *RequirementUpsert) UpdateIsDel() *RequirementUpsert {
+	u.SetExcluded(requirement.FieldIsDel)
+	return u
+}
 
 // SetTaskID sets the "task_id" field.
 func (u *RequirementUpsert) SetTaskID(v int) *RequirementUpsert {
@@ -278,18 +373,6 @@ func (u *RequirementUpsert) UpdateFeedback() *RequirementUpsert {
 	return u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (u *RequirementUpsert) SetCreatedAt(v time.Time) *RequirementUpsert {
-	u.Set(requirement.FieldCreatedAt, v)
-	return u
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *RequirementUpsert) UpdateCreatedAt() *RequirementUpsert {
-	u.SetExcluded(requirement.FieldCreatedAt)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -300,6 +383,11 @@ func (u *RequirementUpsert) UpdateCreatedAt() *RequirementUpsert {
 //		Exec(ctx)
 func (u *RequirementUpsertOne) UpdateNewValues() *RequirementUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(requirement.FieldCreatedAt)
+		}
+	}))
 	return u
 }
 
@@ -328,6 +416,34 @@ func (u *RequirementUpsertOne) Update(set func(*RequirementUpsert)) *Requirement
 		set(&RequirementUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *RequirementUpsertOne) SetUpdatedAt(v time.Time) *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *RequirementUpsertOne) UpdateUpdatedAt() *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *RequirementUpsertOne) SetIsDel(v bool) *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *RequirementUpsertOne) UpdateIsDel() *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetTaskID sets the "task_id" field.
@@ -397,20 +513,6 @@ func (u *RequirementUpsertOne) SetFeedback(v string) *RequirementUpsertOne {
 func (u *RequirementUpsertOne) UpdateFeedback() *RequirementUpsertOne {
 	return u.Update(func(s *RequirementUpsert) {
 		s.UpdateFeedback()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *RequirementUpsertOne) SetCreatedAt(v time.Time) *RequirementUpsertOne {
-	return u.Update(func(s *RequirementUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *RequirementUpsertOne) UpdateCreatedAt() *RequirementUpsertOne {
-	return u.Update(func(s *RequirementUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 
@@ -549,7 +651,7 @@ func (_c *RequirementCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.RequirementUpsert) {
-//			SetTaskID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *RequirementCreateBulk) OnConflict(opts ...sql.ConflictOption) *RequirementUpsertBulk {
@@ -588,6 +690,13 @@ type RequirementUpsertBulk struct {
 //		Exec(ctx)
 func (u *RequirementUpsertBulk) UpdateNewValues() *RequirementUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(requirement.FieldCreatedAt)
+			}
+		}
+	}))
 	return u
 }
 
@@ -616,6 +725,34 @@ func (u *RequirementUpsertBulk) Update(set func(*RequirementUpsert)) *Requiremen
 		set(&RequirementUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *RequirementUpsertBulk) SetUpdatedAt(v time.Time) *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *RequirementUpsertBulk) UpdateUpdatedAt() *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *RequirementUpsertBulk) SetIsDel(v bool) *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *RequirementUpsertBulk) UpdateIsDel() *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetTaskID sets the "task_id" field.
@@ -685,20 +822,6 @@ func (u *RequirementUpsertBulk) SetFeedback(v string) *RequirementUpsertBulk {
 func (u *RequirementUpsertBulk) UpdateFeedback() *RequirementUpsertBulk {
 	return u.Update(func(s *RequirementUpsert) {
 		s.UpdateFeedback()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *RequirementUpsertBulk) SetCreatedAt(v time.Time) *RequirementUpsertBulk {
-	return u.Update(func(s *RequirementUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *RequirementUpsertBulk) UpdateCreatedAt() *RequirementUpsertBulk {
-	return u.Update(func(s *RequirementUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 

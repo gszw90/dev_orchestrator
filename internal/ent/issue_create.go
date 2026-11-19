@@ -23,6 +23,48 @@ type IssueCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *IssueCreate) SetCreatedAt(v time.Time) *IssueCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *IssueCreate) SetNillableCreatedAt(v *time.Time) *IssueCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *IssueCreate) SetUpdatedAt(v time.Time) *IssueCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *IssueCreate) SetNillableUpdatedAt(v *time.Time) *IssueCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetIsDel sets the "is_del" field.
+func (_c *IssueCreate) SetIsDel(v bool) *IssueCreate {
+	_c.mutation.SetIsDel(v)
+	return _c
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_c *IssueCreate) SetNillableIsDel(v *bool) *IssueCreate {
+	if v != nil {
+		_c.SetIsDel(*v)
+	}
+	return _c
+}
+
 // SetRepo sets the "repo" field.
 func (_c *IssueCreate) SetRepo(v string) *IssueCreate {
 	_c.mutation.SetRepo(v)
@@ -104,7 +146,9 @@ func (_c *IssueCreate) Mutation() *IssueMutation {
 
 // Save creates the Issue in the database.
 func (_c *IssueCreate) Save(ctx context.Context) (*Issue, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -131,7 +175,25 @@ func (_c *IssueCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *IssueCreate) defaults() {
+func (_c *IssueCreate) defaults() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if issue.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized issue.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
+		v := issue.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		if issue.DefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized issue.DefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := issue.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		v := issue.DefaultIsDel
+		_c.mutation.SetIsDel(v)
+	}
 	if _, ok := _c.mutation.Body(); !ok {
 		v := issue.DefaultBody
 		_c.mutation.SetBody(v)
@@ -144,10 +206,20 @@ func (_c *IssueCreate) defaults() {
 		v := issue.DefaultComments
 		_c.mutation.SetComments(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *IssueCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Issue.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Issue.updated_at"`)}
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		return &ValidationError{Name: "is_del", err: errors.New(`ent: missing required field "Issue.is_del"`)}
+	}
 	if _, ok := _c.mutation.Repo(); !ok {
 		return &ValidationError{Name: "repo", err: errors.New(`ent: missing required field "Issue.repo"`)}
 	}
@@ -208,6 +280,18 @@ func (_c *IssueCreate) createSpec() (*Issue, *sqlgraph.CreateSpec) {
 		_spec = sqlgraph.NewCreateSpec(issue.Table, sqlgraph.NewFieldSpec(issue.FieldID, field.TypeInt))
 	)
 	_spec.OnConflict = _c.conflict
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(issue.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(issue.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.IsDel(); ok {
+		_spec.SetField(issue.FieldIsDel, field.TypeBool, value)
+		_node.IsDel = value
+	}
 	if value, ok := _c.mutation.Repo(); ok {
 		_spec.SetField(issue.FieldRepo, field.TypeString, value)
 		_node.Repo = value
@@ -259,7 +343,7 @@ func (_c *IssueCreate) createSpec() (*Issue, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Issue.Create().
-//		SetRepo(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -268,7 +352,7 @@ func (_c *IssueCreate) createSpec() (*Issue, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.IssueUpsert) {
-//			SetRepo(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *IssueCreate) OnConflict(opts ...sql.ConflictOption) *IssueUpsertOne {
@@ -303,6 +387,30 @@ type (
 		*sql.UpdateSet
 	}
 )
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *IssueUpsert) SetUpdatedAt(v time.Time) *IssueUpsert {
+	u.Set(issue.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateUpdatedAt() *IssueUpsert {
+	u.SetExcluded(issue.FieldUpdatedAt)
+	return u
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *IssueUpsert) SetIsDel(v bool) *IssueUpsert {
+	u.Set(issue.FieldIsDel, v)
+	return u
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateIsDel() *IssueUpsert {
+	u.SetExcluded(issue.FieldIsDel)
+	return u
+}
 
 // SetRepo sets the "repo" field.
 func (u *IssueUpsert) SetRepo(v string) *IssueUpsert {
@@ -452,6 +560,11 @@ func (u *IssueUpsert) UpdateSyncedAt() *IssueUpsert {
 //		Exec(ctx)
 func (u *IssueUpsertOne) UpdateNewValues() *IssueUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(issue.FieldCreatedAt)
+		}
+	}))
 	return u
 }
 
@@ -480,6 +593,34 @@ func (u *IssueUpsertOne) Update(set func(*IssueUpsert)) *IssueUpsertOne {
 		set(&IssueUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *IssueUpsertOne) SetUpdatedAt(v time.Time) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateUpdatedAt() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *IssueUpsertOne) SetIsDel(v bool) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateIsDel() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetRepo sets the "repo" field.
@@ -778,7 +919,7 @@ func (_c *IssueCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.IssueUpsert) {
-//			SetRepo(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *IssueCreateBulk) OnConflict(opts ...sql.ConflictOption) *IssueUpsertBulk {
@@ -817,6 +958,13 @@ type IssueUpsertBulk struct {
 //		Exec(ctx)
 func (u *IssueUpsertBulk) UpdateNewValues() *IssueUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(issue.FieldCreatedAt)
+			}
+		}
+	}))
 	return u
 }
 
@@ -845,6 +993,34 @@ func (u *IssueUpsertBulk) Update(set func(*IssueUpsert)) *IssueUpsertBulk {
 		set(&IssueUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *IssueUpsertBulk) SetUpdatedAt(v time.Time) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateUpdatedAt() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *IssueUpsertBulk) SetIsDel(v bool) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateIsDel() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetRepo sets the "repo" field.

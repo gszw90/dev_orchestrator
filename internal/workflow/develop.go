@@ -204,6 +204,8 @@ func (e *Engine) lastSummary(ctx context.Context, t *ent.Task) string {
 		return ""
 	}
 	var res types.AgentResult
-	json.Unmarshal([]byte(*run.Result), &res)
+	if err := json.Unmarshal([]byte(*run.Result), &res); err != nil {
+		return ""
+	}
 	return res.Summary
 }

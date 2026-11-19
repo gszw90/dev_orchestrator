@@ -29,6 +29,26 @@ func (_u *ReviewUpdate) Where(ps ...predicate.Review) *ReviewUpdate {
 	return _u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *ReviewUpdate) SetUpdatedAt(v time.Time) *ReviewUpdate {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *ReviewUpdate) SetIsDel(v bool) *ReviewUpdate {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *ReviewUpdate) SetNillableIsDel(v *bool) *ReviewUpdate {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
+}
+
 // SetTaskID sets the "task_id" field.
 func (_u *ReviewUpdate) SetTaskID(v int) *ReviewUpdate {
 	_u.mutation.ResetTaskID()
@@ -190,20 +210,6 @@ func (_u *ReviewUpdate) AddAgentRunID(v int) *ReviewUpdate {
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *ReviewUpdate) SetCreatedAt(v time.Time) *ReviewUpdate {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *ReviewUpdate) SetNillableCreatedAt(v *time.Time) *ReviewUpdate {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
 // Mutation returns the ReviewMutation object of the builder.
 func (_u *ReviewUpdate) Mutation() *ReviewMutation {
 	return _u.mutation
@@ -211,6 +217,9 @@ func (_u *ReviewUpdate) Mutation() *ReviewMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *ReviewUpdate) Save(ctx context.Context) (int, error) {
+	if err := _u.defaults(); err != nil {
+		return 0, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -236,6 +245,18 @@ func (_u *ReviewUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *ReviewUpdate) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if review.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized review.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := review.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
+}
+
 func (_u *ReviewUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(review.Table, review.Columns, sqlgraph.NewFieldSpec(review.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
@@ -244,6 +265,12 @@ func (_u *ReviewUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(review.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(review.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.TaskID(); ok {
 		_spec.SetField(review.FieldTaskID, field.TypeInt, value)
@@ -287,9 +314,6 @@ func (_u *ReviewUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.AddedAgentRunID(); ok {
 		_spec.AddField(review.FieldAgentRunID, field.TypeInt, value)
 	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(review.FieldCreatedAt, field.TypeTime, value)
-	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{review.Label}
@@ -308,6 +332,26 @@ type ReviewUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *ReviewMutation
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *ReviewUpdateOne) SetUpdatedAt(v time.Time) *ReviewUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *ReviewUpdateOne) SetIsDel(v bool) *ReviewUpdateOne {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *ReviewUpdateOne) SetNillableIsDel(v *bool) *ReviewUpdateOne {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
 }
 
 // SetTaskID sets the "task_id" field.
@@ -471,20 +515,6 @@ func (_u *ReviewUpdateOne) AddAgentRunID(v int) *ReviewUpdateOne {
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *ReviewUpdateOne) SetCreatedAt(v time.Time) *ReviewUpdateOne {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *ReviewUpdateOne) SetNillableCreatedAt(v *time.Time) *ReviewUpdateOne {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
 // Mutation returns the ReviewMutation object of the builder.
 func (_u *ReviewUpdateOne) Mutation() *ReviewMutation {
 	return _u.mutation
@@ -505,6 +535,9 @@ func (_u *ReviewUpdateOne) Select(field string, fields ...string) *ReviewUpdateO
 
 // Save executes the query and returns the updated Review entity.
 func (_u *ReviewUpdateOne) Save(ctx context.Context) (*Review, error) {
+	if err := _u.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -528,6 +561,18 @@ func (_u *ReviewUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *ReviewUpdateOne) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if review.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized review.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := review.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
 }
 
 func (_u *ReviewUpdateOne) sqlSave(ctx context.Context) (_node *Review, err error) {
@@ -555,6 +600,12 @@ func (_u *ReviewUpdateOne) sqlSave(ctx context.Context) (_node *Review, err erro
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(review.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(review.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.TaskID(); ok {
 		_spec.SetField(review.FieldTaskID, field.TypeInt, value)
@@ -597,9 +648,6 @@ func (_u *ReviewUpdateOne) sqlSave(ctx context.Context) (_node *Review, err erro
 	}
 	if value, ok := _u.mutation.AddedAgentRunID(); ok {
 		_spec.AddField(review.FieldAgentRunID, field.TypeInt, value)
-	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(review.FieldCreatedAt, field.TypeTime, value)
 	}
 	_node = &Review{config: _u.config}
 	_spec.Assign = _node.assignValues

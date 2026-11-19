@@ -22,6 +22,48 @@ type OutboxCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *OutboxCreate) SetCreatedAt(v time.Time) *OutboxCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *OutboxCreate) SetNillableCreatedAt(v *time.Time) *OutboxCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *OutboxCreate) SetUpdatedAt(v time.Time) *OutboxCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *OutboxCreate) SetNillableUpdatedAt(v *time.Time) *OutboxCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetIsDel sets the "is_del" field.
+func (_c *OutboxCreate) SetIsDel(v bool) *OutboxCreate {
+	_c.mutation.SetIsDel(v)
+	return _c
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_c *OutboxCreate) SetNillableIsDel(v *bool) *OutboxCreate {
+	if v != nil {
+		_c.SetIsDel(*v)
+	}
+	return _c
+}
+
 // SetKind sets the "kind" field.
 func (_c *OutboxCreate) SetKind(v string) *OutboxCreate {
 	_c.mutation.SetKind(v)
@@ -88,12 +130,6 @@ func (_c *OutboxCreate) SetNillableLastError(v *string) *OutboxCreate {
 	return _c
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_c *OutboxCreate) SetCreatedAt(v time.Time) *OutboxCreate {
-	_c.mutation.SetCreatedAt(v)
-	return _c
-}
-
 // SetSentAt sets the "sent_at" field.
 func (_c *OutboxCreate) SetSentAt(v time.Time) *OutboxCreate {
 	_c.mutation.SetSentAt(v)
@@ -115,7 +151,9 @@ func (_c *OutboxCreate) Mutation() *OutboxMutation {
 
 // Save creates the Outbox in the database.
 func (_c *OutboxCreate) Save(ctx context.Context) (*Outbox, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -142,7 +180,25 @@ func (_c *OutboxCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *OutboxCreate) defaults() {
+func (_c *OutboxCreate) defaults() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if outbox.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized outbox.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
+		v := outbox.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		if outbox.DefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized outbox.DefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := outbox.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		v := outbox.DefaultIsDel
+		_c.mutation.SetIsDel(v)
+	}
 	if _, ok := _c.mutation.Status(); !ok {
 		v := outbox.DefaultStatus
 		_c.mutation.SetStatus(v)
@@ -155,10 +211,20 @@ func (_c *OutboxCreate) defaults() {
 		v := outbox.DefaultLastError
 		_c.mutation.SetLastError(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *OutboxCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Outbox.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Outbox.updated_at"`)}
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		return &ValidationError{Name: "is_del", err: errors.New(`ent: missing required field "Outbox.is_del"`)}
+	}
 	if _, ok := _c.mutation.Kind(); !ok {
 		return &ValidationError{Name: "kind", err: errors.New(`ent: missing required field "Outbox.kind"`)}
 	}
@@ -179,9 +245,6 @@ func (_c *OutboxCreate) check() error {
 	}
 	if _, ok := _c.mutation.LastError(); !ok {
 		return &ValidationError{Name: "last_error", err: errors.New(`ent: missing required field "Outbox.last_error"`)}
-	}
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Outbox.created_at"`)}
 	}
 	return nil
 }
@@ -210,6 +273,18 @@ func (_c *OutboxCreate) createSpec() (*Outbox, *sqlgraph.CreateSpec) {
 		_spec = sqlgraph.NewCreateSpec(outbox.Table, sqlgraph.NewFieldSpec(outbox.FieldID, field.TypeInt))
 	)
 	_spec.OnConflict = _c.conflict
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(outbox.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(outbox.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.IsDel(); ok {
+		_spec.SetField(outbox.FieldIsDel, field.TypeBool, value)
+		_node.IsDel = value
+	}
 	if value, ok := _c.mutation.Kind(); ok {
 		_spec.SetField(outbox.FieldKind, field.TypeString, value)
 		_node.Kind = value
@@ -238,10 +313,6 @@ func (_c *OutboxCreate) createSpec() (*Outbox, *sqlgraph.CreateSpec) {
 		_spec.SetField(outbox.FieldLastError, field.TypeString, value)
 		_node.LastError = value
 	}
-	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(outbox.FieldCreatedAt, field.TypeTime, value)
-		_node.CreatedAt = value
-	}
 	if value, ok := _c.mutation.SentAt(); ok {
 		_spec.SetField(outbox.FieldSentAt, field.TypeTime, value)
 		_node.SentAt = &value
@@ -253,7 +324,7 @@ func (_c *OutboxCreate) createSpec() (*Outbox, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Outbox.Create().
-//		SetKind(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -262,7 +333,7 @@ func (_c *OutboxCreate) createSpec() (*Outbox, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.OutboxUpsert) {
-//			SetKind(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *OutboxCreate) OnConflict(opts ...sql.ConflictOption) *OutboxUpsertOne {
@@ -297,6 +368,30 @@ type (
 		*sql.UpdateSet
 	}
 )
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *OutboxUpsert) SetUpdatedAt(v time.Time) *OutboxUpsert {
+	u.Set(outbox.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *OutboxUpsert) UpdateUpdatedAt() *OutboxUpsert {
+	u.SetExcluded(outbox.FieldUpdatedAt)
+	return u
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *OutboxUpsert) SetIsDel(v bool) *OutboxUpsert {
+	u.Set(outbox.FieldIsDel, v)
+	return u
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *OutboxUpsert) UpdateIsDel() *OutboxUpsert {
+	u.SetExcluded(outbox.FieldIsDel)
+	return u
+}
 
 // SetKind sets the "kind" field.
 func (u *OutboxUpsert) SetKind(v string) *OutboxUpsert {
@@ -388,18 +483,6 @@ func (u *OutboxUpsert) UpdateLastError() *OutboxUpsert {
 	return u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (u *OutboxUpsert) SetCreatedAt(v time.Time) *OutboxUpsert {
-	u.Set(outbox.FieldCreatedAt, v)
-	return u
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *OutboxUpsert) UpdateCreatedAt() *OutboxUpsert {
-	u.SetExcluded(outbox.FieldCreatedAt)
-	return u
-}
-
 // SetSentAt sets the "sent_at" field.
 func (u *OutboxUpsert) SetSentAt(v time.Time) *OutboxUpsert {
 	u.Set(outbox.FieldSentAt, v)
@@ -428,6 +511,11 @@ func (u *OutboxUpsert) ClearSentAt() *OutboxUpsert {
 //		Exec(ctx)
 func (u *OutboxUpsertOne) UpdateNewValues() *OutboxUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(outbox.FieldCreatedAt)
+		}
+	}))
 	return u
 }
 
@@ -456,6 +544,34 @@ func (u *OutboxUpsertOne) Update(set func(*OutboxUpsert)) *OutboxUpsertOne {
 		set(&OutboxUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *OutboxUpsertOne) SetUpdatedAt(v time.Time) *OutboxUpsertOne {
+	return u.Update(func(s *OutboxUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *OutboxUpsertOne) UpdateUpdatedAt() *OutboxUpsertOne {
+	return u.Update(func(s *OutboxUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *OutboxUpsertOne) SetIsDel(v bool) *OutboxUpsertOne {
+	return u.Update(func(s *OutboxUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *OutboxUpsertOne) UpdateIsDel() *OutboxUpsertOne {
+	return u.Update(func(s *OutboxUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetKind sets the "kind" field.
@@ -560,20 +676,6 @@ func (u *OutboxUpsertOne) SetLastError(v string) *OutboxUpsertOne {
 func (u *OutboxUpsertOne) UpdateLastError() *OutboxUpsertOne {
 	return u.Update(func(s *OutboxUpsert) {
 		s.UpdateLastError()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *OutboxUpsertOne) SetCreatedAt(v time.Time) *OutboxUpsertOne {
-	return u.Update(func(s *OutboxUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *OutboxUpsertOne) UpdateCreatedAt() *OutboxUpsertOne {
-	return u.Update(func(s *OutboxUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 
@@ -733,7 +835,7 @@ func (_c *OutboxCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.OutboxUpsert) {
-//			SetKind(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *OutboxCreateBulk) OnConflict(opts ...sql.ConflictOption) *OutboxUpsertBulk {
@@ -772,6 +874,13 @@ type OutboxUpsertBulk struct {
 //		Exec(ctx)
 func (u *OutboxUpsertBulk) UpdateNewValues() *OutboxUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(outbox.FieldCreatedAt)
+			}
+		}
+	}))
 	return u
 }
 
@@ -800,6 +909,34 @@ func (u *OutboxUpsertBulk) Update(set func(*OutboxUpsert)) *OutboxUpsertBulk {
 		set(&OutboxUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *OutboxUpsertBulk) SetUpdatedAt(v time.Time) *OutboxUpsertBulk {
+	return u.Update(func(s *OutboxUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *OutboxUpsertBulk) UpdateUpdatedAt() *OutboxUpsertBulk {
+	return u.Update(func(s *OutboxUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *OutboxUpsertBulk) SetIsDel(v bool) *OutboxUpsertBulk {
+	return u.Update(func(s *OutboxUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *OutboxUpsertBulk) UpdateIsDel() *OutboxUpsertBulk {
+	return u.Update(func(s *OutboxUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetKind sets the "kind" field.
@@ -904,20 +1041,6 @@ func (u *OutboxUpsertBulk) SetLastError(v string) *OutboxUpsertBulk {
 func (u *OutboxUpsertBulk) UpdateLastError() *OutboxUpsertBulk {
 	return u.Update(func(s *OutboxUpsert) {
 		s.UpdateLastError()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *OutboxUpsertBulk) SetCreatedAt(v time.Time) *OutboxUpsertBulk {
-	return u.Update(func(s *OutboxUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *OutboxUpsertBulk) UpdateCreatedAt() *OutboxUpsertBulk {
-	return u.Update(func(s *OutboxUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 

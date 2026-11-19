@@ -28,6 +28,26 @@ func (_u *SyncCursorUpdate) Where(ps ...predicate.SyncCursor) *SyncCursorUpdate 
 	return _u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *SyncCursorUpdate) SetUpdatedAt(v time.Time) *SyncCursorUpdate {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *SyncCursorUpdate) SetIsDel(v bool) *SyncCursorUpdate {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *SyncCursorUpdate) SetNillableIsDel(v *bool) *SyncCursorUpdate {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
+}
+
 // SetRepo sets the "repo" field.
 func (_u *SyncCursorUpdate) SetRepo(v string) *SyncCursorUpdate {
 	_u.mutation.SetRepo(v)
@@ -63,6 +83,9 @@ func (_u *SyncCursorUpdate) Mutation() *SyncCursorMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *SyncCursorUpdate) Save(ctx context.Context) (int, error) {
+	if err := _u.defaults(); err != nil {
+		return 0, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -88,6 +111,18 @@ func (_u *SyncCursorUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *SyncCursorUpdate) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if synccursor.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized synccursor.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := synccursor.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
+}
+
 func (_u *SyncCursorUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(synccursor.Table, synccursor.Columns, sqlgraph.NewFieldSpec(synccursor.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
@@ -96,6 +131,12 @@ func (_u *SyncCursorUpdate) sqlSave(ctx context.Context) (_node int, err error) 
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(synccursor.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(synccursor.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Repo(); ok {
 		_spec.SetField(synccursor.FieldRepo, field.TypeString, value)
@@ -121,6 +162,26 @@ type SyncCursorUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *SyncCursorMutation
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *SyncCursorUpdateOne) SetUpdatedAt(v time.Time) *SyncCursorUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *SyncCursorUpdateOne) SetIsDel(v bool) *SyncCursorUpdateOne {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *SyncCursorUpdateOne) SetNillableIsDel(v *bool) *SyncCursorUpdateOne {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
 }
 
 // SetRepo sets the "repo" field.
@@ -171,6 +232,9 @@ func (_u *SyncCursorUpdateOne) Select(field string, fields ...string) *SyncCurso
 
 // Save executes the query and returns the updated SyncCursor entity.
 func (_u *SyncCursorUpdateOne) Save(ctx context.Context) (*SyncCursor, error) {
+	if err := _u.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -194,6 +258,18 @@ func (_u *SyncCursorUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *SyncCursorUpdateOne) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if synccursor.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized synccursor.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := synccursor.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
 }
 
 func (_u *SyncCursorUpdateOne) sqlSave(ctx context.Context) (_node *SyncCursor, err error) {
@@ -221,6 +297,12 @@ func (_u *SyncCursorUpdateOne) sqlSave(ctx context.Context) (_node *SyncCursor, 
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(synccursor.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(synccursor.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Repo(); ok {
 		_spec.SetField(synccursor.FieldRepo, field.TypeString, value)

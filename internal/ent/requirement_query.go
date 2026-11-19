@@ -262,12 +262,12 @@ func (_q *RequirementQuery) Clone() *RequirementQuery {
 // Example:
 //
 //	var v []struct {
-//		TaskID int `json:"task_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Requirement.Query().
-//		GroupBy(requirement.FieldTaskID).
+//		GroupBy(requirement.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *RequirementQuery) GroupBy(field string, fields ...string) *RequirementGroupBy {
@@ -285,11 +285,11 @@ func (_q *RequirementQuery) GroupBy(field string, fields ...string) *Requirement
 // Example:
 //
 //	var v []struct {
-//		TaskID int `json:"task_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
 //	client.Requirement.Query().
-//		Select(requirement.FieldTaskID).
+//		Select(requirement.FieldCreatedAt).
 //		Scan(ctx, &v)
 func (_q *RequirementQuery) Select(fields ...string) *RequirementSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

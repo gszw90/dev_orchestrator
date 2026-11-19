@@ -22,6 +22,48 @@ type SyncCursorCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *SyncCursorCreate) SetCreatedAt(v time.Time) *SyncCursorCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *SyncCursorCreate) SetNillableCreatedAt(v *time.Time) *SyncCursorCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *SyncCursorCreate) SetUpdatedAt(v time.Time) *SyncCursorCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *SyncCursorCreate) SetNillableUpdatedAt(v *time.Time) *SyncCursorCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetIsDel sets the "is_del" field.
+func (_c *SyncCursorCreate) SetIsDel(v bool) *SyncCursorCreate {
+	_c.mutation.SetIsDel(v)
+	return _c
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_c *SyncCursorCreate) SetNillableIsDel(v *bool) *SyncCursorCreate {
+	if v != nil {
+		_c.SetIsDel(*v)
+	}
+	return _c
+}
+
 // SetRepo sets the "repo" field.
 func (_c *SyncCursorCreate) SetRepo(v string) *SyncCursorCreate {
 	_c.mutation.SetRepo(v)
@@ -41,6 +83,9 @@ func (_c *SyncCursorCreate) Mutation() *SyncCursorMutation {
 
 // Save creates the SyncCursor in the database.
 func (_c *SyncCursorCreate) Save(ctx context.Context) (*SyncCursor, error) {
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -66,8 +111,40 @@ func (_c *SyncCursorCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *SyncCursorCreate) defaults() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if synccursor.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized synccursor.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
+		v := synccursor.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		if synccursor.DefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized synccursor.DefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := synccursor.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		v := synccursor.DefaultIsDel
+		_c.mutation.SetIsDel(v)
+	}
+	return nil
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *SyncCursorCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "SyncCursor.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "SyncCursor.updated_at"`)}
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		return &ValidationError{Name: "is_del", err: errors.New(`ent: missing required field "SyncCursor.is_del"`)}
+	}
 	if _, ok := _c.mutation.Repo(); !ok {
 		return &ValidationError{Name: "repo", err: errors.New(`ent: missing required field "SyncCursor.repo"`)}
 	}
@@ -101,6 +178,18 @@ func (_c *SyncCursorCreate) createSpec() (*SyncCursor, *sqlgraph.CreateSpec) {
 		_spec = sqlgraph.NewCreateSpec(synccursor.Table, sqlgraph.NewFieldSpec(synccursor.FieldID, field.TypeInt))
 	)
 	_spec.OnConflict = _c.conflict
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(synccursor.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(synccursor.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.IsDel(); ok {
+		_spec.SetField(synccursor.FieldIsDel, field.TypeBool, value)
+		_node.IsDel = value
+	}
 	if value, ok := _c.mutation.Repo(); ok {
 		_spec.SetField(synccursor.FieldRepo, field.TypeString, value)
 		_node.Repo = value
@@ -116,7 +205,7 @@ func (_c *SyncCursorCreate) createSpec() (*SyncCursor, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.SyncCursor.Create().
-//		SetRepo(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -125,7 +214,7 @@ func (_c *SyncCursorCreate) createSpec() (*SyncCursor, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.SyncCursorUpsert) {
-//			SetRepo(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *SyncCursorCreate) OnConflict(opts ...sql.ConflictOption) *SyncCursorUpsertOne {
@@ -161,6 +250,30 @@ type (
 	}
 )
 
+// SetUpdatedAt sets the "updated_at" field.
+func (u *SyncCursorUpsert) SetUpdatedAt(v time.Time) *SyncCursorUpsert {
+	u.Set(synccursor.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *SyncCursorUpsert) UpdateUpdatedAt() *SyncCursorUpsert {
+	u.SetExcluded(synccursor.FieldUpdatedAt)
+	return u
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *SyncCursorUpsert) SetIsDel(v bool) *SyncCursorUpsert {
+	u.Set(synccursor.FieldIsDel, v)
+	return u
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *SyncCursorUpsert) UpdateIsDel() *SyncCursorUpsert {
+	u.SetExcluded(synccursor.FieldIsDel)
+	return u
+}
+
 // SetRepo sets the "repo" field.
 func (u *SyncCursorUpsert) SetRepo(v string) *SyncCursorUpsert {
 	u.Set(synccursor.FieldRepo, v)
@@ -195,6 +308,11 @@ func (u *SyncCursorUpsert) UpdateIssuesSince() *SyncCursorUpsert {
 //		Exec(ctx)
 func (u *SyncCursorUpsertOne) UpdateNewValues() *SyncCursorUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(synccursor.FieldCreatedAt)
+		}
+	}))
 	return u
 }
 
@@ -223,6 +341,34 @@ func (u *SyncCursorUpsertOne) Update(set func(*SyncCursorUpsert)) *SyncCursorUps
 		set(&SyncCursorUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *SyncCursorUpsertOne) SetUpdatedAt(v time.Time) *SyncCursorUpsertOne {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *SyncCursorUpsertOne) UpdateUpdatedAt() *SyncCursorUpsertOne {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *SyncCursorUpsertOne) SetIsDel(v bool) *SyncCursorUpsertOne {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *SyncCursorUpsertOne) UpdateIsDel() *SyncCursorUpsertOne {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetRepo sets the "repo" field.
@@ -305,6 +451,7 @@ func (_c *SyncCursorCreateBulk) Save(ctx context.Context) ([]*SyncCursor, error)
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*SyncCursorMutation)
 				if !ok {
@@ -387,7 +534,7 @@ func (_c *SyncCursorCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.SyncCursorUpsert) {
-//			SetRepo(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *SyncCursorCreateBulk) OnConflict(opts ...sql.ConflictOption) *SyncCursorUpsertBulk {
@@ -426,6 +573,13 @@ type SyncCursorUpsertBulk struct {
 //		Exec(ctx)
 func (u *SyncCursorUpsertBulk) UpdateNewValues() *SyncCursorUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(synccursor.FieldCreatedAt)
+			}
+		}
+	}))
 	return u
 }
 
@@ -454,6 +608,34 @@ func (u *SyncCursorUpsertBulk) Update(set func(*SyncCursorUpsert)) *SyncCursorUp
 		set(&SyncCursorUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *SyncCursorUpsertBulk) SetUpdatedAt(v time.Time) *SyncCursorUpsertBulk {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *SyncCursorUpsertBulk) UpdateUpdatedAt() *SyncCursorUpsertBulk {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *SyncCursorUpsertBulk) SetIsDel(v bool) *SyncCursorUpsertBulk {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *SyncCursorUpsertBulk) UpdateIsDel() *SyncCursorUpsertBulk {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetRepo sets the "repo" field.

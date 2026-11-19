@@ -9,6 +9,8 @@ import (
 // AgentRun is one coding agent process execution.
 type AgentRun struct{ ent.Schema }
 
+func (AgentRun) Mixin() []ent.Mixin { return []ent.Mixin{Base{}} }
+
 func (AgentRun) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("task_id"),

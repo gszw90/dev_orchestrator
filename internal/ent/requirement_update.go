@@ -29,6 +29,26 @@ func (_u *RequirementUpdate) Where(ps ...predicate.Requirement) *RequirementUpda
 	return _u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *RequirementUpdate) SetUpdatedAt(v time.Time) *RequirementUpdate {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *RequirementUpdate) SetIsDel(v bool) *RequirementUpdate {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *RequirementUpdate) SetNillableIsDel(v *bool) *RequirementUpdate {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
+}
+
 // SetTaskID sets the "task_id" field.
 func (_u *RequirementUpdate) SetTaskID(v int) *RequirementUpdate {
 	_u.mutation.ResetTaskID()
@@ -99,20 +119,6 @@ func (_u *RequirementUpdate) SetNillableFeedback(v *string) *RequirementUpdate {
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *RequirementUpdate) SetCreatedAt(v time.Time) *RequirementUpdate {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *RequirementUpdate) SetNillableCreatedAt(v *time.Time) *RequirementUpdate {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
 // Mutation returns the RequirementMutation object of the builder.
 func (_u *RequirementUpdate) Mutation() *RequirementMutation {
 	return _u.mutation
@@ -120,6 +126,9 @@ func (_u *RequirementUpdate) Mutation() *RequirementMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *RequirementUpdate) Save(ctx context.Context) (int, error) {
+	if err := _u.defaults(); err != nil {
+		return 0, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -145,6 +154,18 @@ func (_u *RequirementUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *RequirementUpdate) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if requirement.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized requirement.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := requirement.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
+}
+
 func (_u *RequirementUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(requirement.Table, requirement.Columns, sqlgraph.NewFieldSpec(requirement.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
@@ -153,6 +174,12 @@ func (_u *RequirementUpdate) sqlSave(ctx context.Context) (_node int, err error)
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(requirement.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(requirement.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.TaskID(); ok {
 		_spec.SetField(requirement.FieldTaskID, field.TypeInt, value)
@@ -172,9 +199,6 @@ func (_u *RequirementUpdate) sqlSave(ctx context.Context) (_node int, err error)
 	if value, ok := _u.mutation.Feedback(); ok {
 		_spec.SetField(requirement.FieldFeedback, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(requirement.FieldCreatedAt, field.TypeTime, value)
-	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{requirement.Label}
@@ -193,6 +217,26 @@ type RequirementUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *RequirementMutation
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *RequirementUpdateOne) SetUpdatedAt(v time.Time) *RequirementUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *RequirementUpdateOne) SetIsDel(v bool) *RequirementUpdateOne {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *RequirementUpdateOne) SetNillableIsDel(v *bool) *RequirementUpdateOne {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
 }
 
 // SetTaskID sets the "task_id" field.
@@ -265,20 +309,6 @@ func (_u *RequirementUpdateOne) SetNillableFeedback(v *string) *RequirementUpdat
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *RequirementUpdateOne) SetCreatedAt(v time.Time) *RequirementUpdateOne {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *RequirementUpdateOne) SetNillableCreatedAt(v *time.Time) *RequirementUpdateOne {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
 // Mutation returns the RequirementMutation object of the builder.
 func (_u *RequirementUpdateOne) Mutation() *RequirementMutation {
 	return _u.mutation
@@ -299,6 +329,9 @@ func (_u *RequirementUpdateOne) Select(field string, fields ...string) *Requirem
 
 // Save executes the query and returns the updated Requirement entity.
 func (_u *RequirementUpdateOne) Save(ctx context.Context) (*Requirement, error) {
+	if err := _u.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -322,6 +355,18 @@ func (_u *RequirementUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *RequirementUpdateOne) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if requirement.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized requirement.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := requirement.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
 }
 
 func (_u *RequirementUpdateOne) sqlSave(ctx context.Context) (_node *Requirement, err error) {
@@ -350,6 +395,12 @@ func (_u *RequirementUpdateOne) sqlSave(ctx context.Context) (_node *Requirement
 			}
 		}
 	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(requirement.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(requirement.FieldIsDel, field.TypeBool, value)
+	}
 	if value, ok := _u.mutation.TaskID(); ok {
 		_spec.SetField(requirement.FieldTaskID, field.TypeInt, value)
 	}
@@ -367,9 +418,6 @@ func (_u *RequirementUpdateOne) sqlSave(ctx context.Context) (_node *Requirement
 	}
 	if value, ok := _u.mutation.Feedback(); ok {
 		_spec.SetField(requirement.FieldFeedback, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(requirement.FieldCreatedAt, field.TypeTime, value)
 	}
 	_node = &Requirement{config: _u.config}
 	_spec.Assign = _node.assignValues

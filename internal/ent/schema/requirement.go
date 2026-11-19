@@ -11,13 +11,14 @@ import (
 // Requirement is one AI-generated requirement version of a task.
 type Requirement struct{ ent.Schema }
 
+func (Requirement) Mixin() []ent.Mixin { return []ent.Mixin{Base{}} }
+
 func (Requirement) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("task_id"),
 		field.Int("version"),
 		field.JSON("analysis", types.IssueAnalysis{}),
 		field.Text("feedback").Default(""),
-		field.Time("created_at"),
 	}
 }
 

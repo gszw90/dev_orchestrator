@@ -262,12 +262,12 @@ func (_q *OutboxQuery) Clone() *OutboxQuery {
 // Example:
 //
 //	var v []struct {
-//		Kind string `json:"kind,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.Outbox.Query().
-//		GroupBy(outbox.FieldKind).
+//		GroupBy(outbox.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *OutboxQuery) GroupBy(field string, fields ...string) *OutboxGroupBy {
@@ -285,11 +285,11 @@ func (_q *OutboxQuery) GroupBy(field string, fields ...string) *OutboxGroupBy {
 // Example:
 //
 //	var v []struct {
-//		Kind string `json:"kind,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
 //	client.Outbox.Query().
-//		Select(outbox.FieldKind).
+//		Select(outbox.FieldCreatedAt).
 //		Scan(ctx, &v)
 func (_q *OutboxQuery) Select(fields ...string) *OutboxSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

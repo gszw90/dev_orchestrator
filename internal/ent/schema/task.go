@@ -10,6 +10,8 @@ import (
 // Task is the lifecycle of one issue; its state doubles as the work queue.
 type Task struct{ ent.Schema }
 
+func (Task) Mixin() []ent.Mixin { return []ent.Mixin{Base{}} }
+
 func (Task) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("repo"),
@@ -34,8 +36,6 @@ func (Task) Fields() []ent.Field {
 		field.Int("review_rounds").Default(0),
 		field.String("merge_sha").Default(""),
 		field.Time("workspace_cleaned_at").Optional().Nillable(),
-		field.Time("created_at"),
-		field.Time("updated_at"),
 		field.Time("finished_at").Optional().Nillable(),
 	}
 }
@@ -44,7 +44,7 @@ func (Task) Indexes() []ent.Index {
 	return []ent.Index{
 		// One non-terminal task per issue.
 		index.Fields("repo", "issue_number").Unique().StorageKey("tasks_active_issue").
-			Annotations(entsql.IndexWhere("state NOT IN ('completed', 'rejected', 'skipped', 'cancelled')")),
+			Annotations(entsql.IndexWhere("state NOT IN ('completed', 'rejected', 'skipped', 'cancelled') AND is_del = false")),
 		index.Fields("next_run_at"),
 	}
 }

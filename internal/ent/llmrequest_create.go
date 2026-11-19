@@ -22,6 +22,48 @@ type LLMRequestCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *LLMRequestCreate) SetCreatedAt(v time.Time) *LLMRequestCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *LLMRequestCreate) SetNillableCreatedAt(v *time.Time) *LLMRequestCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *LLMRequestCreate) SetUpdatedAt(v time.Time) *LLMRequestCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *LLMRequestCreate) SetNillableUpdatedAt(v *time.Time) *LLMRequestCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetIsDel sets the "is_del" field.
+func (_c *LLMRequestCreate) SetIsDel(v bool) *LLMRequestCreate {
+	_c.mutation.SetIsDel(v)
+	return _c
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_c *LLMRequestCreate) SetNillableIsDel(v *bool) *LLMRequestCreate {
+	if v != nil {
+		_c.SetIsDel(*v)
+	}
+	return _c
+}
+
 // SetTaskID sets the "task_id" field.
 func (_c *LLMRequestCreate) SetTaskID(v int) *LLMRequestCreate {
 	_c.mutation.SetTaskID(v)
@@ -108,12 +150,6 @@ func (_c *LLMRequestCreate) SetNillableError(v *string) *LLMRequestCreate {
 	return _c
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_c *LLMRequestCreate) SetCreatedAt(v time.Time) *LLMRequestCreate {
-	_c.mutation.SetCreatedAt(v)
-	return _c
-}
-
 // Mutation returns the LLMRequestMutation object of the builder.
 func (_c *LLMRequestCreate) Mutation() *LLMRequestMutation {
 	return _c.mutation
@@ -121,7 +157,9 @@ func (_c *LLMRequestCreate) Mutation() *LLMRequestMutation {
 
 // Save creates the LLMRequest in the database.
 func (_c *LLMRequestCreate) Save(ctx context.Context) (*LLMRequest, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -148,15 +186,43 @@ func (_c *LLMRequestCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *LLMRequestCreate) defaults() {
+func (_c *LLMRequestCreate) defaults() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if llmrequest.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized llmrequest.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
+		v := llmrequest.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		if llmrequest.DefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized llmrequest.DefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := llmrequest.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		v := llmrequest.DefaultIsDel
+		_c.mutation.SetIsDel(v)
+	}
 	if _, ok := _c.mutation.Error(); !ok {
 		v := llmrequest.DefaultError
 		_c.mutation.SetError(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *LLMRequestCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "LLMRequest.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "LLMRequest.updated_at"`)}
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		return &ValidationError{Name: "is_del", err: errors.New(`ent: missing required field "LLMRequest.is_del"`)}
+	}
 	if _, ok := _c.mutation.Purpose(); !ok {
 		return &ValidationError{Name: "purpose", err: errors.New(`ent: missing required field "LLMRequest.purpose"`)}
 	}
@@ -174,9 +240,6 @@ func (_c *LLMRequestCreate) check() error {
 	}
 	if _, ok := _c.mutation.Error(); !ok {
 		return &ValidationError{Name: "error", err: errors.New(`ent: missing required field "LLMRequest.error"`)}
-	}
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "LLMRequest.created_at"`)}
 	}
 	return nil
 }
@@ -205,6 +268,18 @@ func (_c *LLMRequestCreate) createSpec() (*LLMRequest, *sqlgraph.CreateSpec) {
 		_spec = sqlgraph.NewCreateSpec(llmrequest.Table, sqlgraph.NewFieldSpec(llmrequest.FieldID, field.TypeInt))
 	)
 	_spec.OnConflict = _c.conflict
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(llmrequest.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(llmrequest.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.IsDel(); ok {
+		_spec.SetField(llmrequest.FieldIsDel, field.TypeBool, value)
+		_node.IsDel = value
+	}
 	if value, ok := _c.mutation.TaskID(); ok {
 		_spec.SetField(llmrequest.FieldTaskID, field.TypeInt, value)
 		_node.TaskID = &value
@@ -241,10 +316,6 @@ func (_c *LLMRequestCreate) createSpec() (*LLMRequest, *sqlgraph.CreateSpec) {
 		_spec.SetField(llmrequest.FieldError, field.TypeString, value)
 		_node.Error = value
 	}
-	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(llmrequest.FieldCreatedAt, field.TypeTime, value)
-		_node.CreatedAt = value
-	}
 	return _node, _spec
 }
 
@@ -252,7 +323,7 @@ func (_c *LLMRequestCreate) createSpec() (*LLMRequest, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.LLMRequest.Create().
-//		SetTaskID(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -261,7 +332,7 @@ func (_c *LLMRequestCreate) createSpec() (*LLMRequest, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.LLMRequestUpsert) {
-//			SetTaskID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *LLMRequestCreate) OnConflict(opts ...sql.ConflictOption) *LLMRequestUpsertOne {
@@ -296,6 +367,30 @@ type (
 		*sql.UpdateSet
 	}
 )
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *LLMRequestUpsert) SetUpdatedAt(v time.Time) *LLMRequestUpsert {
+	u.Set(llmrequest.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *LLMRequestUpsert) UpdateUpdatedAt() *LLMRequestUpsert {
+	u.SetExcluded(llmrequest.FieldUpdatedAt)
+	return u
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *LLMRequestUpsert) SetIsDel(v bool) *LLMRequestUpsert {
+	u.Set(llmrequest.FieldIsDel, v)
+	return u
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *LLMRequestUpsert) UpdateIsDel() *LLMRequestUpsert {
+	u.SetExcluded(llmrequest.FieldIsDel)
+	return u
+}
 
 // SetTaskID sets the "task_id" field.
 func (u *LLMRequestUpsert) SetTaskID(v int) *LLMRequestUpsert {
@@ -447,18 +542,6 @@ func (u *LLMRequestUpsert) UpdateError() *LLMRequestUpsert {
 	return u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (u *LLMRequestUpsert) SetCreatedAt(v time.Time) *LLMRequestUpsert {
-	u.Set(llmrequest.FieldCreatedAt, v)
-	return u
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *LLMRequestUpsert) UpdateCreatedAt() *LLMRequestUpsert {
-	u.SetExcluded(llmrequest.FieldCreatedAt)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -469,6 +552,11 @@ func (u *LLMRequestUpsert) UpdateCreatedAt() *LLMRequestUpsert {
 //		Exec(ctx)
 func (u *LLMRequestUpsertOne) UpdateNewValues() *LLMRequestUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(llmrequest.FieldCreatedAt)
+		}
+	}))
 	return u
 }
 
@@ -497,6 +585,34 @@ func (u *LLMRequestUpsertOne) Update(set func(*LLMRequestUpsert)) *LLMRequestUps
 		set(&LLMRequestUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *LLMRequestUpsertOne) SetUpdatedAt(v time.Time) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *LLMRequestUpsertOne) UpdateUpdatedAt() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *LLMRequestUpsertOne) SetIsDel(v bool) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *LLMRequestUpsertOne) UpdateIsDel() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetTaskID sets the "task_id" field.
@@ -674,20 +790,6 @@ func (u *LLMRequestUpsertOne) UpdateError() *LLMRequestUpsertOne {
 	})
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (u *LLMRequestUpsertOne) SetCreatedAt(v time.Time) *LLMRequestUpsertOne {
-	return u.Update(func(s *LLMRequestUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *LLMRequestUpsertOne) UpdateCreatedAt() *LLMRequestUpsertOne {
-	return u.Update(func(s *LLMRequestUpsert) {
-		s.UpdateCreatedAt()
-	})
-}
-
 // Exec executes the query.
 func (u *LLMRequestUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
@@ -823,7 +925,7 @@ func (_c *LLMRequestCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.LLMRequestUpsert) {
-//			SetTaskID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *LLMRequestCreateBulk) OnConflict(opts ...sql.ConflictOption) *LLMRequestUpsertBulk {
@@ -862,6 +964,13 @@ type LLMRequestUpsertBulk struct {
 //		Exec(ctx)
 func (u *LLMRequestUpsertBulk) UpdateNewValues() *LLMRequestUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(llmrequest.FieldCreatedAt)
+			}
+		}
+	}))
 	return u
 }
 
@@ -890,6 +999,34 @@ func (u *LLMRequestUpsertBulk) Update(set func(*LLMRequestUpsert)) *LLMRequestUp
 		set(&LLMRequestUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *LLMRequestUpsertBulk) SetUpdatedAt(v time.Time) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *LLMRequestUpsertBulk) UpdateUpdatedAt() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *LLMRequestUpsertBulk) SetIsDel(v bool) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *LLMRequestUpsertBulk) UpdateIsDel() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetTaskID sets the "task_id" field.
@@ -1064,20 +1201,6 @@ func (u *LLMRequestUpsertBulk) SetError(v string) *LLMRequestUpsertBulk {
 func (u *LLMRequestUpsertBulk) UpdateError() *LLMRequestUpsertBulk {
 	return u.Update(func(s *LLMRequestUpsert) {
 		s.UpdateError()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *LLMRequestUpsertBulk) SetCreatedAt(v time.Time) *LLMRequestUpsertBulk {
-	return u.Update(func(s *LLMRequestUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *LLMRequestUpsertBulk) UpdateCreatedAt() *LLMRequestUpsertBulk {
-	return u.Update(func(s *LLMRequestUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 

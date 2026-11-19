@@ -9,6 +9,8 @@ import (
 // Approval is one owner card decision.
 type Approval struct{ ent.Schema }
 
+func (Approval) Mixin() []ent.Mixin { return []ent.Mixin{Base{}} }
+
 func (Approval) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("task_id"),
@@ -18,7 +20,6 @@ func (Approval) Fields() []ent.Field {
 		field.Int("req_version").Optional().Nillable(),
 		field.String("head_sha").Default(""),
 		field.Text("input").Default(""),
-		field.Time("created_at"),
 	}
 }
 

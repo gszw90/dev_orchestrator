@@ -11,6 +11,8 @@ import (
 // Issue is the local copy of a GitHub issue.
 type Issue struct{ ent.Schema }
 
+func (Issue) Mixin() []ent.Mixin { return []ent.Mixin{Base{}} }
+
 func (Issue) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("repo"),

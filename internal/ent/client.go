@@ -389,12 +389,14 @@ func (c *AgentRunClient) GetX(ctx context.Context, id int) *AgentRun {
 
 // Hooks returns the client hooks.
 func (c *AgentRunClient) Hooks() []Hook {
-	return c.hooks.AgentRun
+	hooks := c.hooks.AgentRun
+	return append(hooks[:len(hooks):len(hooks)], agentrun.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *AgentRunClient) Interceptors() []Interceptor {
-	return c.inters.AgentRun
+	inters := c.inters.AgentRun
+	return append(inters[:len(inters):len(inters)], agentrun.Interceptors[:]...)
 }
 
 func (c *AgentRunClient) mutate(ctx context.Context, m *AgentRunMutation) (Value, error) {
@@ -522,12 +524,14 @@ func (c *ApprovalClient) GetX(ctx context.Context, id int) *Approval {
 
 // Hooks returns the client hooks.
 func (c *ApprovalClient) Hooks() []Hook {
-	return c.hooks.Approval
+	hooks := c.hooks.Approval
+	return append(hooks[:len(hooks):len(hooks)], approval.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *ApprovalClient) Interceptors() []Interceptor {
-	return c.inters.Approval
+	inters := c.inters.Approval
+	return append(inters[:len(inters):len(inters)], approval.Interceptors[:]...)
 }
 
 func (c *ApprovalClient) mutate(ctx context.Context, m *ApprovalMutation) (Value, error) {
@@ -655,12 +659,14 @@ func (c *EventClient) GetX(ctx context.Context, id int) *Event {
 
 // Hooks returns the client hooks.
 func (c *EventClient) Hooks() []Hook {
-	return c.hooks.Event
+	hooks := c.hooks.Event
+	return append(hooks[:len(hooks):len(hooks)], event.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *EventClient) Interceptors() []Interceptor {
-	return c.inters.Event
+	inters := c.inters.Event
+	return append(inters[:len(inters):len(inters)], event.Interceptors[:]...)
 }
 
 func (c *EventClient) mutate(ctx context.Context, m *EventMutation) (Value, error) {
@@ -788,12 +794,14 @@ func (c *IssueClient) GetX(ctx context.Context, id int) *Issue {
 
 // Hooks returns the client hooks.
 func (c *IssueClient) Hooks() []Hook {
-	return c.hooks.Issue
+	hooks := c.hooks.Issue
+	return append(hooks[:len(hooks):len(hooks)], issue.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *IssueClient) Interceptors() []Interceptor {
-	return c.inters.Issue
+	inters := c.inters.Issue
+	return append(inters[:len(inters):len(inters)], issue.Interceptors[:]...)
 }
 
 func (c *IssueClient) mutate(ctx context.Context, m *IssueMutation) (Value, error) {
@@ -921,12 +929,14 @@ func (c *LLMRequestClient) GetX(ctx context.Context, id int) *LLMRequest {
 
 // Hooks returns the client hooks.
 func (c *LLMRequestClient) Hooks() []Hook {
-	return c.hooks.LLMRequest
+	hooks := c.hooks.LLMRequest
+	return append(hooks[:len(hooks):len(hooks)], llmrequest.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *LLMRequestClient) Interceptors() []Interceptor {
-	return c.inters.LLMRequest
+	inters := c.inters.LLMRequest
+	return append(inters[:len(inters):len(inters)], llmrequest.Interceptors[:]...)
 }
 
 func (c *LLMRequestClient) mutate(ctx context.Context, m *LLMRequestMutation) (Value, error) {
@@ -1054,12 +1064,14 @@ func (c *OutboxClient) GetX(ctx context.Context, id int) *Outbox {
 
 // Hooks returns the client hooks.
 func (c *OutboxClient) Hooks() []Hook {
-	return c.hooks.Outbox
+	hooks := c.hooks.Outbox
+	return append(hooks[:len(hooks):len(hooks)], outbox.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *OutboxClient) Interceptors() []Interceptor {
-	return c.inters.Outbox
+	inters := c.inters.Outbox
+	return append(inters[:len(inters):len(inters)], outbox.Interceptors[:]...)
 }
 
 func (c *OutboxClient) mutate(ctx context.Context, m *OutboxMutation) (Value, error) {
@@ -1187,12 +1199,14 @@ func (c *RequirementClient) GetX(ctx context.Context, id int) *Requirement {
 
 // Hooks returns the client hooks.
 func (c *RequirementClient) Hooks() []Hook {
-	return c.hooks.Requirement
+	hooks := c.hooks.Requirement
+	return append(hooks[:len(hooks):len(hooks)], requirement.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *RequirementClient) Interceptors() []Interceptor {
-	return c.inters.Requirement
+	inters := c.inters.Requirement
+	return append(inters[:len(inters):len(inters)], requirement.Interceptors[:]...)
 }
 
 func (c *RequirementClient) mutate(ctx context.Context, m *RequirementMutation) (Value, error) {
@@ -1320,12 +1334,14 @@ func (c *ReviewClient) GetX(ctx context.Context, id int) *Review {
 
 // Hooks returns the client hooks.
 func (c *ReviewClient) Hooks() []Hook {
-	return c.hooks.Review
+	hooks := c.hooks.Review
+	return append(hooks[:len(hooks):len(hooks)], review.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *ReviewClient) Interceptors() []Interceptor {
-	return c.inters.Review
+	inters := c.inters.Review
+	return append(inters[:len(inters):len(inters)], review.Interceptors[:]...)
 }
 
 func (c *ReviewClient) mutate(ctx context.Context, m *ReviewMutation) (Value, error) {
@@ -1453,12 +1469,14 @@ func (c *SyncCursorClient) GetX(ctx context.Context, id int) *SyncCursor {
 
 // Hooks returns the client hooks.
 func (c *SyncCursorClient) Hooks() []Hook {
-	return c.hooks.SyncCursor
+	hooks := c.hooks.SyncCursor
+	return append(hooks[:len(hooks):len(hooks)], synccursor.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *SyncCursorClient) Interceptors() []Interceptor {
-	return c.inters.SyncCursor
+	inters := c.inters.SyncCursor
+	return append(inters[:len(inters):len(inters)], synccursor.Interceptors[:]...)
 }
 
 func (c *SyncCursorClient) mutate(ctx context.Context, m *SyncCursorMutation) (Value, error) {
@@ -1586,12 +1604,14 @@ func (c *TaskClient) GetX(ctx context.Context, id int) *Task {
 
 // Hooks returns the client hooks.
 func (c *TaskClient) Hooks() []Hook {
-	return c.hooks.Task
+	hooks := c.hooks.Task
+	return append(hooks[:len(hooks):len(hooks)], task.Hooks[:]...)
 }
 
 // Interceptors returns the client interceptors.
 func (c *TaskClient) Interceptors() []Interceptor {
-	return c.inters.Task
+	inters := c.inters.Task
+	return append(inters[:len(inters):len(inters)], task.Interceptors[:]...)
 }
 
 func (c *TaskClient) mutate(ctx context.Context, m *TaskMutation) (Value, error) {

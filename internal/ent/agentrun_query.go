@@ -262,12 +262,12 @@ func (_q *AgentRunQuery) Clone() *AgentRunQuery {
 // Example:
 //
 //	var v []struct {
-//		TaskID int `json:"task_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.AgentRun.Query().
-//		GroupBy(agentrun.FieldTaskID).
+//		GroupBy(agentrun.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *AgentRunQuery) GroupBy(field string, fields ...string) *AgentRunGroupBy {
@@ -285,11 +285,11 @@ func (_q *AgentRunQuery) GroupBy(field string, fields ...string) *AgentRunGroupB
 // Example:
 //
 //	var v []struct {
-//		TaskID int `json:"task_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
 //	client.AgentRun.Query().
-//		Select(agentrun.FieldTaskID).
+//		Select(agentrun.FieldCreatedAt).
 //		Scan(ctx, &v)
 func (_q *AgentRunQuery) Select(fields ...string) *AgentRunSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

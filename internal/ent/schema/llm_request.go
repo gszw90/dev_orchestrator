@@ -9,6 +9,8 @@ import (
 // LLMRequest records one internal LLM call.
 type LLMRequest struct{ ent.Schema }
 
+func (LLMRequest) Mixin() []ent.Mixin { return []ent.Mixin{Base{}} }
+
 func (LLMRequest) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("task_id").Optional().Nillable(),
@@ -20,7 +22,6 @@ func (LLMRequest) Fields() []ent.Field {
 		field.Int64("latency_ms"),
 		field.String("status"),
 		field.Text("error").Default(""),
-		field.Time("created_at"),
 	}
 }
 

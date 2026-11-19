@@ -23,6 +23,48 @@ type ReviewCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *ReviewCreate) SetCreatedAt(v time.Time) *ReviewCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *ReviewCreate) SetNillableCreatedAt(v *time.Time) *ReviewCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *ReviewCreate) SetUpdatedAt(v time.Time) *ReviewCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *ReviewCreate) SetNillableUpdatedAt(v *time.Time) *ReviewCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetIsDel sets the "is_del" field.
+func (_c *ReviewCreate) SetIsDel(v bool) *ReviewCreate {
+	_c.mutation.SetIsDel(v)
+	return _c
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_c *ReviewCreate) SetNillableIsDel(v *bool) *ReviewCreate {
+	if v != nil {
+		_c.SetIsDel(*v)
+	}
+	return _c
+}
+
 // SetTaskID sets the "task_id" field.
 func (_c *ReviewCreate) SetTaskID(v int) *ReviewCreate {
 	_c.mutation.SetTaskID(v)
@@ -77,12 +119,6 @@ func (_c *ReviewCreate) SetAgentRunID(v int) *ReviewCreate {
 	return _c
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_c *ReviewCreate) SetCreatedAt(v time.Time) *ReviewCreate {
-	_c.mutation.SetCreatedAt(v)
-	return _c
-}
-
 // Mutation returns the ReviewMutation object of the builder.
 func (_c *ReviewCreate) Mutation() *ReviewMutation {
 	return _c.mutation
@@ -90,6 +126,9 @@ func (_c *ReviewCreate) Mutation() *ReviewMutation {
 
 // Save creates the Review in the database.
 func (_c *ReviewCreate) Save(ctx context.Context) (*Review, error) {
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -115,8 +154,40 @@ func (_c *ReviewCreate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_c *ReviewCreate) defaults() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if review.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized review.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
+		v := review.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		if review.DefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized review.DefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := review.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		v := review.DefaultIsDel
+		_c.mutation.SetIsDel(v)
+	}
+	return nil
+}
+
 // check runs all checks and user-defined validators on the builder.
 func (_c *ReviewCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Review.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Review.updated_at"`)}
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		return &ValidationError{Name: "is_del", err: errors.New(`ent: missing required field "Review.is_del"`)}
+	}
 	if _, ok := _c.mutation.TaskID(); !ok {
 		return &ValidationError{Name: "task_id", err: errors.New(`ent: missing required field "Review.task_id"`)}
 	}
@@ -143,9 +214,6 @@ func (_c *ReviewCreate) check() error {
 	}
 	if _, ok := _c.mutation.AgentRunID(); !ok {
 		return &ValidationError{Name: "agent_run_id", err: errors.New(`ent: missing required field "Review.agent_run_id"`)}
-	}
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Review.created_at"`)}
 	}
 	return nil
 }
@@ -174,6 +242,18 @@ func (_c *ReviewCreate) createSpec() (*Review, *sqlgraph.CreateSpec) {
 		_spec = sqlgraph.NewCreateSpec(review.Table, sqlgraph.NewFieldSpec(review.FieldID, field.TypeInt))
 	)
 	_spec.OnConflict = _c.conflict
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(review.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(review.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.IsDel(); ok {
+		_spec.SetField(review.FieldIsDel, field.TypeBool, value)
+		_node.IsDel = value
+	}
 	if value, ok := _c.mutation.TaskID(); ok {
 		_spec.SetField(review.FieldTaskID, field.TypeInt, value)
 		_node.TaskID = value
@@ -210,10 +290,6 @@ func (_c *ReviewCreate) createSpec() (*Review, *sqlgraph.CreateSpec) {
 		_spec.SetField(review.FieldAgentRunID, field.TypeInt, value)
 		_node.AgentRunID = value
 	}
-	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(review.FieldCreatedAt, field.TypeTime, value)
-		_node.CreatedAt = value
-	}
 	return _node, _spec
 }
 
@@ -221,7 +297,7 @@ func (_c *ReviewCreate) createSpec() (*Review, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Review.Create().
-//		SetTaskID(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -230,7 +306,7 @@ func (_c *ReviewCreate) createSpec() (*Review, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.ReviewUpsert) {
-//			SetTaskID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *ReviewCreate) OnConflict(opts ...sql.ConflictOption) *ReviewUpsertOne {
@@ -265,6 +341,30 @@ type (
 		*sql.UpdateSet
 	}
 )
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *ReviewUpsert) SetUpdatedAt(v time.Time) *ReviewUpsert {
+	u.Set(review.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *ReviewUpsert) UpdateUpdatedAt() *ReviewUpsert {
+	u.SetExcluded(review.FieldUpdatedAt)
+	return u
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *ReviewUpsert) SetIsDel(v bool) *ReviewUpsert {
+	u.Set(review.FieldIsDel, v)
+	return u
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *ReviewUpsert) UpdateIsDel() *ReviewUpsert {
+	u.SetExcluded(review.FieldIsDel)
+	return u
+}
 
 // SetTaskID sets the "task_id" field.
 func (u *ReviewUpsert) SetTaskID(v int) *ReviewUpsert {
@@ -404,18 +504,6 @@ func (u *ReviewUpsert) AddAgentRunID(v int) *ReviewUpsert {
 	return u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (u *ReviewUpsert) SetCreatedAt(v time.Time) *ReviewUpsert {
-	u.Set(review.FieldCreatedAt, v)
-	return u
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *ReviewUpsert) UpdateCreatedAt() *ReviewUpsert {
-	u.SetExcluded(review.FieldCreatedAt)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -426,6 +514,11 @@ func (u *ReviewUpsert) UpdateCreatedAt() *ReviewUpsert {
 //		Exec(ctx)
 func (u *ReviewUpsertOne) UpdateNewValues() *ReviewUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(review.FieldCreatedAt)
+		}
+	}))
 	return u
 }
 
@@ -454,6 +547,34 @@ func (u *ReviewUpsertOne) Update(set func(*ReviewUpsert)) *ReviewUpsertOne {
 		set(&ReviewUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *ReviewUpsertOne) SetUpdatedAt(v time.Time) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *ReviewUpsertOne) UpdateUpdatedAt() *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *ReviewUpsertOne) SetIsDel(v bool) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *ReviewUpsertOne) UpdateIsDel() *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetTaskID sets the "task_id" field.
@@ -617,20 +738,6 @@ func (u *ReviewUpsertOne) UpdateAgentRunID() *ReviewUpsertOne {
 	})
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (u *ReviewUpsertOne) SetCreatedAt(v time.Time) *ReviewUpsertOne {
-	return u.Update(func(s *ReviewUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *ReviewUpsertOne) UpdateCreatedAt() *ReviewUpsertOne {
-	return u.Update(func(s *ReviewUpsert) {
-		s.UpdateCreatedAt()
-	})
-}
-
 // Exec executes the query.
 func (u *ReviewUpsertOne) Exec(ctx context.Context) error {
 	if len(u.create.conflict) == 0 {
@@ -683,6 +790,7 @@ func (_c *ReviewCreateBulk) Save(ctx context.Context) ([]*Review, error) {
 	for i := range _c.builders {
 		func(i int, root context.Context) {
 			builder := _c.builders[i]
+			builder.defaults()
 			var mut Mutator = MutateFunc(func(ctx context.Context, m Mutation) (Value, error) {
 				mutation, ok := m.(*ReviewMutation)
 				if !ok {
@@ -765,7 +873,7 @@ func (_c *ReviewCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.ReviewUpsert) {
-//			SetTaskID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *ReviewCreateBulk) OnConflict(opts ...sql.ConflictOption) *ReviewUpsertBulk {
@@ -804,6 +912,13 @@ type ReviewUpsertBulk struct {
 //		Exec(ctx)
 func (u *ReviewUpsertBulk) UpdateNewValues() *ReviewUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(review.FieldCreatedAt)
+			}
+		}
+	}))
 	return u
 }
 
@@ -832,6 +947,34 @@ func (u *ReviewUpsertBulk) Update(set func(*ReviewUpsert)) *ReviewUpsertBulk {
 		set(&ReviewUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *ReviewUpsertBulk) SetUpdatedAt(v time.Time) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *ReviewUpsertBulk) UpdateUpdatedAt() *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *ReviewUpsertBulk) SetIsDel(v bool) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *ReviewUpsertBulk) UpdateIsDel() *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetTaskID sets the "task_id" field.
@@ -992,20 +1135,6 @@ func (u *ReviewUpsertBulk) AddAgentRunID(v int) *ReviewUpsertBulk {
 func (u *ReviewUpsertBulk) UpdateAgentRunID() *ReviewUpsertBulk {
 	return u.Update(func(s *ReviewUpsert) {
 		s.UpdateAgentRunID()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *ReviewUpsertBulk) SetCreatedAt(v time.Time) *ReviewUpsertBulk {
-	return u.Update(func(s *ReviewUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *ReviewUpsertBulk) UpdateCreatedAt() *ReviewUpsertBulk {
-	return u.Update(func(s *ReviewUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 

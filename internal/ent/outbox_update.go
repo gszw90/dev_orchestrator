@@ -28,6 +28,26 @@ func (_u *OutboxUpdate) Where(ps ...predicate.Outbox) *OutboxUpdate {
 	return _u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *OutboxUpdate) SetUpdatedAt(v time.Time) *OutboxUpdate {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *OutboxUpdate) SetIsDel(v bool) *OutboxUpdate {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *OutboxUpdate) SetNillableIsDel(v *bool) *OutboxUpdate {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
+}
+
 // SetKind sets the "kind" field.
 func (_u *OutboxUpdate) SetKind(v string) *OutboxUpdate {
 	_u.mutation.SetKind(v)
@@ -133,20 +153,6 @@ func (_u *OutboxUpdate) SetNillableLastError(v *string) *OutboxUpdate {
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *OutboxUpdate) SetCreatedAt(v time.Time) *OutboxUpdate {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *OutboxUpdate) SetNillableCreatedAt(v *time.Time) *OutboxUpdate {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
 // SetSentAt sets the "sent_at" field.
 func (_u *OutboxUpdate) SetSentAt(v time.Time) *OutboxUpdate {
 	_u.mutation.SetSentAt(v)
@@ -174,6 +180,9 @@ func (_u *OutboxUpdate) Mutation() *OutboxMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *OutboxUpdate) Save(ctx context.Context) (int, error) {
+	if err := _u.defaults(); err != nil {
+		return 0, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -199,6 +208,18 @@ func (_u *OutboxUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *OutboxUpdate) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if outbox.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized outbox.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := outbox.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
+}
+
 func (_u *OutboxUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(outbox.Table, outbox.Columns, sqlgraph.NewFieldSpec(outbox.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
@@ -207,6 +228,12 @@ func (_u *OutboxUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(outbox.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(outbox.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.Kind(); ok {
 		_spec.SetField(outbox.FieldKind, field.TypeString, value)
@@ -232,9 +259,6 @@ func (_u *OutboxUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.LastError(); ok {
 		_spec.SetField(outbox.FieldLastError, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(outbox.FieldCreatedAt, field.TypeTime, value)
-	}
 	if value, ok := _u.mutation.SentAt(); ok {
 		_spec.SetField(outbox.FieldSentAt, field.TypeTime, value)
 	}
@@ -259,6 +283,26 @@ type OutboxUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *OutboxMutation
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *OutboxUpdateOne) SetUpdatedAt(v time.Time) *OutboxUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *OutboxUpdateOne) SetIsDel(v bool) *OutboxUpdateOne {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *OutboxUpdateOne) SetNillableIsDel(v *bool) *OutboxUpdateOne {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
 }
 
 // SetKind sets the "kind" field.
@@ -366,20 +410,6 @@ func (_u *OutboxUpdateOne) SetNillableLastError(v *string) *OutboxUpdateOne {
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *OutboxUpdateOne) SetCreatedAt(v time.Time) *OutboxUpdateOne {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *OutboxUpdateOne) SetNillableCreatedAt(v *time.Time) *OutboxUpdateOne {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
 // SetSentAt sets the "sent_at" field.
 func (_u *OutboxUpdateOne) SetSentAt(v time.Time) *OutboxUpdateOne {
 	_u.mutation.SetSentAt(v)
@@ -420,6 +450,9 @@ func (_u *OutboxUpdateOne) Select(field string, fields ...string) *OutboxUpdateO
 
 // Save executes the query and returns the updated Outbox entity.
 func (_u *OutboxUpdateOne) Save(ctx context.Context) (*Outbox, error) {
+	if err := _u.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -443,6 +476,18 @@ func (_u *OutboxUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *OutboxUpdateOne) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if outbox.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized outbox.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := outbox.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
 }
 
 func (_u *OutboxUpdateOne) sqlSave(ctx context.Context) (_node *Outbox, err error) {
@@ -471,6 +516,12 @@ func (_u *OutboxUpdateOne) sqlSave(ctx context.Context) (_node *Outbox, err erro
 			}
 		}
 	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(outbox.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(outbox.FieldIsDel, field.TypeBool, value)
+	}
 	if value, ok := _u.mutation.Kind(); ok {
 		_spec.SetField(outbox.FieldKind, field.TypeString, value)
 	}
@@ -494,9 +545,6 @@ func (_u *OutboxUpdateOne) sqlSave(ctx context.Context) (_node *Outbox, err erro
 	}
 	if value, ok := _u.mutation.LastError(); ok {
 		_spec.SetField(outbox.FieldLastError, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(outbox.FieldCreatedAt, field.TypeTime, value)
 	}
 	if value, ok := _u.mutation.SentAt(); ok {
 		_spec.SetField(outbox.FieldSentAt, field.TypeTime, value)

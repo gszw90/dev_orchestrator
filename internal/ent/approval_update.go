@@ -28,6 +28,26 @@ func (_u *ApprovalUpdate) Where(ps ...predicate.Approval) *ApprovalUpdate {
 	return _u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *ApprovalUpdate) SetUpdatedAt(v time.Time) *ApprovalUpdate {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *ApprovalUpdate) SetIsDel(v bool) *ApprovalUpdate {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *ApprovalUpdate) SetNillableIsDel(v *bool) *ApprovalUpdate {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
+}
+
 // SetTaskID sets the "task_id" field.
 func (_u *ApprovalUpdate) SetTaskID(v int) *ApprovalUpdate {
 	_u.mutation.ResetTaskID()
@@ -153,20 +173,6 @@ func (_u *ApprovalUpdate) SetNillableInput(v *string) *ApprovalUpdate {
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *ApprovalUpdate) SetCreatedAt(v time.Time) *ApprovalUpdate {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *ApprovalUpdate) SetNillableCreatedAt(v *time.Time) *ApprovalUpdate {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
 // Mutation returns the ApprovalMutation object of the builder.
 func (_u *ApprovalUpdate) Mutation() *ApprovalMutation {
 	return _u.mutation
@@ -174,6 +180,9 @@ func (_u *ApprovalUpdate) Mutation() *ApprovalMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *ApprovalUpdate) Save(ctx context.Context) (int, error) {
+	if err := _u.defaults(); err != nil {
+		return 0, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -199,6 +208,18 @@ func (_u *ApprovalUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *ApprovalUpdate) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if approval.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized approval.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := approval.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
+}
+
 func (_u *ApprovalUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(approval.Table, approval.Columns, sqlgraph.NewFieldSpec(approval.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
@@ -207,6 +228,12 @@ func (_u *ApprovalUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(approval.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(approval.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.TaskID(); ok {
 		_spec.SetField(approval.FieldTaskID, field.TypeInt, value)
@@ -241,9 +268,6 @@ func (_u *ApprovalUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	if value, ok := _u.mutation.Input(); ok {
 		_spec.SetField(approval.FieldInput, field.TypeString, value)
 	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(approval.FieldCreatedAt, field.TypeTime, value)
-	}
 	if _node, err = sqlgraph.UpdateNodes(ctx, _u.driver, _spec); err != nil {
 		if _, ok := err.(*sqlgraph.NotFoundError); ok {
 			err = &NotFoundError{approval.Label}
@@ -262,6 +286,26 @@ type ApprovalUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *ApprovalMutation
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *ApprovalUpdateOne) SetUpdatedAt(v time.Time) *ApprovalUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *ApprovalUpdateOne) SetIsDel(v bool) *ApprovalUpdateOne {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *ApprovalUpdateOne) SetNillableIsDel(v *bool) *ApprovalUpdateOne {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
 }
 
 // SetTaskID sets the "task_id" field.
@@ -389,20 +433,6 @@ func (_u *ApprovalUpdateOne) SetNillableInput(v *string) *ApprovalUpdateOne {
 	return _u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_u *ApprovalUpdateOne) SetCreatedAt(v time.Time) *ApprovalUpdateOne {
-	_u.mutation.SetCreatedAt(v)
-	return _u
-}
-
-// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
-func (_u *ApprovalUpdateOne) SetNillableCreatedAt(v *time.Time) *ApprovalUpdateOne {
-	if v != nil {
-		_u.SetCreatedAt(*v)
-	}
-	return _u
-}
-
 // Mutation returns the ApprovalMutation object of the builder.
 func (_u *ApprovalUpdateOne) Mutation() *ApprovalMutation {
 	return _u.mutation
@@ -423,6 +453,9 @@ func (_u *ApprovalUpdateOne) Select(field string, fields ...string) *ApprovalUpd
 
 // Save executes the query and returns the updated Approval entity.
 func (_u *ApprovalUpdateOne) Save(ctx context.Context) (*Approval, error) {
+	if err := _u.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -446,6 +479,18 @@ func (_u *ApprovalUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *ApprovalUpdateOne) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if approval.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized approval.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := approval.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
 }
 
 func (_u *ApprovalUpdateOne) sqlSave(ctx context.Context) (_node *Approval, err error) {
@@ -473,6 +518,12 @@ func (_u *ApprovalUpdateOne) sqlSave(ctx context.Context) (_node *Approval, err 
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(approval.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(approval.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.TaskID(); ok {
 		_spec.SetField(approval.FieldTaskID, field.TypeInt, value)
@@ -506,9 +557,6 @@ func (_u *ApprovalUpdateOne) sqlSave(ctx context.Context) (_node *Approval, err 
 	}
 	if value, ok := _u.mutation.Input(); ok {
 		_spec.SetField(approval.FieldInput, field.TypeString, value)
-	}
-	if value, ok := _u.mutation.CreatedAt(); ok {
-		_spec.SetField(approval.FieldCreatedAt, field.TypeTime, value)
 	}
 	_node = &Approval{config: _u.config}
 	_spec.Assign = _node.assignValues

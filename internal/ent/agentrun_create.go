@@ -22,6 +22,48 @@ type AgentRunCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *AgentRunCreate) SetCreatedAt(v time.Time) *AgentRunCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *AgentRunCreate) SetNillableCreatedAt(v *time.Time) *AgentRunCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *AgentRunCreate) SetUpdatedAt(v time.Time) *AgentRunCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *AgentRunCreate) SetNillableUpdatedAt(v *time.Time) *AgentRunCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetIsDel sets the "is_del" field.
+func (_c *AgentRunCreate) SetIsDel(v bool) *AgentRunCreate {
+	_c.mutation.SetIsDel(v)
+	return _c
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_c *AgentRunCreate) SetNillableIsDel(v *bool) *AgentRunCreate {
+	if v != nil {
+		_c.SetIsDel(*v)
+	}
+	return _c
+}
+
 // SetTaskID sets the "task_id" field.
 func (_c *AgentRunCreate) SetTaskID(v int) *AgentRunCreate {
 	_c.mutation.SetTaskID(v)
@@ -121,7 +163,9 @@ func (_c *AgentRunCreate) Mutation() *AgentRunMutation {
 
 // Save creates the AgentRun in the database.
 func (_c *AgentRunCreate) Save(ctx context.Context) (*AgentRun, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -148,15 +192,43 @@ func (_c *AgentRunCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *AgentRunCreate) defaults() {
+func (_c *AgentRunCreate) defaults() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if agentrun.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized agentrun.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
+		v := agentrun.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		if agentrun.DefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized agentrun.DefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := agentrun.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		v := agentrun.DefaultIsDel
+		_c.mutation.SetIsDel(v)
+	}
 	if _, ok := _c.mutation.Error(); !ok {
 		v := agentrun.DefaultError
 		_c.mutation.SetError(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *AgentRunCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "AgentRun.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "AgentRun.updated_at"`)}
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		return &ValidationError{Name: "is_del", err: errors.New(`ent: missing required field "AgentRun.is_del"`)}
+	}
 	if _, ok := _c.mutation.TaskID(); !ok {
 		return &ValidationError{Name: "task_id", err: errors.New(`ent: missing required field "AgentRun.task_id"`)}
 	}
@@ -205,6 +277,18 @@ func (_c *AgentRunCreate) createSpec() (*AgentRun, *sqlgraph.CreateSpec) {
 		_spec = sqlgraph.NewCreateSpec(agentrun.Table, sqlgraph.NewFieldSpec(agentrun.FieldID, field.TypeInt))
 	)
 	_spec.OnConflict = _c.conflict
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(agentrun.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(agentrun.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.IsDel(); ok {
+		_spec.SetField(agentrun.FieldIsDel, field.TypeBool, value)
+		_node.IsDel = value
+	}
 	if value, ok := _c.mutation.TaskID(); ok {
 		_spec.SetField(agentrun.FieldTaskID, field.TypeInt, value)
 		_node.TaskID = value
@@ -252,7 +336,7 @@ func (_c *AgentRunCreate) createSpec() (*AgentRun, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.AgentRun.Create().
-//		SetTaskID(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -261,7 +345,7 @@ func (_c *AgentRunCreate) createSpec() (*AgentRun, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.AgentRunUpsert) {
-//			SetTaskID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *AgentRunCreate) OnConflict(opts ...sql.ConflictOption) *AgentRunUpsertOne {
@@ -296,6 +380,30 @@ type (
 		*sql.UpdateSet
 	}
 )
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *AgentRunUpsert) SetUpdatedAt(v time.Time) *AgentRunUpsert {
+	u.Set(agentrun.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *AgentRunUpsert) UpdateUpdatedAt() *AgentRunUpsert {
+	u.SetExcluded(agentrun.FieldUpdatedAt)
+	return u
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *AgentRunUpsert) SetIsDel(v bool) *AgentRunUpsert {
+	u.Set(agentrun.FieldIsDel, v)
+	return u
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *AgentRunUpsert) UpdateIsDel() *AgentRunUpsert {
+	u.SetExcluded(agentrun.FieldIsDel)
+	return u
+}
 
 // SetTaskID sets the "task_id" field.
 func (u *AgentRunUpsert) SetTaskID(v int) *AgentRunUpsert {
@@ -457,6 +565,11 @@ func (u *AgentRunUpsert) ClearFinishedAt() *AgentRunUpsert {
 //		Exec(ctx)
 func (u *AgentRunUpsertOne) UpdateNewValues() *AgentRunUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(agentrun.FieldCreatedAt)
+		}
+	}))
 	return u
 }
 
@@ -485,6 +598,34 @@ func (u *AgentRunUpsertOne) Update(set func(*AgentRunUpsert)) *AgentRunUpsertOne
 		set(&AgentRunUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *AgentRunUpsertOne) SetUpdatedAt(v time.Time) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *AgentRunUpsertOne) UpdateUpdatedAt() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *AgentRunUpsertOne) SetIsDel(v bool) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *AgentRunUpsertOne) UpdateIsDel() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetTaskID sets the "task_id" field.
@@ -797,7 +938,7 @@ func (_c *AgentRunCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.AgentRunUpsert) {
-//			SetTaskID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *AgentRunCreateBulk) OnConflict(opts ...sql.ConflictOption) *AgentRunUpsertBulk {
@@ -836,6 +977,13 @@ type AgentRunUpsertBulk struct {
 //		Exec(ctx)
 func (u *AgentRunUpsertBulk) UpdateNewValues() *AgentRunUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(agentrun.FieldCreatedAt)
+			}
+		}
+	}))
 	return u
 }
 
@@ -864,6 +1012,34 @@ func (u *AgentRunUpsertBulk) Update(set func(*AgentRunUpsert)) *AgentRunUpsertBu
 		set(&AgentRunUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *AgentRunUpsertBulk) SetUpdatedAt(v time.Time) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *AgentRunUpsertBulk) UpdateUpdatedAt() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *AgentRunUpsertBulk) SetIsDel(v bool) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *AgentRunUpsertBulk) UpdateIsDel() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetTaskID sets the "task_id" field.

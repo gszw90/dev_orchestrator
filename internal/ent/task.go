@@ -17,6 +17,12 @@ type Task struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID int `json:"id,omitempty"`
+	// CreatedAt holds the value of the "created_at" field.
+	CreatedAt time.Time `json:"created_at,omitempty"`
+	// UpdatedAt holds the value of the "updated_at" field.
+	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// IsDel holds the value of the "is_del" field.
+	IsDel bool `json:"is_del,omitempty"`
 	// Repo holds the value of the "repo" field.
 	Repo string `json:"repo,omitempty"`
 	// IssueNumber holds the value of the "issue_number" field.
@@ -59,10 +65,6 @@ type Task struct {
 	MergeSha string `json:"merge_sha,omitempty"`
 	// WorkspaceCleanedAt holds the value of the "workspace_cleaned_at" field.
 	WorkspaceCleanedAt *time.Time `json:"workspace_cleaned_at,omitempty"`
-	// CreatedAt holds the value of the "created_at" field.
-	CreatedAt time.Time `json:"created_at,omitempty"`
-	// UpdatedAt holds the value of the "updated_at" field.
-	UpdatedAt time.Time `json:"updated_at,omitempty"`
 	// FinishedAt holds the value of the "finished_at" field.
 	FinishedAt   *time.Time `json:"finished_at,omitempty"`
 	selectValues sql.SelectValues
@@ -73,11 +75,13 @@ func (*Task) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
+		case task.FieldIsDel:
+			values[i] = new(sql.NullBool)
 		case task.FieldID, task.FieldIssueNumber, task.FieldRev, task.FieldAttempts, task.FieldApprovedReqVersion, task.FieldPrNumber, task.FieldVerifyRetries, task.FieldFixCount, task.FieldReviewRounds:
 			values[i] = new(sql.NullInt64)
 		case task.FieldRepo, task.FieldState, task.FieldLastError, task.FieldResumeState, task.FieldWaitReason, task.FieldBranch, task.FieldWorktreePath, task.FieldLastWriter, task.FieldHeadSha, task.FieldMergeSha:
 			values[i] = new(sql.NullString)
-		case task.FieldNextRunAt, task.FieldPushedAt, task.FieldWorkspaceCleanedAt, task.FieldCreatedAt, task.FieldUpdatedAt, task.FieldFinishedAt:
+		case task.FieldCreatedAt, task.FieldUpdatedAt, task.FieldNextRunAt, task.FieldPushedAt, task.FieldWorkspaceCleanedAt, task.FieldFinishedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -100,6 +104,24 @@ func (_m *Task) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int(value.Int64)
+		case task.FieldCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field created_at", values[i])
+			} else if value.Valid {
+				_m.CreatedAt = value.Time
+			}
+		case task.FieldUpdatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
+			} else if value.Valid {
+				_m.UpdatedAt = value.Time
+			}
+		case task.FieldIsDel:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field is_del", values[i])
+			} else if value.Valid {
+				_m.IsDel = value.Bool
+			}
 		case task.FieldRepo:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field repo", values[i])
@@ -231,18 +253,6 @@ func (_m *Task) assignValues(columns []string, values []any) error {
 				_m.WorkspaceCleanedAt = new(time.Time)
 				*_m.WorkspaceCleanedAt = value.Time
 			}
-		case task.FieldCreatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field created_at", values[i])
-			} else if value.Valid {
-				_m.CreatedAt = value.Time
-			}
-		case task.FieldUpdatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
-			} else if value.Valid {
-				_m.UpdatedAt = value.Time
-			}
 		case task.FieldFinishedAt:
 			if value, ok := values[i].(*sql.NullTime); !ok {
 				return fmt.Errorf("unexpected type %T for field finished_at", values[i])
@@ -286,6 +296,15 @@ func (_m *Task) String() string {
 	var builder strings.Builder
 	builder.WriteString("Task(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("created_at=")
+	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("updated_at=")
+	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("is_del=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IsDel))
+	builder.WriteString(", ")
 	builder.WriteString("repo=")
 	builder.WriteString(_m.Repo)
 	builder.WriteString(", ")
@@ -358,12 +377,6 @@ func (_m *Task) String() string {
 		builder.WriteString("workspace_cleaned_at=")
 		builder.WriteString(v.Format(time.ANSIC))
 	}
-	builder.WriteString(", ")
-	builder.WriteString("created_at=")
-	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
-	builder.WriteString(", ")
-	builder.WriteString("updated_at=")
-	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
 	builder.WriteString(", ")
 	if v := _m.FinishedAt; v != nil {
 		builder.WriteString("finished_at=")

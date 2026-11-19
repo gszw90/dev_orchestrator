@@ -135,7 +135,7 @@ func (e *Engine) admit(ctx context.Context, tx *ent.Tx, repo string, number int,
 func (e *Engine) createTask(ctx context.Context, tx *ent.Tx, repo string, number int) error {
 	now := e.now()
 	err := tx.Task.Create().SetRepo(repo).SetIssueNumber(number).SetState(Analyzing).
-		SetNextRunAt(now).SetCreatedAt(now).SetUpdatedAt(now).Exec(ctx)
+		SetNextRunAt(now).Exec(ctx)
 	if ent.IsConstraintError(err) {
 		return nil // an active task already exists
 	}

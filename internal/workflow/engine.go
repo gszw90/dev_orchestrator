@@ -176,8 +176,7 @@ func (e *Engine) runStep(ctx context.Context, t *ent.Task) {
 	} else {
 		backoff := min(time.Duration(math.Pow(2, float64(t.Attempts)))*10*time.Second, 10*time.Minute)
 		_, err = e.db.Task.Update().Where(task.ID(t.ID), task.Rev(t.Rev)).
-			SetNextRunAt(e.now().Add(backoff)).AddAttempts(1).SetLastError(err.Error()).
-			SetUpdatedAt(e.now()).Save(ctx)
+			SetNextRunAt(e.now().Add(backoff)).AddAttempts(1).SetLastError(err.Error()).Save(ctx)
 	}
 	if err != nil && !errors.Is(err, errStale) {
 		slog.Error("record step failure", "task", t.ID, "err", err)
@@ -232,7 +231,7 @@ func schedulable(state string) bool {
 func (e *Engine) move(ctx context.Context, tx *ent.Tx, t *ent.Task, to string, mut func(*ent.TaskUpdate)) error {
 	now := e.now()
 	u := tx.Task.Update().Where(task.ID(t.ID), task.State(t.State), task.Rev(t.Rev)).
-		SetState(to).AddRev(1).SetAttempts(0).SetWaitReason("").SetUpdatedAt(now).ClearNextRunAt()
+		SetState(to).AddRev(1).SetAttempts(0).SetWaitReason("").ClearNextRunAt()
 	if schedulable(to) {
 		u.SetNextRunAt(now)
 	}
@@ -249,8 +248,7 @@ func (e *Engine) move(ctx context.Context, tx *ent.Tx, t *ent.Task, to string, m
 	if n == 0 {
 		return errStale
 	}
-	err = tx.Event.Create().SetTaskID(t.ID).SetKind("transition").SetFromState(t.State).SetToState(to).
-		SetCreatedAt(now).Exec(ctx)
+	err = tx.Event.Create().SetTaskID(t.ID).SetKind("transition").SetFromState(t.State).SetToState(to).Exec(ctx)
 	if err != nil {
 		return fmt.Errorf("record transition: %w", err)
 	}
@@ -264,7 +262,7 @@ func (e *Engine) move(ctx context.Context, tx *ent.Tx, t *ent.Task, to string, m
 // reschedule sets the next poll time without a transition.
 func (e *Engine) reschedule(ctx context.Context, t *ent.Task, after time.Duration) error {
 	n, err := e.db.Task.Update().Where(task.ID(t.ID), task.Rev(t.Rev)).
-		SetNextRunAt(e.now().Add(after)).SetAttempts(0).SetUpdatedAt(e.now()).Save(ctx)
+		SetNextRunAt(e.now().Add(after)).SetAttempts(0).Save(ctx)
 	if err == nil && n == 0 {
 		return errStale
 	}

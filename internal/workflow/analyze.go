@@ -59,7 +59,7 @@ func (e *Engine) analyze(ctx context.Context, t *ent.Task) error {
 			version = prev.Version + 1
 		}
 		err := tx.Requirement.Create().SetTaskID(t.ID).SetVersion(version).SetAnalysis(a).
-			SetFeedback(data.Feedback).SetCreatedAt(e.now()).Exec(ctx)
+			SetFeedback(data.Feedback).Exec(ctx)
 		if err != nil {
 			return err
 		}
@@ -121,7 +121,7 @@ func (e *Engine) recordLLM(ctx context.Context, taskID int, purpose string) func
 	return func(c llm.Call) {
 		err := e.db.LLMRequest.Create().SetTaskID(taskID).SetPurpose(purpose).SetProvider(c.Provider).
 			SetModel(c.Model).SetNillableInputTokens(c.InputTokens).SetNillableOutputTokens(c.OutputTokens).
-			SetLatencyMs(c.Latency.Milliseconds()).SetStatus(c.Status).SetError(c.Err).SetCreatedAt(e.now()).Exec(ctx)
+			SetLatencyMs(c.Latency.Milliseconds()).SetStatus(c.Status).SetError(c.Err).Exec(ctx)
 		if err != nil {
 			slog.Error("record llm request", "task", taskID, "err", err)
 		}

@@ -19,6 +19,12 @@ type Requirement struct {
 	config `json:"-"`
 	// ID of the ent.
 	ID int `json:"id,omitempty"`
+	// CreatedAt holds the value of the "created_at" field.
+	CreatedAt time.Time `json:"created_at,omitempty"`
+	// UpdatedAt holds the value of the "updated_at" field.
+	UpdatedAt time.Time `json:"updated_at,omitempty"`
+	// IsDel holds the value of the "is_del" field.
+	IsDel bool `json:"is_del,omitempty"`
 	// TaskID holds the value of the "task_id" field.
 	TaskID int `json:"task_id,omitempty"`
 	// Version holds the value of the "version" field.
@@ -26,9 +32,7 @@ type Requirement struct {
 	// Analysis holds the value of the "analysis" field.
 	Analysis types.IssueAnalysis `json:"analysis,omitempty"`
 	// Feedback holds the value of the "feedback" field.
-	Feedback string `json:"feedback,omitempty"`
-	// CreatedAt holds the value of the "created_at" field.
-	CreatedAt    time.Time `json:"created_at,omitempty"`
+	Feedback     string `json:"feedback,omitempty"`
 	selectValues sql.SelectValues
 }
 
@@ -39,11 +43,13 @@ func (*Requirement) scanValues(columns []string) ([]any, error) {
 		switch columns[i] {
 		case requirement.FieldAnalysis:
 			values[i] = new([]byte)
+		case requirement.FieldIsDel:
+			values[i] = new(sql.NullBool)
 		case requirement.FieldID, requirement.FieldTaskID, requirement.FieldVersion:
 			values[i] = new(sql.NullInt64)
 		case requirement.FieldFeedback:
 			values[i] = new(sql.NullString)
-		case requirement.FieldCreatedAt:
+		case requirement.FieldCreatedAt, requirement.FieldUpdatedAt:
 			values[i] = new(sql.NullTime)
 		default:
 			values[i] = new(sql.UnknownType)
@@ -66,6 +72,24 @@ func (_m *Requirement) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field id", value)
 			}
 			_m.ID = int(value.Int64)
+		case requirement.FieldCreatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field created_at", values[i])
+			} else if value.Valid {
+				_m.CreatedAt = value.Time
+			}
+		case requirement.FieldUpdatedAt:
+			if value, ok := values[i].(*sql.NullTime); !ok {
+				return fmt.Errorf("unexpected type %T for field updated_at", values[i])
+			} else if value.Valid {
+				_m.UpdatedAt = value.Time
+			}
+		case requirement.FieldIsDel:
+			if value, ok := values[i].(*sql.NullBool); !ok {
+				return fmt.Errorf("unexpected type %T for field is_del", values[i])
+			} else if value.Valid {
+				_m.IsDel = value.Bool
+			}
 		case requirement.FieldTaskID:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field task_id", values[i])
@@ -91,12 +115,6 @@ func (_m *Requirement) assignValues(columns []string, values []any) error {
 				return fmt.Errorf("unexpected type %T for field feedback", values[i])
 			} else if value.Valid {
 				_m.Feedback = value.String
-			}
-		case requirement.FieldCreatedAt:
-			if value, ok := values[i].(*sql.NullTime); !ok {
-				return fmt.Errorf("unexpected type %T for field created_at", values[i])
-			} else if value.Valid {
-				_m.CreatedAt = value.Time
 			}
 		default:
 			_m.selectValues.Set(columns[i], values[i])
@@ -134,6 +152,15 @@ func (_m *Requirement) String() string {
 	var builder strings.Builder
 	builder.WriteString("Requirement(")
 	builder.WriteString(fmt.Sprintf("id=%v, ", _m.ID))
+	builder.WriteString("created_at=")
+	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("updated_at=")
+	builder.WriteString(_m.UpdatedAt.Format(time.ANSIC))
+	builder.WriteString(", ")
+	builder.WriteString("is_del=")
+	builder.WriteString(fmt.Sprintf("%v", _m.IsDel))
+	builder.WriteString(", ")
 	builder.WriteString("task_id=")
 	builder.WriteString(fmt.Sprintf("%v", _m.TaskID))
 	builder.WriteString(", ")
@@ -145,9 +172,6 @@ func (_m *Requirement) String() string {
 	builder.WriteString(", ")
 	builder.WriteString("feedback=")
 	builder.WriteString(_m.Feedback)
-	builder.WriteString(", ")
-	builder.WriteString("created_at=")
-	builder.WriteString(_m.CreatedAt.Format(time.ANSIC))
 	builder.WriteByte(')')
 	return builder.String()
 }

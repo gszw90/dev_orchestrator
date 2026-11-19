@@ -11,6 +11,8 @@ import (
 // Review is one review round bound to a head SHA.
 type Review struct{ ent.Schema }
 
+func (Review) Mixin() []ent.Mixin { return []ent.Mixin{Base{}} }
+
 func (Review) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("task_id"),
@@ -22,7 +24,6 @@ func (Review) Fields() []ent.Field {
 		field.Int("blocking_count"),
 		field.JSON("result", types.ReviewResult{}),
 		field.Int("agent_run_id"),
-		field.Time("created_at"),
 	}
 }
 

@@ -14,6 +14,7 @@ import (
 	_ "modernc.org/sqlite"
 
 	"dev_orchestrator/internal/ent"
+	_ "dev_orchestrator/internal/ent/runtime" // registers schema defaults, hooks and interceptors
 )
 
 // Open opens the SQLite file at path and applies the schema.

@@ -22,6 +22,48 @@ type ApprovalCreate struct {
 	conflict []sql.ConflictOption
 }
 
+// SetCreatedAt sets the "created_at" field.
+func (_c *ApprovalCreate) SetCreatedAt(v time.Time) *ApprovalCreate {
+	_c.mutation.SetCreatedAt(v)
+	return _c
+}
+
+// SetNillableCreatedAt sets the "created_at" field if the given value is not nil.
+func (_c *ApprovalCreate) SetNillableCreatedAt(v *time.Time) *ApprovalCreate {
+	if v != nil {
+		_c.SetCreatedAt(*v)
+	}
+	return _c
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_c *ApprovalCreate) SetUpdatedAt(v time.Time) *ApprovalCreate {
+	_c.mutation.SetUpdatedAt(v)
+	return _c
+}
+
+// SetNillableUpdatedAt sets the "updated_at" field if the given value is not nil.
+func (_c *ApprovalCreate) SetNillableUpdatedAt(v *time.Time) *ApprovalCreate {
+	if v != nil {
+		_c.SetUpdatedAt(*v)
+	}
+	return _c
+}
+
+// SetIsDel sets the "is_del" field.
+func (_c *ApprovalCreate) SetIsDel(v bool) *ApprovalCreate {
+	_c.mutation.SetIsDel(v)
+	return _c
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_c *ApprovalCreate) SetNillableIsDel(v *bool) *ApprovalCreate {
+	if v != nil {
+		_c.SetIsDel(*v)
+	}
+	return _c
+}
+
 // SetTaskID sets the "task_id" field.
 func (_c *ApprovalCreate) SetTaskID(v int) *ApprovalCreate {
 	_c.mutation.SetTaskID(v)
@@ -88,12 +130,6 @@ func (_c *ApprovalCreate) SetNillableInput(v *string) *ApprovalCreate {
 	return _c
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (_c *ApprovalCreate) SetCreatedAt(v time.Time) *ApprovalCreate {
-	_c.mutation.SetCreatedAt(v)
-	return _c
-}
-
 // Mutation returns the ApprovalMutation object of the builder.
 func (_c *ApprovalCreate) Mutation() *ApprovalMutation {
 	return _c.mutation
@@ -101,7 +137,9 @@ func (_c *ApprovalCreate) Mutation() *ApprovalMutation {
 
 // Save creates the Approval in the database.
 func (_c *ApprovalCreate) Save(ctx context.Context) (*Approval, error) {
-	_c.defaults()
+	if err := _c.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _c.sqlSave, _c.mutation, _c.hooks)
 }
 
@@ -128,7 +166,25 @@ func (_c *ApprovalCreate) ExecX(ctx context.Context) {
 }
 
 // defaults sets the default values of the builder before save.
-func (_c *ApprovalCreate) defaults() {
+func (_c *ApprovalCreate) defaults() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		if approval.DefaultCreatedAt == nil {
+			return fmt.Errorf("ent: uninitialized approval.DefaultCreatedAt (forgotten import ent/runtime?)")
+		}
+		v := approval.DefaultCreatedAt()
+		_c.mutation.SetCreatedAt(v)
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		if approval.DefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized approval.DefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := approval.DefaultUpdatedAt()
+		_c.mutation.SetUpdatedAt(v)
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		v := approval.DefaultIsDel
+		_c.mutation.SetIsDel(v)
+	}
 	if _, ok := _c.mutation.HeadSha(); !ok {
 		v := approval.DefaultHeadSha
 		_c.mutation.SetHeadSha(v)
@@ -137,10 +193,20 @@ func (_c *ApprovalCreate) defaults() {
 		v := approval.DefaultInput
 		_c.mutation.SetInput(v)
 	}
+	return nil
 }
 
 // check runs all checks and user-defined validators on the builder.
 func (_c *ApprovalCreate) check() error {
+	if _, ok := _c.mutation.CreatedAt(); !ok {
+		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Approval.created_at"`)}
+	}
+	if _, ok := _c.mutation.UpdatedAt(); !ok {
+		return &ValidationError{Name: "updated_at", err: errors.New(`ent: missing required field "Approval.updated_at"`)}
+	}
+	if _, ok := _c.mutation.IsDel(); !ok {
+		return &ValidationError{Name: "is_del", err: errors.New(`ent: missing required field "Approval.is_del"`)}
+	}
 	if _, ok := _c.mutation.TaskID(); !ok {
 		return &ValidationError{Name: "task_id", err: errors.New(`ent: missing required field "Approval.task_id"`)}
 	}
@@ -158,9 +224,6 @@ func (_c *ApprovalCreate) check() error {
 	}
 	if _, ok := _c.mutation.Input(); !ok {
 		return &ValidationError{Name: "input", err: errors.New(`ent: missing required field "Approval.input"`)}
-	}
-	if _, ok := _c.mutation.CreatedAt(); !ok {
-		return &ValidationError{Name: "created_at", err: errors.New(`ent: missing required field "Approval.created_at"`)}
 	}
 	return nil
 }
@@ -189,6 +252,18 @@ func (_c *ApprovalCreate) createSpec() (*Approval, *sqlgraph.CreateSpec) {
 		_spec = sqlgraph.NewCreateSpec(approval.Table, sqlgraph.NewFieldSpec(approval.FieldID, field.TypeInt))
 	)
 	_spec.OnConflict = _c.conflict
+	if value, ok := _c.mutation.CreatedAt(); ok {
+		_spec.SetField(approval.FieldCreatedAt, field.TypeTime, value)
+		_node.CreatedAt = value
+	}
+	if value, ok := _c.mutation.UpdatedAt(); ok {
+		_spec.SetField(approval.FieldUpdatedAt, field.TypeTime, value)
+		_node.UpdatedAt = value
+	}
+	if value, ok := _c.mutation.IsDel(); ok {
+		_spec.SetField(approval.FieldIsDel, field.TypeBool, value)
+		_node.IsDel = value
+	}
 	if value, ok := _c.mutation.TaskID(); ok {
 		_spec.SetField(approval.FieldTaskID, field.TypeInt, value)
 		_node.TaskID = value
@@ -217,10 +292,6 @@ func (_c *ApprovalCreate) createSpec() (*Approval, *sqlgraph.CreateSpec) {
 		_spec.SetField(approval.FieldInput, field.TypeString, value)
 		_node.Input = value
 	}
-	if value, ok := _c.mutation.CreatedAt(); ok {
-		_spec.SetField(approval.FieldCreatedAt, field.TypeTime, value)
-		_node.CreatedAt = value
-	}
 	return _node, _spec
 }
 
@@ -228,7 +299,7 @@ func (_c *ApprovalCreate) createSpec() (*Approval, *sqlgraph.CreateSpec) {
 // of the `INSERT` statement. For example:
 //
 //	client.Approval.Create().
-//		SetTaskID(v).
+//		SetCreatedAt(v).
 //		OnConflict(
 //			// Update the row with the new values
 //			// the was proposed for insertion.
@@ -237,7 +308,7 @@ func (_c *ApprovalCreate) createSpec() (*Approval, *sqlgraph.CreateSpec) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.ApprovalUpsert) {
-//			SetTaskID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *ApprovalCreate) OnConflict(opts ...sql.ConflictOption) *ApprovalUpsertOne {
@@ -272,6 +343,30 @@ type (
 		*sql.UpdateSet
 	}
 )
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *ApprovalUpsert) SetUpdatedAt(v time.Time) *ApprovalUpsert {
+	u.Set(approval.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *ApprovalUpsert) UpdateUpdatedAt() *ApprovalUpsert {
+	u.SetExcluded(approval.FieldUpdatedAt)
+	return u
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *ApprovalUpsert) SetIsDel(v bool) *ApprovalUpsert {
+	u.Set(approval.FieldIsDel, v)
+	return u
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *ApprovalUpsert) UpdateIsDel() *ApprovalUpsert {
+	u.SetExcluded(approval.FieldIsDel)
+	return u
+}
 
 // SetTaskID sets the "task_id" field.
 func (u *ApprovalUpsert) SetTaskID(v int) *ApprovalUpsert {
@@ -381,18 +476,6 @@ func (u *ApprovalUpsert) UpdateInput() *ApprovalUpsert {
 	return u
 }
 
-// SetCreatedAt sets the "created_at" field.
-func (u *ApprovalUpsert) SetCreatedAt(v time.Time) *ApprovalUpsert {
-	u.Set(approval.FieldCreatedAt, v)
-	return u
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *ApprovalUpsert) UpdateCreatedAt() *ApprovalUpsert {
-	u.SetExcluded(approval.FieldCreatedAt)
-	return u
-}
-
 // UpdateNewValues updates the mutable fields using the new values that were set on create.
 // Using this option is equivalent to using:
 //
@@ -403,6 +486,11 @@ func (u *ApprovalUpsert) UpdateCreatedAt() *ApprovalUpsert {
 //		Exec(ctx)
 func (u *ApprovalUpsertOne) UpdateNewValues() *ApprovalUpsertOne {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		if _, exists := u.create.mutation.CreatedAt(); exists {
+			s.SetIgnore(approval.FieldCreatedAt)
+		}
+	}))
 	return u
 }
 
@@ -431,6 +519,34 @@ func (u *ApprovalUpsertOne) Update(set func(*ApprovalUpsert)) *ApprovalUpsertOne
 		set(&ApprovalUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *ApprovalUpsertOne) SetUpdatedAt(v time.Time) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *ApprovalUpsertOne) UpdateUpdatedAt() *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *ApprovalUpsertOne) SetIsDel(v bool) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *ApprovalUpsertOne) UpdateIsDel() *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetTaskID sets the "task_id" field.
@@ -556,20 +672,6 @@ func (u *ApprovalUpsertOne) SetInput(v string) *ApprovalUpsertOne {
 func (u *ApprovalUpsertOne) UpdateInput() *ApprovalUpsertOne {
 	return u.Update(func(s *ApprovalUpsert) {
 		s.UpdateInput()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *ApprovalUpsertOne) SetCreatedAt(v time.Time) *ApprovalUpsertOne {
-	return u.Update(func(s *ApprovalUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *ApprovalUpsertOne) UpdateCreatedAt() *ApprovalUpsertOne {
-	return u.Update(func(s *ApprovalUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 
@@ -708,7 +810,7 @@ func (_c *ApprovalCreateBulk) ExecX(ctx context.Context) {
 //		// Override some of the fields with custom
 //		// update values.
 //		Update(func(u *ent.ApprovalUpsert) {
-//			SetTaskID(v+v).
+//			SetCreatedAt(v+v).
 //		}).
 //		Exec(ctx)
 func (_c *ApprovalCreateBulk) OnConflict(opts ...sql.ConflictOption) *ApprovalUpsertBulk {
@@ -747,6 +849,13 @@ type ApprovalUpsertBulk struct {
 //		Exec(ctx)
 func (u *ApprovalUpsertBulk) UpdateNewValues() *ApprovalUpsertBulk {
 	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(s *sql.UpdateSet) {
+		for _, b := range u.create.builders {
+			if _, exists := b.mutation.CreatedAt(); exists {
+				s.SetIgnore(approval.FieldCreatedAt)
+			}
+		}
+	}))
 	return u
 }
 
@@ -775,6 +884,34 @@ func (u *ApprovalUpsertBulk) Update(set func(*ApprovalUpsert)) *ApprovalUpsertBu
 		set(&ApprovalUpsert{UpdateSet: update})
 	}))
 	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *ApprovalUpsertBulk) SetUpdatedAt(v time.Time) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *ApprovalUpsertBulk) UpdateUpdatedAt() *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetIsDel sets the "is_del" field.
+func (u *ApprovalUpsertBulk) SetIsDel(v bool) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetIsDel(v)
+	})
+}
+
+// UpdateIsDel sets the "is_del" field to the value that was provided on create.
+func (u *ApprovalUpsertBulk) UpdateIsDel() *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateIsDel()
+	})
 }
 
 // SetTaskID sets the "task_id" field.
@@ -900,20 +1037,6 @@ func (u *ApprovalUpsertBulk) SetInput(v string) *ApprovalUpsertBulk {
 func (u *ApprovalUpsertBulk) UpdateInput() *ApprovalUpsertBulk {
 	return u.Update(func(s *ApprovalUpsert) {
 		s.UpdateInput()
-	})
-}
-
-// SetCreatedAt sets the "created_at" field.
-func (u *ApprovalUpsertBulk) SetCreatedAt(v time.Time) *ApprovalUpsertBulk {
-	return u.Update(func(s *ApprovalUpsert) {
-		s.SetCreatedAt(v)
-	})
-}
-
-// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
-func (u *ApprovalUpsertBulk) UpdateCreatedAt() *ApprovalUpsertBulk {
-	return u.Update(func(s *ApprovalUpsert) {
-		s.UpdateCreatedAt()
 	})
 }
 

@@ -9,6 +9,8 @@ import (
 // Event is the audit trail; source_id dedupes redelivered Feishu callbacks.
 type Event struct{ ent.Schema }
 
+func (Event) Mixin() []ent.Mixin { return []ent.Mixin{Base{}} }
+
 func (Event) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("task_id").Optional().Nillable(),
@@ -17,7 +19,6 @@ func (Event) Fields() []ent.Field {
 		field.String("from_state").Default(""),
 		field.String("to_state").Default(""),
 		field.JSON("detail", map[string]any{}).Default(map[string]any{}),
-		field.Time("created_at"),
 	}
 }
 

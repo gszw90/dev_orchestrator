@@ -262,12 +262,12 @@ func (_q *LLMRequestQuery) Clone() *LLMRequestQuery {
 // Example:
 //
 //	var v []struct {
-//		TaskID int `json:"task_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.LLMRequest.Query().
-//		GroupBy(llmrequest.FieldTaskID).
+//		GroupBy(llmrequest.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *LLMRequestQuery) GroupBy(field string, fields ...string) *LLMRequestGroupBy {
@@ -285,11 +285,11 @@ func (_q *LLMRequestQuery) GroupBy(field string, fields ...string) *LLMRequestGr
 // Example:
 //
 //	var v []struct {
-//		TaskID int `json:"task_id,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
 //	client.LLMRequest.Query().
-//		Select(llmrequest.FieldTaskID).
+//		Select(llmrequest.FieldCreatedAt).
 //		Scan(ctx, &v)
 func (_q *LLMRequestQuery) Select(fields ...string) *LLMRequestSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

@@ -262,12 +262,12 @@ func (_q *SyncCursorQuery) Clone() *SyncCursorQuery {
 // Example:
 //
 //	var v []struct {
-//		Repo string `json:"repo,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //		Count int `json:"count,omitempty"`
 //	}
 //
 //	client.SyncCursor.Query().
-//		GroupBy(synccursor.FieldRepo).
+//		GroupBy(synccursor.FieldCreatedAt).
 //		Aggregate(ent.Count()).
 //		Scan(ctx, &v)
 func (_q *SyncCursorQuery) GroupBy(field string, fields ...string) *SyncCursorGroupBy {
@@ -285,11 +285,11 @@ func (_q *SyncCursorQuery) GroupBy(field string, fields ...string) *SyncCursorGr
 // Example:
 //
 //	var v []struct {
-//		Repo string `json:"repo,omitempty"`
+//		CreatedAt time.Time `json:"created_at,omitempty"`
 //	}
 //
 //	client.SyncCursor.Query().
-//		Select(synccursor.FieldRepo).
+//		Select(synccursor.FieldCreatedAt).
 //		Scan(ctx, &v)
 func (_q *SyncCursorQuery) Select(fields ...string) *SyncCursorSelect {
 	_q.ctx.Fields = append(_q.ctx.Fields, fields...)

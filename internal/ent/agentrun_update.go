@@ -28,6 +28,26 @@ func (_u *AgentRunUpdate) Where(ps ...predicate.AgentRun) *AgentRunUpdate {
 	return _u
 }
 
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *AgentRunUpdate) SetUpdatedAt(v time.Time) *AgentRunUpdate {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *AgentRunUpdate) SetIsDel(v bool) *AgentRunUpdate {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *AgentRunUpdate) SetNillableIsDel(v *bool) *AgentRunUpdate {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
+}
+
 // SetTaskID sets the "task_id" field.
 func (_u *AgentRunUpdate) SetTaskID(v int) *AgentRunUpdate {
 	_u.mutation.ResetTaskID()
@@ -207,6 +227,9 @@ func (_u *AgentRunUpdate) Mutation() *AgentRunMutation {
 
 // Save executes the query and returns the number of nodes affected by the update operation.
 func (_u *AgentRunUpdate) Save(ctx context.Context) (int, error) {
+	if err := _u.defaults(); err != nil {
+		return 0, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -232,6 +255,18 @@ func (_u *AgentRunUpdate) ExecX(ctx context.Context) {
 	}
 }
 
+// defaults sets the default values of the builder before save.
+func (_u *AgentRunUpdate) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if agentrun.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized agentrun.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := agentrun.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
+}
+
 func (_u *AgentRunUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 	_spec := sqlgraph.NewUpdateSpec(agentrun.Table, agentrun.Columns, sqlgraph.NewFieldSpec(agentrun.FieldID, field.TypeInt))
 	if ps := _u.mutation.predicates; len(ps) > 0 {
@@ -240,6 +275,12 @@ func (_u *AgentRunUpdate) sqlSave(ctx context.Context) (_node int, err error) {
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(agentrun.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(agentrun.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.TaskID(); ok {
 		_spec.SetField(agentrun.FieldTaskID, field.TypeInt, value)
@@ -304,6 +345,26 @@ type AgentRunUpdateOne struct {
 	fields   []string
 	hooks    []Hook
 	mutation *AgentRunMutation
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (_u *AgentRunUpdateOne) SetUpdatedAt(v time.Time) *AgentRunUpdateOne {
+	_u.mutation.SetUpdatedAt(v)
+	return _u
+}
+
+// SetIsDel sets the "is_del" field.
+func (_u *AgentRunUpdateOne) SetIsDel(v bool) *AgentRunUpdateOne {
+	_u.mutation.SetIsDel(v)
+	return _u
+}
+
+// SetNillableIsDel sets the "is_del" field if the given value is not nil.
+func (_u *AgentRunUpdateOne) SetNillableIsDel(v *bool) *AgentRunUpdateOne {
+	if v != nil {
+		_u.SetIsDel(*v)
+	}
+	return _u
 }
 
 // SetTaskID sets the "task_id" field.
@@ -498,6 +559,9 @@ func (_u *AgentRunUpdateOne) Select(field string, fields ...string) *AgentRunUpd
 
 // Save executes the query and returns the updated AgentRun entity.
 func (_u *AgentRunUpdateOne) Save(ctx context.Context) (*AgentRun, error) {
+	if err := _u.defaults(); err != nil {
+		return nil, err
+	}
 	return withHooks(ctx, _u.sqlSave, _u.mutation, _u.hooks)
 }
 
@@ -521,6 +585,18 @@ func (_u *AgentRunUpdateOne) ExecX(ctx context.Context) {
 	if err := _u.Exec(ctx); err != nil {
 		panic(err)
 	}
+}
+
+// defaults sets the default values of the builder before save.
+func (_u *AgentRunUpdateOne) defaults() error {
+	if _, ok := _u.mutation.UpdatedAt(); !ok {
+		if agentrun.UpdateDefaultUpdatedAt == nil {
+			return fmt.Errorf("ent: uninitialized agentrun.UpdateDefaultUpdatedAt (forgotten import ent/runtime?)")
+		}
+		v := agentrun.UpdateDefaultUpdatedAt()
+		_u.mutation.SetUpdatedAt(v)
+	}
+	return nil
 }
 
 func (_u *AgentRunUpdateOne) sqlSave(ctx context.Context) (_node *AgentRun, err error) {
@@ -548,6 +624,12 @@ func (_u *AgentRunUpdateOne) sqlSave(ctx context.Context) (_node *AgentRun, err 
 				ps[i](selector)
 			}
 		}
+	}
+	if value, ok := _u.mutation.UpdatedAt(); ok {
+		_spec.SetField(agentrun.FieldUpdatedAt, field.TypeTime, value)
+	}
+	if value, ok := _u.mutation.IsDel(); ok {
+		_spec.SetField(agentrun.FieldIsDel, field.TypeBool, value)
 	}
 	if value, ok := _u.mutation.TaskID(); ok {
 		_spec.SetField(agentrun.FieldTaskID, field.TypeInt, value)
