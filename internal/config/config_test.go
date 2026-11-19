@@ -40,7 +40,7 @@ feishu:
   owner_open_id: ou_1
 `
 
-func writeConfig(t *testing.T, body string, mode os.FileMode) string {
+func writeConfig(t *testing.T, body string) string {
 	t.Helper()
 	dir := t.TempDir()
 	repo := filepath.Join(dir, "repo")
@@ -48,14 +48,14 @@ func writeConfig(t *testing.T, body string, mode os.FileMode) string {
 		t.Fatal(err)
 	}
 	path := filepath.Join(dir, "config.yaml")
-	if err := os.WriteFile(path, []byte(strings.ReplaceAll(body, "REPO", repo)), mode); err != nil {
+	if err := os.WriteFile(path, []byte(strings.ReplaceAll(body, "REPO", repo)), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	return path
 }
 
 func TestLoadAppliesDefaults(t *testing.T) {
-	cfg, err := Load(writeConfig(t, validYAML, 0o600))
+	cfg, err := Load(writeConfig(t, validYAML))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -79,25 +79,21 @@ func TestLoadAppliesDefaults(t *testing.T) {
 }
 
 func TestLoadRejectsInvalid(t *testing.T) {
-	cases := map[string]struct {
-		old, new string
-		mode     os.FileMode
-	}{
-		"loose file mode":     {"", "", 0o644},
-		"unknown driver":      {"driver: sqlite", "driver: mysql", 0o600},
-		"fallback equals use": {"fallback: ollama", "fallback: deepseek", 0o600},
-		"missing provider":    {"use: deepseek", "use: openai", 0o600},
-		"bad role":            {"review: claude", "review: gemini", 0o600},
-		"bad duration":        {"fix: 60m", "fix: soon", 0o600},
-		"app auth":            {"auth: gh", "auth: app", 0o600},
-		"bad repo name":       {"owner/project-a", "project-a", 0o600},
-		"bad clean":           {"clean: retain", "clean: sometimes", 0o600},
-		"missing owner":       {"owner_open_id: ou_1", "owner_open_id: ''", 0o600},
-		"unknown field":       {"admission_label: ai-dev", "admission_label: ai-dev\n  surprise: 1", 0o600},
+	cases := map[string]struct{ old, new string }{
+		"unknown driver":      {"driver: sqlite", "driver: mysql"},
+		"fallback equals use": {"fallback: ollama", "fallback: deepseek"},
+		"missing provider":    {"use: deepseek", "use: openai"},
+		"bad role":            {"review: claude", "review: gemini"},
+		"bad duration":        {"fix: 60m", "fix: soon"},
+		"app auth":            {"auth: gh", "auth: app"},
+		"bad repo name":       {"owner/project-a", "project-a"},
+		"bad clean":           {"clean: retain", "clean: sometimes"},
+		"missing owner":       {"owner_open_id: ou_1", "owner_open_id: ''"},
+		"unknown field":       {"admission_label: ai-dev", "admission_label: ai-dev\n  surprise: 1"},
 	}
 	for name, c := range cases {
 		t.Run(name, func(t *testing.T) {
-			if _, err := Load(writeConfig(t, strings.Replace(validYAML, c.old, c.new, 1), c.mode)); err == nil {
+			if _, err := Load(writeConfig(t, strings.Replace(validYAML, c.old, c.new, 1))); err == nil {
 				t.Fatal("want error")
 			}
 		})

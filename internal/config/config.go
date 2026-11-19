@@ -137,14 +137,6 @@ func defaults() Config {
 // Load reads, expands, defaults and validates the config file.
 func Load(path string) (*Config, error) {
 	path = expandHome(path)
-	info, err := os.Stat(path)
-	if err != nil {
-		return nil, fmt.Errorf("stat config: %w", err)
-	}
-	// The file holds plaintext API keys, so other users must not read it.
-	if info.Mode().Perm()&0o077 != 0 {
-		return nil, fmt.Errorf("config %s must have mode 0600, got %o", path, info.Mode().Perm())
-	}
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("read config: %w", err)

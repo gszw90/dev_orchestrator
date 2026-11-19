@@ -47,7 +47,7 @@ func run(ctx context.Context, path string) error {
 		return err
 	}
 	defer db.Close()
-	if err := checkAgents(ctx, cfg); err != nil {
+	if err := checkTools(ctx, cfg); err != nil {
 		return err
 	}
 	token, err := github.TokenFromGH(ctx)
@@ -97,11 +97,18 @@ func lock(dir string) (func(), error) {
 	return func() { f.Close() }, nil
 }
 
-// checkAgents fails fast when an agent CLI is missing from PATH.
-func checkAgents(ctx context.Context, cfg *config.Config) error {
+// checkTools fails fast when a required CLI is not installed.
+func checkTools(ctx context.Context, cfg *config.Config) error {
+	tools := map[string]string{}
+	if cfg.GitHub.Auth == "gh" {
+		tools["git"], tools["gh"] = "git", "gh"
+	}
 	for name, p := range cfg.Agents.Providers {
-		if out, err := exec.CommandContext(ctx, p.Command, "--version").CombinedOutput(); err != nil {
-			return fmt.Errorf("agent %s (%s --version): %w: %s", name, p.Command, err, out)
+		tools["agent "+name] = p.Command
+	}
+	for name, command := range tools {
+		if out, err := exec.CommandContext(ctx, command, "--version").CombinedOutput(); err != nil {
+			return fmt.Errorf("%s 未安装或不可用（%s --version）: %w: %s", name, command, err, out)
 		}
 	}
 	return nil

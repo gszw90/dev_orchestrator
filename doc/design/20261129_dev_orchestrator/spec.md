@@ -27,7 +27,7 @@ dev_orchestrator/
 
 ## 2. 配置项
 
-默认路径 `~/.config/dev_orchestrator/config.yaml`，可用 `-config` 覆盖。路径值支持 `~` 展开。所有值（含 `api_key`、`app_secret`）直接写明文，不读环境变量；配置文件权限必须为 `0600`，否则启动失败。
+默认路径 `~/.config/dev_orchestrator/config.yaml`，可用 `-config` 覆盖。路径值支持 `~` 展开。所有值（含 `api_key`、`app_secret`）直接写明文，不读环境变量。
 
 ```yaml
 db:
@@ -109,7 +109,7 @@ feishu:
 | `workflow.ci_absent_grace` | 5m | 推送后超过此时长仍无任何检查，视为无 CI |
 | `github.auth` | `gh` | 本期仅 `gh` |
 
-校验规则：配置文件权限 `0600`；`db.driver` 为 `sqlite`；仓库 `github` 格式 `owner/name` 且不重复；`local_path` 存在且为 git 仓库；`worktree_path` 不同仓库间不重复；`clean` 取值合法、`retain_days > 0`；所有 duration 可解析；`feishu.app_id`、`app_secret`、`chat_id`、`owner_open_id` 非空。
+校验规则：`db.driver` 为 `sqlite`；仓库 `github` 格式 `owner/name` 且不重复；`local_path` 存在且为 git 仓库；`worktree_path` 不同仓库间不重复；`clean` 取值合法、`retain_days > 0`；所有 duration 可解析；`feishu.app_id`、`app_secret`、`chat_id`、`owner_open_id` 非空。
 
 ## 3. Outbox 消息
 
@@ -814,7 +814,7 @@ DROP TABLE IF EXISTS issues;
 ## 10. 运维注意
 
 - **前置**：`git`、`gh auth status` 通过、`codex login status` / `claude auth status` 已登录；飞书应用开启机器人、长连接事件订阅与卡片回调，机器人已入群。
-- **启动自检**：配置校验 → 单实例锁 → 迁移 → `gh auth token` → 各 Agent `--version` → 各仓库 `local_path` 为 git 仓库 → 飞书长连接建立；任一失败退出并打印原因。
+- **启动自检**：配置校验 → 单实例锁 → 迁移 → `github.auth=gh` 时检查 `git`、`gh` 已安装 → 各 Agent `--version` → `gh auth token` → 各仓库 `local_path` 为 git 仓库 → 飞书长连接建立；任一失败退出并打印原因。
 - **常驻**：macOS LaunchAgent / Linux systemd 用户服务；必须与 CLI 登录同一系统用户，并显式设置 `HOME`、`PATH`（含 `codex`、`claude`、`gh` 所在目录）。
 - **日志**：程序日志到 stderr；Agent 日志在 `{数据目录}/logs/task-{id}/`。
 - **备份**：`sqlite3 {db.dsn} "VACUUM INTO 'backup.sql'"` 或停服复制。

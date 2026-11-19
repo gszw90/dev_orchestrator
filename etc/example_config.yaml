@@ -1,11 +1,11 @@
 # dev_orchestrator 配置示例
-# 复制到 ~/.config/dev_orchestrator/config.yaml（或用 -config 指定），并执行 chmod 600。
-# 文件包含明文密钥，权限不是 0600 时程序拒绝启动。
+# 复制到 ~/.config/dev_orchestrator/config.yaml（或用 -config 指定）。
+# 文件包含明文密钥，注意不要提交到代码仓库。
 # 路径支持 ~ 展开；时长写法如 90s、30m、2h。
 
 db:
   driver: sqlite                                  # 本期仅支持 sqlite
-  dsn: ~/.local/share/dev_orchestrator/do.sql     # 所在目录同时存放锁文件 lock 与 Agent 日志 logs/
+  dsn: .data/do.sql     # 所在目录同时存放锁文件 lock 与 Agent 日志 logs/
 
 # 内部 AI：只做 Issue 分析与需求整理
 llm:
@@ -85,7 +85,7 @@ workflow:
     - .github/actions/**
 
 github:
-  auth: gh                    # 本期仅 gh：使用 `gh auth token` 的身份
+  auth: gh                    # 本期仅 gh：使用 `gh auth token` 的身份；启动时检查 git、gh 已安装
 
 feishu:
   app_id: cli_xxxxxxxxxxxxxxxx
