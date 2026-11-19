@@ -11,19 +11,22 @@ dev_orchestrator/
 ├── cmd/main.go                     # 参数、装配、信号处理、启动自检
 └── internal/
     ├── config/                 # 加载、展开 ~、校验
-    ├── ent/                    # ent 生成代码；表定义在 ent/schema/*.go（go generate）
-    ├── store/                  # 打开 SQLite、ent 自动迁移、事务
-    ├── types/                  # AI 结构化结果（§6.2–6.4）与校验
-    ├── workflow/               # 状态、迁移、调度器、各步骤、卡片动作、Issue 同步、清理
-    ├── github/                 # go-github 客户端、身份(token)、CI 聚合、合并
-    ├── gitx/                   # git CLI：worktree、提交、推送、验证
-    ├── agent/                  # codex / claude CLI 执行、环境清洗、额度识别
-    ├── llm/                    # openai 兼容 / anthropic 协议、按名选用、fallback
-    ├── feishu/                 # 长连接、卡片回调分发、发送消息、卡片渲染
-    └── prompts/                # *.md 提示词模板 + schemas/*.json (embed)
+    ├── biz/                    # 业务：状态、迁移、调度器、各步骤、卡片动作、Issue 同步、清理
+    ├── dto/                    # 业务数据：Task/Issue/Review 等结构、TaskPatch、AI 结构化结果（§6.2–6.4）与校验
+    ├── repo/                   # 唯一访问数据库的层：打开 SQLite、ent 自动迁移、事务、ent ⇄ dto 转换
+    ├── ent/                    # ent 生成代码（model）；表定义在 ent/schema/*.go（go generate）
+    ├── ai/
+    │   ├── agent/              # codex / claude CLI 执行、环境清洗、额度识别
+    │   ├── llm/                # openai 兼容 / anthropic 协议、按名选用、fallback
+    │   └── prompts/            # *.md 提示词模板 + schemas/*.json (embed)
+    └── platform/
+        ├── github/             # go-github 客户端、身份(token)、CI 聚合、合并
+        ├── feishu/             # 长连接、卡片回调分发、发送消息、卡片渲染
+        └── git/                # git CLI：worktree、提交、推送、验证
 ```
 
-- 依赖方向：`main → workflow → {store, ent, github, gitx, agent, llm, feishu, prompts}`；适配层互不依赖，`types` 被 `ent/schema` 与 `workflow` 共用。
+- 依赖方向：`main → biz → {repo, dto, ai/*, platform/*}`；`repo → {ent, dto}`；只有 `repo` 引用 `ent`，`biz` 只用 `dto`。适配层互不依赖，`dto` 被 `ent/schema`、`repo`、`biz` 共用。
+- 事务：`repo.Tx(ctx, fn)` 把事务放进 ctx，`fn` 内所有 `repo` 调用自动加入同一事务，嵌套调用直接复用（单连接 SQLite 下不会因混用非事务连接而死锁）。`ent` 的未找到 / 唯一约束错误统一为 `repo.ErrNotFound` / `repo.ErrDuplicate`。
 - 不为单实现定义接口（见 [CONSTITUTION](../../CONSTITUTION.md)）：测试用 `httptest` 替换 GitHub/飞书/LLM 的 Base URL，用假 CLI 脚本替换 Agent 命令。
 - Agent 执行器、LLM 协议用 `switch` 分派，不建工厂。
 
@@ -599,15 +602,15 @@ type Finding struct {
 | `internal/config` | 结构体、展开、校验、默认值 |
 | `internal/ent` | ent schema（10 张表 + `Base` 公共字段/软删除 mixin）与生成代码 |
 | `Makefile`、`.golangci.yml` | 打包、测试、lint、代码生成 |
-| `internal/store` | 打开（WAL、`busy_timeout=5000`、`foreign_keys=ON`、单连接）、ent 自动迁移、事务 |
-| `internal/types` | `IssueAnalysis`、`AgentResult`、`ReviewResult` 及校验 |
-| `internal/workflow` | 状态表、迁移、调度器、步骤 4.4–4.14、卡片动作、同步、清理、outbox 发送器 |
-| `internal/github` | token（`gh auth token`）、Issue/PR/Checks/Status/合并/评论/删分支、GraphQL Ready |
-| `internal/gitx` | worktree、提交、推送、ls-remote、diff、受保护路径匹配、测试命令执行 |
-| `internal/agent` | codex/claude 执行、环境清洗、额度识别、结果解析 |
-| `internal/llm` | 两协议请求、重试、fallback、调用记录 |
-| `internal/feishu` | 长连接、回调分发、发送消息、卡片渲染 |
-| `internal/prompts` | 4 个提示词、3 个 schema |
+| `internal/repo` | 打开（WAL、`busy_timeout=5000`、`foreign_keys=ON`、单连接）、ent 自动迁移、ctx 事务、全部查询与写入、ent ⇄ dto 转换 |
+| `internal/dto` | 业务结构（`Task`、`TaskPatch`、`Issue`、`Requirement`、`Review` 等）；`IssueAnalysis`、`AgentResult`、`ReviewResult` 及校验 |
+| `internal/biz` | 状态表、迁移、调度器、步骤 4.4–4.14、卡片动作、同步、清理、outbox 发送器 |
+| `internal/platform/github` | token（`gh auth token`）、Issue/PR/Checks/Status/合并/评论/删分支、GraphQL Ready |
+| `internal/platform/git` | worktree、提交、推送、ls-remote、diff、受保护路径匹配、测试命令执行 |
+| `internal/platform/feishu` | 长连接、回调分发、发送消息、卡片渲染 |
+| `internal/ai/agent` | codex/claude 执行、环境清洗、额度识别、结果解析 |
+| `internal/ai/llm` | 两协议请求、重试、fallback、调用记录 |
+| `internal/ai/prompts` | 4 个提示词、3 个 schema |
 | `doc/design/.../prd.md` | 4.1 仓库清单补充工作区位置、清理策略、可选测试命令、受保护路径 |
 | 根目录 `main.go` | 删除 |
 
@@ -833,15 +836,15 @@ DROP TABLE IF EXISTS issues;
 | 层级 | 用例 |
 |---|---|
 | 单元 | 配置校验（缺 provider、`use==fallback`、非法 duration、未知 `auth`）；受保护路径匹配；CI 聚合四种结果；环境清洗；额度识别；`IssueAnalysis/ReviewResult/AgentResult` 校验；卡片动作 × 状态矩阵（合法、过期 `rev`、错误 `sha`、非本人） |
-| 集成（store） | 迁移幂等；同 Issue 非终态任务唯一；迁移乐观锁冲突；事件去重；outbox 去重 |
+| 集成（repo） | 迁移幂等；同 Issue 非终态任务唯一；迁移乐观锁冲突；事件去重；outbox 去重 |
 | 集成（流程） | 临时 git 仓库 + 裸远端 + `httptest` 模拟 GitHub/LLM/飞书 + 假 Agent 脚本，跑通：同步 → 分析 → 批准 → 开发 → 验证 → 推送 → PR → CI → Review → 合并 → 关闭 |
 | 故障注入 | 推送后杀进程重启不重复推送/建 PR；合并响应丢失后重启不重复合并；卡片回调重投；标签移除时 Agent 运行中被终止；LLM 主服务 500 切 fallback |
 | 手工 | 真实 `codex`、`claude` 非交互调用与结构化输出；飞书长连接卡片回调；分支保护仓库合并失败提示 |
 
 ## 12. 实施顺序
 
-1. `config` + `store`（迁移、任务表 CRUD）+ `main` 自检与单实例锁。
-2. `gitx` worktree / 提交 / 推送 + `agent` 执行器：本地命令行触发一次开发并保存结果。
+1. `config` + `repo`（迁移、任务表 CRUD）+ `main` 自检与单实例锁。
+2. `platform/git` worktree / 提交 / 推送 + `agent` 执行器：本地命令行触发一次开发并保存结果。
 3. `llm` 两协议 + 分析步骤 + `IssueAnalysis` 校验。
 4. `github` 同步 + `feishu` 长连接、卡片、outbox：跑通需求确认。
 5. 开发 → 验证 → 发布 → CI 步骤。
