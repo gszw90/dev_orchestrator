@@ -1,0 +1,94 @@
+# dev_orchestrator 配置示例
+# 复制到 ~/.config/dev_orchestrator/config.yaml（或用 -config 指定），并执行 chmod 600。
+# 文件包含明文密钥，权限不是 0600 时程序拒绝启动。
+# 路径支持 ~ 展开；时长写法如 90s、30m、2h。
+
+db:
+  driver: sqlite                                  # 本期仅支持 sqlite
+  dsn: ~/.local/share/dev_orchestrator/do.sql     # 所在目录同时存放锁文件 lock 与 Agent 日志 logs/
+
+# 内部 AI：只做 Issue 分析与需求整理
+llm:
+  use: deepseek               # 主用，必须是 providers 中的键
+  fallback: ollama            # 可选，主用失败后改用；不能与 use 相同
+  timeout: 120s               # 单次请求超时
+  max_retries: 2              # 每个服务的重试次数（网络错误、5xx、输出不合格）
+  providers:
+    deepseek:
+      protocol: openai        # openai（OpenAI 兼容）| anthropic
+      base_url: https://api.deepseek.com
+      api_key: sk-your-deepseek-key
+      model: deepseek-chat
+    openai:
+      protocol: openai
+      base_url: https://api.openai.com/v1
+      api_key: sk-your-openai-key
+      model: gpt-5
+    claude:
+      protocol: anthropic
+      base_url: https://api.anthropic.com
+      api_key: sk-ant-your-anthropic-key
+      model: claude-sonnet-5-5
+    ollama:                   # 本地模型可不填 api_key
+      protocol: openai
+      base_url: http://127.0.0.1:11434/v1
+      model: qwen3:8b
+
+# Coding Agent：复用本机 codex / claude 的登录态
+agents:
+  providers:
+    codex:
+      type: codex             # codex | claude，决定调用方式
+      command: codex          # 可执行文件名或绝对路径，默认同 type
+    claude:
+      type: claude
+      command: claude
+  roles:                      # 各角色使用的 provider
+    development: codex
+    review: claude
+    fix: codex
+  max_concurrent: 1           # 同时运行的 Agent 进程数
+  timeouts:
+    development: 90m
+    review: 30m
+    fix: 60m
+
+repositories:
+  - github: your-name/project-a                   # owner/name
+    local_path: ~/Projects/project-a              # 本机 git 仓库目录
+    worktree_path: ~/Projects/project-a/.worktree # 任务工作区根目录，默认 {local_path}/.worktree
+    base_branch: main                             # 目标分支
+    clean: none                                   # none（不删）| immediate（完成即删）| retain（保留 retain_days 天）
+    retain_days: 7
+    test_command: go test ./...                   # 可选，空则跳过测试检查
+    protected_paths: [go.sum]                     # 可选，与 workflow.default_protected_paths 合并
+  - github: your-name/project-b
+    local_path: ~/Projects/project-b
+    worktree_path: ~/worktrees/project-b
+    base_branch: develop
+    clean: retain
+    retain_days: 3
+
+workflow:
+  admission_label: ai-dev     # 带此标签的 Issue 才进入流程
+  duplicate_policy: hint      # hint（卡片提示）| skip（高置信重复直接跳过）
+  auto_fix: false             # Review / CI 不通过时是否自动修复
+  max_fix_attempts: 3         # 自动修复次数上限（手动点"AI 自动修复"不受限）
+  max_review_rounds: 3        # 自动进入修复时的 Review 轮次上限
+  max_verify_retries: 2       # 本地验证失败后交回 Agent 的次数
+  test_timeout: 20m
+  issue_poll_interval: 120s
+  ci_poll_interval: 60s
+  ci_absent_grace: 5m         # 推送后超过此时长仍无任何检查，视为仓库无 CI
+  default_protected_paths:    # Agent 不得修改；dir/** 前缀匹配，其余按 glob
+    - .github/workflows/**
+    - .github/actions/**
+
+github:
+  auth: gh                    # 本期仅 gh：使用 `gh auth token` 的身份
+
+feishu:
+  app_id: cli_xxxxxxxxxxxxxxxx
+  app_secret: your-feishu-app-secret
+  chat_id: oc_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx      # 接收通知的群
+  owner_open_id: ou_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx # 只有此人能操作卡片
