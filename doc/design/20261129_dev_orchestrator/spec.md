@@ -12,8 +12,9 @@ dev_orchestrator/
 └── internal/
     ├── config/                 # 加载、展开 ~、校验
     ├── biz/                    # 业务：状态、迁移、调度器、各步骤、卡片动作、Issue 同步、清理
-    ├── dto/                    # 业务数据：Task/Issue/Review 等结构、TaskPatch、AI 结构化结果（§6.2–6.4）与校验
-    ├── repo/                   # 唯一访问数据库的层：打开 SQLite、ent 自动迁移、事务、ent ⇄ dto 转换
+    ├── dto/                    # 业务数据：entity.go（Task/Issue/Review 等、TaskPatch）、dto.go（AI 结构化结果 §6.2–6.4 与校验）
+    ├── enum/                   # ent model 与 dto 共用的枚举：任务状态、等待原因、卡片动作、角色、运行状态、CI、outbox 等
+    ├── repo/                   # 唯一访问数据库的层：打开 SQLite、ent 自动迁移、事务、ent → dto 转换（copier，按同名字段）
     ├── ent/                    # ent 生成代码（model）；表定义在 ent/schema/*.go（go generate）
     ├── ai/
     │   ├── agent/              # codex / claude CLI 执行、环境清洗、额度识别
@@ -25,7 +26,7 @@ dev_orchestrator/
         └── git/                # git CLI：worktree、提交、推送、验证
 ```
 
-- 依赖方向：`main → biz → {repo, dto, ai/*, platform/*}`；`repo → {ent, dto}`；只有 `repo` 引用 `ent`，`biz` 只用 `dto`。适配层互不依赖，`dto` 被 `ent/schema`、`repo`、`biz` 共用。
+- 依赖方向：`main → biz → {repo, dto, ai/*, platform/*}`；`repo → {ent, dto}`；只有 `repo` 引用 `ent`，`biz` 只用 `dto`。适配层互不依赖，`dto`、`enum` 被 `ent/schema`、`repo`、`biz` 共用，`enum` 不依赖任何内部包。
 - 事务：`repo.Tx(ctx, fn)` 把事务放进 ctx，`fn` 内所有 `repo` 调用自动加入同一事务，嵌套调用直接复用（单连接 SQLite 下不会因混用非事务连接而死锁）。`ent` 的未找到 / 唯一约束错误统一为 `repo.ErrNotFound` / `repo.ErrDuplicate`。
 - 不为单实现定义接口（见 [CONSTITUTION](../../CONSTITUTION.md)）：测试用 `httptest` 替换 GitHub/飞书/LLM 的 Base URL，用假 CLI 脚本替换 Agent 命令。
 - Agent 执行器、LLM 协议用 `switch` 分派，不建工厂。
@@ -602,7 +603,8 @@ type Finding struct {
 | `internal/config` | 结构体、展开、校验、默认值 |
 | `internal/ent` | ent schema（10 张表 + `Base` 公共字段/软删除 mixin）与生成代码 |
 | `Makefile`、`.golangci.yml` | 打包、测试、lint、代码生成 |
-| `internal/repo` | 打开（WAL、`busy_timeout=5000`、`foreign_keys=ON`、单连接）、ent 自动迁移、ctx 事务、全部查询与写入、ent ⇄ dto 转换 |
+| `internal/repo` | 打开（WAL、`busy_timeout=5000`、`foreign_keys=ON`、单连接）、ent 自动迁移、ctx 事务、全部查询与写入、ent → dto 转换（`github.com/jinzhu/copier`，失败返回 error） |
+| `internal/enum` | 存库的枚举类型；ent schema 字段用 `GoType` 绑定，列类型仍为字符串 |
 | `internal/dto` | 业务结构（`Task`、`TaskPatch`、`Issue`、`Requirement`、`Review` 等）；`IssueAnalysis`、`AgentResult`、`ReviewResult` 及校验 |
 | `internal/biz` | 状态表、迁移、调度器、步骤 4.4–4.14、卡片动作、同步、清理、outbox 发送器 |
 | `internal/platform/github` | token（`gh auth token`）、Issue/PR/Checks/Status/合并/评论/删分支、GraphQL Ready |
