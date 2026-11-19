@@ -31,8 +31,8 @@ func TestCheckToolsRequiresGitAndGhForGhAuth(t *testing.T) {
 	cfg := &config.Config{GitHub: config.GitHub{Auth: "gh"}}
 	t.Setenv("PATH", t.TempDir()) // nothing installed
 	err := checkTools(context.Background(), cfg)
-	if err == nil || !strings.Contains(err.Error(), "git") {
-		t.Fatalf("err = %v, want missing git", err)
+	if err == nil || !strings.Contains(err.Error(), "git ") || !strings.Contains(err.Error(), "gh ") {
+		t.Fatalf("err = %v, want both git and gh missing", err)
 	}
 	bin := t.TempDir()
 	for _, name := range []string{"git", "gh"} {

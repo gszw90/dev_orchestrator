@@ -7,10 +7,12 @@ import (
 	"flag"
 	"fmt"
 	"log/slog"
+	"maps"
 	"os"
 	"os/exec"
 	"os/signal"
 	"path/filepath"
+	"slices"
 	"syscall"
 
 	"dev_orchestrator/internal/ai/llm"
@@ -106,10 +108,12 @@ func checkTools(ctx context.Context, cfg *config.Config) error {
 	for name, p := range cfg.Agents.Providers {
 		tools["agent "+name] = p.Command
 	}
-	for name, command := range tools {
+	var errs []error
+	for _, name := range slices.Sorted(maps.Keys(tools)) {
+		command := tools[name]
 		if out, err := exec.CommandContext(ctx, command, "--version").CombinedOutput(); err != nil {
-			return fmt.Errorf("%s 未安装或不可用（%s --version）: %w: %s", name, command, err, out)
+			errs = append(errs, fmt.Errorf("%s 未安装或不可用（%s --version）: %w: %s", name, command, err, out))
 		}
 	}
-	return nil
+	return errors.Join(errs...)
 }
