@@ -9,6 +9,7 @@ linters:
         - os.RemoveAll
         - syscall.Kill
         - (*dev_orchestrator/internal/ent.Client).Close
+        - (*dev_orchestrator/internal/repo.Repo).Close
         - (*dev_orchestrator/internal/ent.Tx).Rollback
   exclusions:
     rules:

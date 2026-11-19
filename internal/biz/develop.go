@@ -3,6 +3,7 @@ package biz
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -13,17 +14,13 @@ import (
 	"dev_orchestrator/internal/ai/prompts"
 	"dev_orchestrator/internal/config"
 	"dev_orchestrator/internal/dto"
-	"dev_orchestrator/internal/ent"
-	"dev_orchestrator/internal/ent/agentrun"
-	"dev_orchestrator/internal/ent/issue"
-	"dev_orchestrator/internal/ent/requirement"
-	"dev_orchestrator/internal/ent/review"
 	"dev_orchestrator/internal/platform/git"
+	"dev_orchestrator/internal/repo"
 )
 
 type writeData struct {
 	Repo        string
-	Issue       *ent.Issue
+	Issue       *dto.Issue
 	IssueText   string
 	Version     int
 	Analysis    dto.IssueAnalysis
@@ -34,11 +31,11 @@ type writeData struct {
 	Problems    string
 }
 
-func (e *Engine) develop(ctx context.Context, t *ent.Task) error {
+func (e *Engine) develop(ctx context.Context, t *dto.Task) error {
 	return e.write(ctx, t, agent.RoleDevelopment, "development.md", "")
 }
 
-func (e *Engine) fix(ctx context.Context, t *ent.Task) error {
+func (e *Engine) fix(ctx context.Context, t *dto.Task) error {
 	problems, err := e.problems(ctx, t)
 	if err != nil {
 		return err
@@ -47,11 +44,10 @@ func (e *Engine) fix(ctx context.Context, t *ent.Task) error {
 }
 
 // problems are the latest review findings on the current head plus the last failure.
-func (e *Engine) problems(ctx context.Context, t *ent.Task) (string, error) {
+func (e *Engine) problems(ctx context.Context, t *dto.Task) (string, error) {
 	var parts []string
-	rv, err := e.db.Review.Query().Where(review.TaskID(t.ID), review.HeadSha(t.HeadSha)).
-		Order(ent.Desc(review.FieldRound)).First(ctx)
-	if err != nil && !ent.IsNotFound(err) {
+	rv, err := e.db.LatestReview(ctx, t.ID, t.HeadSha)
+	if err != nil && !errors.Is(err, repo.ErrNotFound) {
 		return "", err
 	}
 	if rv != nil && (rv.Verdict != "pass" || rv.BlockingCount > 0) {
@@ -65,7 +61,7 @@ func (e *Engine) problems(ctx context.Context, t *ent.Task) (string, error) {
 }
 
 // write runs the development or fix agent in the task worktree.
-func (e *Engine) write(ctx context.Context, t *ent.Task, role, tmpl, problems string) error {
+func (e *Engine) write(ctx context.Context, t *dto.Task, role, tmpl, problems string) error {
 	resumed, err := e.ensureWorktree(ctx, t)
 	if err != nil {
 		return err
@@ -81,7 +77,7 @@ func (e *Engine) write(ctx context.Context, t *ent.Task, role, tmpl, problems st
 	}
 	out, quota, err := e.runAgent(ctx, t, role, prompt, "agent_result.json")
 	if quota {
-		return e.commit(ctx, t, QuotaPaused, func(u *ent.TaskUpdate) { u.SetResumeState(t.State) })
+		return e.move(ctx, t, QuotaPaused, func(p *dto.TaskPatch) { p.ResumeState = new(t.State) })
 	}
 	if err != nil {
 		return err
@@ -94,15 +90,16 @@ func (e *Engine) write(ctx context.Context, t *ent.Task, role, tmpl, problems st
 		return fmt.Errorf("invalid agent result: %w", err)
 	}
 	if res.Status == "blocked" {
-		return e.commit(ctx, t, AwaitingDecision, func(u *ent.TaskUpdate) {
-			u.SetWaitReason(waitAgentBlocked).SetLastError(res.BlockedReason)
+		return e.move(ctx, t, AwaitingDecision, func(p *dto.TaskPatch) {
+			p.WaitReason = new(waitAgentBlocked)
+			p.LastError = new(res.BlockedReason)
 		})
 	}
-	return e.commit(ctx, t, Verifying, func(u *ent.TaskUpdate) { u.SetLastWriter(role) })
+	return e.move(ctx, t, Verifying, func(p *dto.TaskPatch) { p.LastWriter = new(role) })
 }
 
 // ensureWorktree creates or reuses the task worktree; it reports whether it already existed.
-func (e *Engine) ensureWorktree(ctx context.Context, t *ent.Task) (bool, error) {
+func (e *Engine) ensureWorktree(ctx context.Context, t *dto.Task) (bool, error) {
 	r := e.repo(t)
 	branch := fmt.Sprintf("ai/issue-%d", t.IssueNumber)
 	wt := filepath.Join(r.WorktreePath, fmt.Sprintf("issue-%d", t.IssueNumber))
@@ -113,14 +110,16 @@ func (e *Engine) ensureWorktree(ctx context.Context, t *ent.Task) (bool, error) 
 	if t.Branch == branch && t.WorktreePath == wt {
 		return statErr == nil, nil
 	}
-	err := e.db.Task.UpdateOneID(t.ID).SetBranch(branch).SetWorktreePath(wt).ClearWorkspaceCleanedAt().Exec(ctx)
+	_, err := e.db.UpdateTask(ctx, t.ID, "", 0, dto.TaskPatch{
+		Branch: new(branch), WorktreePath: new(wt), ClearWorkspaceCleanedAt: true,
+	})
 	t.Branch, t.WorktreePath = branch, wt
 	return statErr == nil, err
 }
 
-func (e *Engine) writeInput(ctx context.Context, t *ent.Task) (writeData, error) {
+func (e *Engine) writeInput(ctx context.Context, t *dto.Task) (writeData, error) {
 	r := e.repo(t)
-	is, err := e.db.Issue.Query().Where(issue.Repo(t.Repo), issue.Number(t.IssueNumber)).Only(ctx)
+	is, err := e.db.Issue(ctx, t.Repo, t.IssueNumber)
 	if err != nil {
 		return writeData{}, err
 	}
@@ -134,44 +133,43 @@ func (e *Engine) writeInput(ctx context.Context, t *ent.Task) (writeData, error)
 	}, nil
 }
 
-func (e *Engine) approvedRequirement(ctx context.Context, t *ent.Task) (*ent.Requirement, error) {
+func (e *Engine) approvedRequirement(ctx context.Context, t *dto.Task) (*dto.Requirement, error) {
 	if t.ApprovedReqVersion == nil {
 		return nil, fmt.Errorf("task %d has no approved requirement", t.ID)
 	}
-	return e.db.Requirement.Query().
-		Where(requirement.TaskID(t.ID), requirement.Version(*t.ApprovedReqVersion)).Only(ctx)
+	return e.db.Requirement(ctx, t.ID, *t.ApprovedReqVersion)
 }
 
-func (e *Engine) protected(t *ent.Task) []string {
+func (e *Engine) protected(t *dto.Task) []string {
 	return append(append([]string{}, e.cfg.Workflow.DefaultProtectedPaths...), e.repo(t).ProtectedPaths...)
 }
 
 // runAgent executes one agent run and records it; quota reports an exhausted subscription.
-func (e *Engine) runAgent(ctx context.Context, t *ent.Task, role, prompt, schema string) (json.RawMessage, bool, error) {
+func (e *Engine) runAgent(ctx context.Context, t *dto.Task, role, prompt, schema string) (json.RawMessage, bool, error) {
 	provider, timeout := e.roleConfig(role)
-	run, err := e.db.AgentRun.Create().SetTaskID(t.ID).SetRole(role).SetAgent(provider.Type).
-		SetStatus("running").SetLogPath("").SetStartedAt(e.now()).Save(ctx)
+	id, err := e.db.CreateAgentRun(ctx, dto.AgentRun{TaskID: t.ID, Role: role, Agent: provider.Type,
+		Status: "running", StartedAt: e.now()})
 	if err != nil {
 		return nil, false, err
 	}
-	logPath := filepath.Join(e.cfg.DataDir(), "logs", fmt.Sprintf("task-%d", t.ID), fmt.Sprintf("run-%d.log", run.ID))
+	logPath := filepath.Join(e.cfg.DataDir(), "logs", fmt.Sprintf("task-%d", t.ID), fmt.Sprintf("run-%d.log", id))
 	res, runErr := agent.Run(ctx, agent.Request{
 		Provider: provider, Role: role, Dir: t.WorktreePath, Prompt: prompt,
 		Schema: prompts.Schema(schema), LogPath: logPath, Timeout: timeout, ConfigPath: e.cfg.Path,
 	})
-	u := run.Update().SetLogPath(logPath).SetFinishedAt(e.now())
+	run := dto.AgentRun{ID: id, LogPath: logPath, FinishedAt: new(e.now()), Error: errText(runErr)}
 	switch {
 	case res.Quota:
-		u.SetStatus("quota").SetError(errText(runErr))
+		run.Status = "quota"
 	case ctx.Err() != nil:
-		u.SetStatus("interrupted").SetError(errText(runErr))
+		run.Status = "interrupted"
 	case runErr != nil:
-		u.SetStatus("failed").SetError(errText(runErr))
+		run.Status = "failed"
 	default:
-		u.SetStatus("succeeded").SetResult(string(res.Output))
+		run.Status, run.Result = "succeeded", new(string(res.Output))
 	}
 	// Record with a fresh context: the step context may already be cancelled.
-	if err := u.Exec(context.WithoutCancel(ctx)); err != nil {
+	if err := e.db.FinishAgentRun(context.WithoutCancel(ctx), run); err != nil {
 		return nil, false, err
 	}
 	return res.Output, res.Quota, runErr
@@ -196,10 +194,8 @@ func errText(err error) string {
 }
 
 // lastSummary is the latest successful development/fix agent summary, for the PR body.
-func (e *Engine) lastSummary(ctx context.Context, t *ent.Task) string {
-	run, err := e.db.AgentRun.Query().
-		Where(agentrun.TaskID(t.ID), agentrun.RoleIn(agent.RoleDevelopment, agent.RoleFix), agentrun.Status("succeeded")).
-		Order(ent.Desc(agentrun.FieldID)).First(ctx)
+func (e *Engine) lastSummary(ctx context.Context, t *dto.Task) string {
+	run, err := e.db.LatestAgentRun(ctx, t.ID, "succeeded", agent.RoleDevelopment, agent.RoleFix)
 	if err != nil || run.Result == nil {
 		return ""
 	}

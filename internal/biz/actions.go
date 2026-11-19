@@ -11,9 +11,8 @@ import (
 	"unicode/utf8"
 
 	"dev_orchestrator/internal/dto"
-	"dev_orchestrator/internal/ent"
-	"dev_orchestrator/internal/ent/task"
 	"dev_orchestrator/internal/platform/feishu"
+	"dev_orchestrator/internal/repo"
 )
 
 // allowedFrom lists the states each card action may be applied in (spec §5.1).
@@ -50,9 +49,9 @@ func (e *Engine) HandleAction(ctx context.Context, a feishu.Action) feishu.Reply
 	}
 	feedback, _ := a.FormValue["feedback"].(string)
 	var done string
-	err := e.tx(ctx, func(tx *ent.Tx) error {
+	err := e.db.Tx(ctx, func(ctx context.Context) error {
 		var err error
-		done, err = e.apply(ctx, tx, a, v, strings.TrimSpace(feedback))
+		done, err = e.apply(ctx, a, v, strings.TrimSpace(feedback))
 		return err
 	})
 	var r refusal
@@ -66,17 +65,17 @@ func (e *Engine) HandleAction(ctx context.Context, a feishu.Action) feishu.Reply
 	return feishu.Reply{ToastType: "info", Toast: done, Card: resultCard(done)}
 }
 
-func (e *Engine) apply(ctx context.Context, tx *ent.Tx, a feishu.Action, v CardAction, feedback string) (string, error) {
-	err := tx.Event.Create().SetTaskID(v.TaskID).SetKind("card_action").SetSourceID(a.EventID).
-		SetDetail(map[string]any{"action": v.Action}).Exec(ctx)
-	if ent.IsConstraintError(err) {
+func (e *Engine) apply(ctx context.Context, a feishu.Action, v CardAction, feedback string) (string, error) {
+	err := e.db.CreateEvent(ctx, dto.Event{TaskID: v.TaskID, Kind: "card_action", SourceID: a.EventID,
+		Detail: map[string]any{"action": v.Action}})
+	if errors.Is(err, repo.ErrDuplicate) {
 		return "", refusal("该操作已处理")
 	}
 	if err != nil {
 		return "", err
 	}
-	t, err := tx.Task.Get(ctx, v.TaskID)
-	if ent.IsNotFound(err) {
+	t, err := e.db.Task(ctx, v.TaskID)
+	if errors.Is(err, repo.ErrNotFound) {
 		return "", refusal("本机未找到该任务")
 	}
 	if err != nil {
@@ -85,18 +84,18 @@ func (e *Engine) apply(ctx context.Context, tx *ent.Tx, a feishu.Action, v CardA
 	if err := e.validate(t, v, feedback); err != nil {
 		return "", err
 	}
-	err = tx.Approval.Create().SetTaskID(t.ID).SetAction(v.Action).SetOperatorOpenID(a.OpenID).
-		SetTaskRev(t.Rev).SetNillableReqVersion(t.ApprovedReqVersion).SetHeadSha(v.SHA).SetInput(feedback).Exec(ctx)
+	err = e.db.CreateApproval(ctx, dto.Approval{TaskID: t.ID, Action: v.Action, OperatorOpenID: a.OpenID,
+		TaskRev: t.Rev, ReqVersion: t.ApprovedReqVersion, HeadSha: v.SHA, Input: feedback})
 	if err != nil {
 		return "", err
 	}
-	if err := e.transitionFor(ctx, tx, t, v.Action); err != nil {
+	if err := e.transitionFor(ctx, t, v.Action); err != nil {
 		return "", err
 	}
 	return fmt.Sprintf("%s#%d：已%s", t.Repo, t.IssueNumber, actionLabels[v.Action]), nil
 }
 
-func (e *Engine) validate(t *ent.Task, v CardAction, feedback string) error {
+func (e *Engine) validate(t *dto.Task, v CardAction, feedback string) error {
 	if _, ok := e.cfg.Repo(t.Repo); !ok {
 		return refusal("本机未配置该仓库")
 	}
@@ -123,48 +122,49 @@ func (e *Engine) validate(t *ent.Task, v CardAction, feedback string) error {
 	return nil
 }
 
-func (e *Engine) transitionFor(ctx context.Context, tx *ent.Tx, t *ent.Task, act string) error {
+func (e *Engine) transitionFor(ctx context.Context, t *dto.Task, act string) error {
 	switch act {
 	case actApproveRequirement:
-		req, err := latestRequirement(ctx, tx.Client(), t.ID)
+		req, err := e.db.LatestRequirement(ctx, t.ID)
 		if err != nil {
 			return err
 		}
-		if err := e.comment(ctx, tx, t, "accepted", "已受理，开始开发。"); err != nil {
+		if err := e.comment(ctx, t, "accepted", "已受理，开始开发。"); err != nil {
 			return err
 		}
-		return e.move(ctx, tx, t, Developing, func(u *ent.TaskUpdate) { u.SetApprovedReqVersion(req.Version) })
+		return e.move(ctx, t, Developing, func(p *dto.TaskPatch) { p.ApprovedReqVersion = new(req.Version) })
 	case actReviseRequirement:
-		return e.move(ctx, tx, t, Analyzing, nil)
+		return e.move(ctx, t, Analyzing, nil)
 	case actPause:
-		return e.move(ctx, tx, t, Paused, nil)
+		return e.move(ctx, t, Paused, nil)
 	case actResume:
-		return e.move(ctx, tx, t, AwaitingRequirement, nil)
+		return e.move(ctx, t, AwaitingRequirement, nil)
 	case actReject:
-		return e.move(ctx, tx, t, Rejected, nil)
+		return e.move(ctx, t, Rejected, nil)
 	case actReopen:
-		return e.reopen(ctx, tx, t)
+		return e.reopen(ctx, t)
 	case actAutoFix:
 		// Owner-initiated fixes are not bound by max_fix_attempts.
-		return e.move(ctx, tx, t, Fixing, func(u *ent.TaskUpdate) { u.AddFixCount(1) })
+		return e.move(ctx, t, Fixing, func(p *dto.TaskPatch) { p.AddFixCount = 1 })
 	case actReReview:
-		return e.move(ctx, tx, t, Reviewing, func(u *ent.TaskUpdate) { u.AddReviewRounds(1) })
+		return e.move(ctx, t, Reviewing, func(p *dto.TaskPatch) { p.AddReviewRounds = 1 })
 	case actTakeover:
-		return e.move(ctx, tx, t, Manual, nil)
+		return e.move(ctx, t, Manual, nil)
 	case actApproveMerge:
-		return e.move(ctx, tx, t, Merging, nil)
+		return e.move(ctx, t, Merging, nil)
 	}
-	return e.move(ctx, tx, t, t.ResumeState, func(u *ent.TaskUpdate) { u.SetResumeState("") }) // retry, continue
+	return e.move(ctx, t, t.ResumeState, func(p *dto.TaskPatch) { p.ResumeState = new("") }) // retry, continue
 }
 
-func (e *Engine) reopen(ctx context.Context, tx *ent.Tx, t *ent.Task) error {
-	active, err := tx.Task.Query().Where(task.Repo(t.Repo), task.IssueNumber(t.IssueNumber),
-		task.StateNotIn(terminal...)).Exist(ctx)
+func (e *Engine) reopen(ctx context.Context, t *dto.Task) error {
+	tasks, err := e.db.IssueTasks(ctx, t.Repo, t.IssueNumber)
 	if err != nil {
 		return err
 	}
-	if active {
-		return refusal("该 Issue 已有进行中的任务")
+	for _, o := range tasks {
+		if !slices.Contains(terminal, o.State) {
+			return refusal("该 Issue 已有进行中的任务")
+		}
 	}
-	return e.createTask(ctx, tx, t.Repo, t.IssueNumber)
+	return e.createTask(ctx, t.Repo, t.IssueNumber)
 }

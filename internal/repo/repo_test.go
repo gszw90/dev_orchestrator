@@ -2,6 +2,7 @@ package repo
 
 import (
 	"context"
+	"errors"
 	"path/filepath"
 	"testing"
 	"time"
@@ -13,6 +14,10 @@ import (
 )
 
 func open(t *testing.T) *ent.Client {
+	return openRepo(t).db
+}
+
+func openRepo(t *testing.T) *Repo {
 	t.Helper()
 	path := filepath.Join(t.TempDir(), "do.sql")
 	db, err := Open(context.Background(), path)
@@ -70,20 +75,63 @@ func TestJSONFieldsRoundTrip(t *testing.T) {
 	}
 }
 
-func TestWithTxRollsBack(t *testing.T) {
-	ctx, db := context.Background(), open(t)
-	err := WithTx(ctx, db, func(tx *ent.Tx) error {
-		if err := tx.SyncCursor.Create().SetRepo("o/r").SetIssuesSince(time.Now()).Exec(ctx); err != nil {
+func TestTxRollsBack(t *testing.T) {
+	ctx, r := context.Background(), openRepo(t)
+	err := r.Tx(ctx, func(ctx context.Context) error {
+		if err := r.SetIssuesSince(ctx, "o/r", time.Now()); err != nil {
 			return err
 		}
-		return context.Canceled
+		// A nested Tx and plain reads join the outer transaction instead of deadlocking.
+		return r.Tx(ctx, func(ctx context.Context) error {
+			if since, err := r.IssuesSince(ctx, "o/r"); err != nil || since == nil {
+				t.Fatalf("write not visible inside tx: %v %v", since, err)
+			}
+			return context.Canceled
+		})
 	})
 	if err != context.Canceled {
 		t.Fatalf("err = %v", err)
 	}
-	if n := db.SyncCursor.Query().CountX(ctx); n != 0 {
-		t.Fatalf("rows = %d, want rollback", n)
+	if since, _ := r.IssuesSince(ctx, "o/r"); since != nil {
+		t.Fatalf("cursor = %v, want rollback", since)
 	}
+}
+
+func TestUpdateTaskGuardsStateAndRev(t *testing.T) {
+	ctx, r := context.Background(), openRepo(t)
+	if err := r.CreateTask(ctx, dto.Task{Repo: "o/r", IssueNumber: 1, State: "analyzing"}); err != nil {
+		t.Fatal(err)
+	}
+	if err := r.CreateTask(ctx, dto.Task{Repo: "o/r", IssueNumber: 1, State: "developing"}); !errors.Is(err, ErrDuplicate) {
+		t.Fatalf("second active task: %v, want ErrDuplicate", err)
+	}
+	tk := must(r.IssueTasks(ctx, "o/r", 1))[0]
+	if ok, err := r.UpdateTask(ctx, tk.ID, "developing", tk.Rev, dto.TaskPatch{AddRev: 1}); ok || err != nil {
+		t.Fatalf("wrong state matched: %v %v", ok, err)
+	}
+	ok, err := r.UpdateTask(ctx, tk.ID, "analyzing", tk.Rev, dto.TaskPatch{
+		State: new("developing"), AddRev: 1, AddFixCount: 2, LastError: new("x"), NextRunAt: new(time.Now()),
+	})
+	if !ok || err != nil {
+		t.Fatalf("update: %v %v", ok, err)
+	}
+	if ok, _ := r.UpdateTask(ctx, tk.ID, "", tk.Rev, dto.TaskPatch{ClearNextRunAt: true}); ok {
+		t.Fatal("stale rev matched")
+	}
+	got := must(r.Task(ctx, tk.ID))
+	if got.State != "developing" || got.Rev != tk.Rev+1 || got.FixCount != 2 || got.LastError != "x" || got.NextRunAt == nil {
+		t.Fatalf("got %+v", got)
+	}
+	if _, err := r.Task(ctx, 99); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("missing task: %v, want ErrNotFound", err)
+	}
+}
+
+func must[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return v
 }
 
 func TestTimestampsAreMaintained(t *testing.T) {

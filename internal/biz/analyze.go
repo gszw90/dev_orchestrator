@@ -4,6 +4,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"log/slog"
 	"strings"
@@ -11,17 +12,14 @@ import (
 	"dev_orchestrator/internal/ai/llm"
 	"dev_orchestrator/internal/ai/prompts"
 	"dev_orchestrator/internal/dto"
-	"dev_orchestrator/internal/ent"
-	"dev_orchestrator/internal/ent/approval"
-	"dev_orchestrator/internal/ent/issue"
-	"dev_orchestrator/internal/ent/requirement"
+	"dev_orchestrator/internal/repo"
 )
 
 const duplicateCandidates = 100
 
 type analyzeData struct {
 	Repo       string
-	Issue      *ent.Issue
+	Issue      *dto.Issue
 	IssueText  string
 	Candidates string
 	Schema     string
@@ -29,7 +27,7 @@ type analyzeData struct {
 	Feedback   string
 }
 
-func (e *Engine) analyze(ctx context.Context, t *ent.Task) error {
+func (e *Engine) analyze(ctx context.Context, t *dto.Task) error {
 	data, candidates, err := e.analyzeInput(ctx, t)
 	if err != nil {
 		return err
@@ -53,30 +51,28 @@ func (e *Engine) analyze(ctx context.Context, t *ent.Task) error {
 	if err != nil {
 		return err
 	}
-	return e.tx(ctx, func(tx *ent.Tx) error {
+	return e.db.Tx(ctx, func(ctx context.Context) error {
 		version := 1
-		if prev, err := latestRequirement(ctx, tx.Client(), t.ID); err == nil {
+		if prev, err := e.db.LatestRequirement(ctx, t.ID); err == nil {
 			version = prev.Version + 1
 		}
-		err := tx.Requirement.Create().SetTaskID(t.ID).SetVersion(version).SetAnalysis(a).
-			SetFeedback(data.Feedback).Exec(ctx)
+		err := e.db.CreateRequirement(ctx, dto.Requirement{TaskID: t.ID, Version: version, Analysis: a, Feedback: data.Feedback})
 		if err != nil {
 			return err
 		}
 		if e.cfg.Workflow.DuplicatePolicy == "skip" && a.HasHighDuplicate() {
-			return e.move(ctx, tx, t, Skipped, nil)
+			return e.move(ctx, t, Skipped, nil)
 		}
-		return e.move(ctx, tx, t, AwaitingRequirement, nil)
+		return e.move(ctx, t, AwaitingRequirement, nil)
 	})
 }
 
-func (e *Engine) analyzeInput(ctx context.Context, t *ent.Task) (analyzeData, []int, error) {
-	is, err := e.db.Issue.Query().Where(issue.Repo(t.Repo), issue.Number(t.IssueNumber)).Only(ctx)
+func (e *Engine) analyzeInput(ctx context.Context, t *dto.Task) (analyzeData, []int, error) {
+	is, err := e.db.Issue(ctx, t.Repo, t.IssueNumber)
 	if err != nil {
 		return analyzeData{}, nil, err
 	}
-	others, err := e.db.Issue.Query().Where(issue.Repo(t.Repo), issue.NumberNEQ(t.IssueNumber)).
-		Order(ent.Desc(issue.FieldNumber)).Limit(duplicateCandidates).All(ctx)
+	others, err := e.db.OtherIssues(ctx, t.Repo, t.IssueNumber, duplicateCandidates)
 	if err != nil {
 		return analyzeData{}, nil, err
 	}
@@ -90,16 +86,15 @@ func (e *Engine) analyzeInput(ctx context.Context, t *ent.Task) (analyzeData, []
 		Repo: t.Repo, Issue: is, IssueText: issueText(is), Candidates: strings.Join(lines, "\n"),
 		Schema: string(prompts.Schema("issue_analysis.json")),
 	}
-	prev, err := e.db.Requirement.Query().Where(requirement.TaskID(t.ID)).Order(ent.Desc(requirement.FieldVersion)).First(ctx)
-	if ent.IsNotFound(err) {
+	prev, err := e.db.LatestRequirement(ctx, t.ID)
+	if errors.Is(err, repo.ErrNotFound) {
 		return data, numbers, nil
 	}
 	if err != nil {
 		return analyzeData{}, nil, err
 	}
 	// Re-entering analyzing after a requirement exists means the owner asked for a revision.
-	fb, err := e.db.Approval.Query().Where(approval.TaskID(t.ID), approval.Action(actReviseRequirement)).
-		Order(ent.Desc(approval.FieldID)).First(ctx)
+	fb, err := e.db.LatestApproval(ctx, t.ID, actReviseRequirement)
 	if err != nil {
 		return analyzeData{}, nil, fmt.Errorf("load revision feedback: %w", err)
 	}
@@ -108,7 +103,7 @@ func (e *Engine) analyzeInput(ctx context.Context, t *ent.Task) (analyzeData, []
 	return data, numbers, nil
 }
 
-func issueText(is *ent.Issue) string {
+func issueText(is *dto.Issue) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "标题：%s\n作者：%s\n\n%s", is.Title, is.Author, is.Body)
 	for _, c := range is.Comments {
@@ -119,9 +114,10 @@ func issueText(is *ent.Issue) string {
 
 func (e *Engine) recordLLM(ctx context.Context, taskID int, purpose string) func(llm.Call) {
 	return func(c llm.Call) {
-		err := e.db.LLMRequest.Create().SetTaskID(taskID).SetPurpose(purpose).SetProvider(c.Provider).
-			SetModel(c.Model).SetNillableInputTokens(c.InputTokens).SetNillableOutputTokens(c.OutputTokens).
-			SetLatencyMs(c.Latency.Milliseconds()).SetStatus(c.Status).SetError(c.Err).Exec(ctx)
+		err := e.db.CreateLLMRequest(ctx, dto.LLMRequest{
+			TaskID: taskID, Purpose: purpose, Provider: c.Provider, Model: c.Model, InputTokens: c.InputTokens,
+			OutputTokens: c.OutputTokens, LatencyMs: c.Latency.Milliseconds(), Status: c.Status, Error: c.Err,
+		})
 		if err != nil {
 			slog.Error("record llm request", "task", taskID, "err", err)
 		}

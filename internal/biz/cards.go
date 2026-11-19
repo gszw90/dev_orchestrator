@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"dev_orchestrator/internal/ent"
+	"dev_orchestrator/internal/dto"
 )
 
 // Card actions (spec §5.1).
@@ -55,7 +55,7 @@ type CardAction struct {
 	SHA    string `json:"s,omitempty"`
 }
 
-func action(t *ent.Task, act string) map[string]any {
+func action(t *dto.Task, act string) map[string]any {
 	v := CardAction{TaskID: t.ID, Action: act, Rev: t.Rev}
 	if act == actApproveMerge {
 		v.SHA = t.HeadSha
@@ -96,11 +96,11 @@ func newCard(title, color string, elements []map[string]any) map[string]any {
 	}
 }
 
-func taskHeader(t *ent.Task, is *ent.Issue) string {
+func taskHeader(t *dto.Task, is *dto.Issue) string {
 	return fmt.Sprintf("**%s** [#%d %s](%s)", t.Repo, t.IssueNumber, is.Title, is.HTMLURL)
 }
 
-func prURL(t *ent.Task) string {
+func prURL(t *dto.Task) string {
 	return fmt.Sprintf("https://github.com/%s/pull/%d", t.Repo, deref(t.PrNumber))
 }
 
@@ -111,7 +111,7 @@ func bullets(items []string) string {
 	return "- " + strings.Join(items, "\n- ")
 }
 
-func requirementCard(t *ent.Task, is *ent.Issue, req *ent.Requirement) map[string]any {
+func requirementCard(t *dto.Task, is *dto.Issue, req *dto.Requirement) map[string]any {
 	a := req.Analysis
 	var b strings.Builder
 	fmt.Fprintf(&b, "%s\n分类：%s　优先级：%s　需求版本：v%d\n\n**摘要**\n%s\n\n**需求**\n%s\n\n**验收标准**\n%s\n\n**风险**\n%s\n\n**不明确点**\n%s",
@@ -142,7 +142,7 @@ func withSubmit(button map[string]any) map[string]any {
 	return button
 }
 
-func reviewCard(t *ent.Task, head string, rv *ent.Review, maxFix int) map[string]any {
+func reviewCard(t *dto.Task, head string, rv *dto.Review, maxFix int) map[string]any {
 	var b strings.Builder
 	b.WriteString(head)
 	if t.PrNumber != nil {
@@ -171,7 +171,7 @@ func reviewCard(t *ent.Task, head string, rv *ent.Review, maxFix int) map[string
 	return newCard(title, color, elements)
 }
 
-func writeReview(b *strings.Builder, rv *ent.Review) {
+func writeReview(b *strings.Builder, rv *dto.Review) {
 	r := rv.Result
 	fmt.Fprintf(b, "\nCI：%s　结论：**%s**　阻断问题：%d\n\n%s\n\n**需求覆盖**", rv.CiState, r.Verdict, rv.BlockingCount, r.Summary)
 	for _, c := range r.Coverage {

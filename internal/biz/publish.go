@@ -9,8 +9,7 @@ import (
 	"strings"
 
 	"dev_orchestrator/internal/ai/agent"
-	"dev_orchestrator/internal/ent"
-	"dev_orchestrator/internal/ent/issue"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/platform/git"
 	"dev_orchestrator/internal/platform/github"
 )
@@ -18,32 +17,34 @@ import (
 // errSecret is a verification failure that must not be retried by the agent.
 var errSecret = errors.New("改动中包含配置里的密钥")
 
-func (e *Engine) verify(ctx context.Context, t *ent.Task) error {
+func (e *Engine) verify(ctx context.Context, t *dto.Task) error {
 	reason, err := e.check(ctx, t)
 	if err != nil {
 		return err
 	}
 	switch {
 	case reason == "":
-		return e.commit(ctx, t, Publishing, nil)
+		return e.move(ctx, t, Publishing, nil)
 	case reason == errSecret.Error():
-		return e.commit(ctx, t, AwaitingDecision, func(u *ent.TaskUpdate) {
-			u.SetWaitReason(waitSecretLeak).SetLastError(reason)
+		return e.move(ctx, t, AwaitingDecision, func(p *dto.TaskPatch) {
+			p.WaitReason = new(waitSecretLeak)
+			p.LastError = new(reason)
 		})
 	case t.VerifyRetries < e.cfg.Workflow.MaxVerifyRetries:
 		back := Developing
 		if t.LastWriter == agent.RoleFix {
 			back = Fixing
 		}
-		return e.commit(ctx, t, back, func(u *ent.TaskUpdate) { u.AddVerifyRetries(1).SetLastError(reason) })
+		return e.move(ctx, t, back, func(p *dto.TaskPatch) { p.AddVerifyRetries = 1; p.LastError = new(reason) })
 	}
-	return e.commit(ctx, t, AwaitingDecision, func(u *ent.TaskUpdate) {
-		u.SetWaitReason(waitVerifyFailed).SetLastError(reason)
+	return e.move(ctx, t, AwaitingDecision, func(p *dto.TaskPatch) {
+		p.WaitReason = new(waitVerifyFailed)
+		p.LastError = new(reason)
 	})
 }
 
 // check returns the first failed verification as a reason, or "" when all pass.
-func (e *Engine) check(ctx context.Context, t *ent.Task) (string, error) {
+func (e *Engine) check(ctx context.Context, t *dto.Task) (string, error) {
 	r := e.repo(t)
 	files, err := git.ChangedFiles(ctx, t.WorktreePath, r.BaseBranch)
 	if err != nil {
@@ -86,7 +87,7 @@ func leaked(dir string, files, secrets []string) bool {
 	return false
 }
 
-func (e *Engine) publish(ctx context.Context, t *ent.Task) error {
+func (e *Engine) publish(ctx context.Context, t *dto.Task) error {
 	r := e.repo(t)
 	req, err := e.approvedRequirement(ctx, t)
 	if err != nil {
@@ -101,32 +102,36 @@ func (e *Engine) publish(ctx context.Context, t *ent.Task) error {
 		return err
 	}
 	if moved {
-		return e.commit(ctx, t, AwaitingDecision, func(u *ent.TaskUpdate) {
-			u.SetWaitReason(waitBranchMoved).SetLastError("远端分支 " + t.Branch + " 有不属于本任务的提交")
+		return e.move(ctx, t, AwaitingDecision, func(p *dto.TaskPatch) {
+			p.WaitReason = new(waitBranchMoved)
+			p.LastError = new("远端分支 " + t.Branch + " 有不属于本任务的提交")
 		})
 	}
 	pr, created, err := e.ensurePR(ctx, t, r.BaseBranch, prBody(t, req, e.lastSummary(ctx, t), r.TestCommand))
 	if err != nil {
 		return err
 	}
-	return e.tx(ctx, func(tx *ent.Tx) error {
+	return e.db.Tx(ctx, func(ctx context.Context) error {
 		if created {
-			if err := e.comment(ctx, tx, t, "pr_created", fmt.Sprintf("已创建 PR #%d。", pr)); err != nil {
+			if err := e.comment(ctx, t, "pr_created", fmt.Sprintf("已创建 PR #%d。", pr)); err != nil {
 				return err
 			}
 		}
-		return e.move(ctx, tx, t, CIPending, func(u *ent.TaskUpdate) {
-			u.SetPrNumber(pr).SetHeadSha(head).SetVerifyRetries(0).SetLastError("")
+		return e.move(ctx, t, CIPending, func(p *dto.TaskPatch) {
+			p.PrNumber = new(pr)
+			p.HeadSha = new(head)
+			p.VerifyRetries = new(0)
+			p.LastError = new("")
 			if head != t.HeadSha {
-				u.SetPushedAt(e.now())
+				p.PushedAt = new(e.now())
 			}
 		})
 	})
 }
 
 // commitWork commits pending agent changes and returns the new HEAD.
-func (e *Engine) commitWork(ctx context.Context, t *ent.Task, req *ent.Requirement) (string, error) {
-	is, err := e.db.Issue.Query().Where(issue.Repo(t.Repo), issue.Number(t.IssueNumber)).Only(ctx)
+func (e *Engine) commitWork(ctx context.Context, t *dto.Task, req *dto.Requirement) (string, error) {
+	is, err := e.db.Issue(ctx, t.Repo, t.IssueNumber)
 	if err != nil {
 		return "", err
 	}
@@ -141,7 +146,7 @@ func (e *Engine) commitWork(ctx context.Context, t *ent.Task, req *ent.Requireme
 }
 
 // push publishes head unless the remote already has it; moved means someone else pushed to the branch.
-func (e *Engine) push(ctx context.Context, t *ent.Task, local, head string) (bool, error) {
+func (e *Engine) push(ctx context.Context, t *dto.Task, local, head string) (bool, error) {
 	remote, err := git.RemoteSHA(ctx, local, t.Branch)
 	if err != nil || remote == head {
 		return false, err
@@ -156,7 +161,7 @@ func (e *Engine) push(ctx context.Context, t *ent.Task, local, head string) (boo
 }
 
 // ensurePR finds the branch PR or creates a draft one; created is true on first creation.
-func (e *Engine) ensurePR(ctx context.Context, t *ent.Task, base, body string) (int, bool, error) {
+func (e *Engine) ensurePR(ctx context.Context, t *dto.Task, base, body string) (int, bool, error) {
 	pr, err := e.gh.FindPR(ctx, t.Repo, t.Branch)
 	if err != nil {
 		return 0, false, err
@@ -164,7 +169,7 @@ func (e *Engine) ensurePR(ctx context.Context, t *ent.Task, base, body string) (
 	if pr != nil {
 		return pr.GetNumber(), false, nil
 	}
-	is, err := e.db.Issue.Query().Where(issue.Repo(t.Repo), issue.Number(t.IssueNumber)).Only(ctx)
+	is, err := e.db.Issue(ctx, t.Repo, t.IssueNumber)
 	if err != nil {
 		return 0, false, err
 	}
@@ -175,7 +180,7 @@ func (e *Engine) ensurePR(ctx context.Context, t *ent.Task, base, body string) (
 	return pr.GetNumber(), true, nil
 }
 
-func prBody(t *ent.Task, req *ent.Requirement, summary, testCommand string) string {
+func prBody(t *dto.Task, req *dto.Requirement, summary, testCommand string) string {
 	var b strings.Builder
 	fmt.Fprintf(&b, "Closes #%d\n\n## 需求（v%d）\n%s\n\n## 验收标准\n", t.IssueNumber, req.Version, req.Analysis.Requirement)
 	for _, c := range req.Analysis.AcceptanceCriteria {
@@ -191,7 +196,7 @@ func prBody(t *ent.Task, req *ent.Requirement, summary, testCommand string) stri
 	return b.String()
 }
 
-func (e *Engine) checkCI(ctx context.Context, t *ent.Task) error {
+func (e *Engine) checkCI(ctx context.Context, t *dto.Task) error {
 	state, detail, err := e.gh.CIState(ctx, t.Repo, t.HeadSha)
 	if err != nil {
 		return err
@@ -201,13 +206,14 @@ func (e *Engine) checkCI(ctx context.Context, t *ent.Task) error {
 	}
 	switch state {
 	case github.CISuccess, ciNone:
-		return e.commit(ctx, t, Reviewing, func(u *ent.TaskUpdate) { u.AddReviewRounds(1) })
+		return e.move(ctx, t, Reviewing, func(p *dto.TaskPatch) { p.AddReviewRounds = 1 })
 	case github.CIFailure:
 		if e.cfg.Workflow.AutoFix && t.FixCount < e.cfg.Workflow.MaxFixAttempts {
-			return e.commit(ctx, t, Fixing, func(u *ent.TaskUpdate) { u.AddFixCount(1).SetLastError("CI 失败：\n" + detail) })
+			return e.move(ctx, t, Fixing, func(p *dto.TaskPatch) { p.AddFixCount = 1; p.LastError = new("CI 失败：\n" + detail) })
 		}
-		return e.commit(ctx, t, AwaitingDecision, func(u *ent.TaskUpdate) {
-			u.SetWaitReason(waitCIFailed).SetLastError("CI 失败：\n" + detail)
+		return e.move(ctx, t, AwaitingDecision, func(p *dto.TaskPatch) {
+			p.WaitReason = new(waitCIFailed)
+			p.LastError = new("CI 失败：\n" + detail)
 		})
 	}
 	return e.reschedule(ctx, t, e.cfg.Workflow.CIPollInterval)

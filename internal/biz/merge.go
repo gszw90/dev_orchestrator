@@ -2,6 +2,7 @@ package biz
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -10,13 +11,9 @@ import (
 	"dev_orchestrator/internal/ai/agent"
 	"dev_orchestrator/internal/ai/prompts"
 	"dev_orchestrator/internal/dto"
-	"dev_orchestrator/internal/ent"
-	"dev_orchestrator/internal/ent/agentrun"
-	"dev_orchestrator/internal/ent/approval"
-	"dev_orchestrator/internal/ent/review"
-	"dev_orchestrator/internal/ent/task"
 	"dev_orchestrator/internal/platform/git"
 	"dev_orchestrator/internal/platform/github"
+	"dev_orchestrator/internal/repo"
 )
 
 const maxDiff = 200 << 10
@@ -28,7 +25,7 @@ type reviewData struct {
 	Diff    string
 }
 
-func (e *Engine) review(ctx context.Context, t *ent.Task) error {
+func (e *Engine) review(ctx context.Context, t *dto.Task) error {
 	data, err := e.reviewInput(ctx, t)
 	if err != nil {
 		return err
@@ -39,7 +36,7 @@ func (e *Engine) review(ctx context.Context, t *ent.Task) error {
 	}
 	out, quota, err := e.runAgent(ctx, t, agent.RoleReview, prompt, "review_result.json")
 	if quota {
-		return e.commit(ctx, t, QuotaPaused, func(u *ent.TaskUpdate) { u.SetResumeState(Reviewing) })
+		return e.move(ctx, t, QuotaPaused, func(p *dto.TaskPatch) { p.ResumeState = new(Reviewing) })
 	}
 	if err != nil {
 		return err
@@ -51,42 +48,41 @@ func (e *Engine) review(ctx context.Context, t *ent.Task) error {
 	if err := res.Validate(len(data.Analysis.AcceptanceCriteria)); err != nil {
 		return fmt.Errorf("invalid review result: %w", err)
 	}
-	return e.tx(ctx, func(tx *ent.Tx) error {
-		err := tx.Review.Create().SetTaskID(t.ID).SetRound(t.ReviewRounds).SetHeadSha(t.HeadSha).
-			SetReqVersion(data.Version).SetCiState(data.CIState).SetVerdict(res.Verdict).
-			SetBlockingCount(res.BlockingCount()).SetResult(res).SetAgentRunID(e.lastRunID(ctx, tx, t)).Exec(ctx)
+	return e.db.Tx(ctx, func(ctx context.Context) error {
+		err := e.db.CreateReview(ctx, dto.Review{TaskID: t.ID, Round: t.ReviewRounds, HeadSha: t.HeadSha,
+			ReqVersion: data.Version, CiState: data.CIState, Verdict: res.Verdict,
+			BlockingCount: res.BlockingCount(), Result: res, AgentRunID: e.lastRunID(ctx, t)})
 		if err != nil {
 			return err
 		}
 		to, mut := e.afterReview(t, res)
-		return e.move(ctx, tx, t, to, mut)
+		return e.move(ctx, t, to, mut)
 	})
 }
 
 // afterReview applies spec §4.9: pass waits for merge approval, fail fixes or asks, uncertain blocks.
-func (e *Engine) afterReview(t *ent.Task, res dto.ReviewResult) (string, func(*ent.TaskUpdate)) {
+func (e *Engine) afterReview(t *dto.Task, res dto.ReviewResult) (string, func(*dto.TaskPatch)) {
 	w := e.cfg.Workflow
 	switch {
 	case res.Verdict == "uncertain":
 		return Blocked, nil
 	case res.Verdict == "pass" && res.BlockingCount() == 0:
-		return AwaitingMerge, func(u *ent.TaskUpdate) { u.SetLastError("") }
+		return AwaitingMerge, func(p *dto.TaskPatch) { p.LastError = new("") }
 	case w.AutoFix && t.FixCount < w.MaxFixAttempts && t.ReviewRounds < w.MaxReviewRounds:
-		return Fixing, func(u *ent.TaskUpdate) { u.AddFixCount(1).SetLastError("") }
+		return Fixing, func(p *dto.TaskPatch) { p.AddFixCount = 1; p.LastError = new("") }
 	}
-	return AwaitingDecision, func(u *ent.TaskUpdate) { u.SetWaitReason(waitReviewFailed).SetLastError("") }
+	return AwaitingDecision, func(p *dto.TaskPatch) { p.WaitReason = new(waitReviewFailed); p.LastError = new("") }
 }
 
-func (e *Engine) lastRunID(ctx context.Context, tx *ent.Tx, t *ent.Task) int {
-	run, err := tx.AgentRun.Query().Where(agentrun.TaskID(t.ID), agentrun.Role(agent.RoleReview)).
-		Order(ent.Desc(agentrun.FieldID)).First(ctx)
+func (e *Engine) lastRunID(ctx context.Context, t *dto.Task) int {
+	run, err := e.db.LatestAgentRun(ctx, t.ID, "", agent.RoleReview)
 	if err != nil {
 		return 0
 	}
 	return run.ID
 }
 
-func (e *Engine) reviewInput(ctx context.Context, t *ent.Task) (reviewData, error) {
+func (e *Engine) reviewInput(ctx context.Context, t *dto.Task) (reviewData, error) {
 	w, err := e.writeInput(ctx, t)
 	if err != nil {
 		return reviewData{}, err
@@ -109,29 +105,30 @@ func (e *Engine) reviewInput(ctx context.Context, t *ent.Task) (reviewData, erro
 }
 
 // watchHead invalidates the merge approval wait when the PR head moves or the PR is closed.
-func (e *Engine) watchHead(ctx context.Context, t *ent.Task) error {
+func (e *Engine) watchHead(ctx context.Context, t *dto.Task) error {
 	pr, err := e.gh.GetPR(ctx, t.Repo, deref(t.PrNumber))
 	if err != nil {
 		return err
 	}
 	switch {
 	case pr.GetMerged() || pr.GetState() == "closed":
-		return e.commit(ctx, t, Manual, nil)
+		return e.move(ctx, t, Manual, nil)
 	case pr.GetHead().GetSHA() != t.HeadSha:
-		return e.commit(ctx, t, CIPending, func(u *ent.TaskUpdate) {
-			u.SetHeadSha(pr.GetHead().GetSHA()).SetPushedAt(e.now())
+		return e.move(ctx, t, CIPending, func(p *dto.TaskPatch) {
+			p.HeadSha = new(pr.GetHead().GetSHA())
+			p.PushedAt = new(e.now())
 		})
 	}
 	return e.reschedule(ctx, t, e.cfg.Workflow.CIPollInterval)
 }
 
-func (e *Engine) merge(ctx context.Context, t *ent.Task) error {
+func (e *Engine) merge(ctx context.Context, t *dto.Task) error {
 	pr, err := e.gh.GetPR(ctx, t.Repo, deref(t.PrNumber))
 	if err != nil {
 		return err
 	}
 	if pr.GetMerged() {
-		return e.commit(ctx, t, Closing, func(u *ent.TaskUpdate) { u.SetMergeSha(pr.GetMergeCommitSHA()) })
+		return e.move(ctx, t, Closing, func(p *dto.TaskPatch) { p.MergeSha = new(pr.GetMergeCommitSHA()) })
 	}
 	reason, err := e.mergeBlocker(ctx, t)
 	if err != nil {
@@ -147,7 +144,7 @@ func (e *Engine) merge(ctx context.Context, t *ent.Task) error {
 		reason = "PR 当前不可合并（可能有冲突）"
 	}
 	if reason != "" {
-		return e.commit(ctx, t, AwaitingDecision, func(u *ent.TaskUpdate) { u.SetWaitReason(waitMergeBlocked).SetLastError(reason) })
+		return e.move(ctx, t, AwaitingDecision, func(p *dto.TaskPatch) { p.WaitReason = new(waitMergeBlocked); p.LastError = new(reason) })
 	}
 	if pr.GetDraft() {
 		if err := e.gh.MarkReady(ctx, pr.GetNodeID()); err != nil {
@@ -158,28 +155,27 @@ func (e *Engine) merge(ctx context.Context, t *ent.Task) error {
 	switch github.StatusCode(err) {
 	case 0:
 	case http.StatusConflict:
-		return e.commit(ctx, t, Reviewing, func(u *ent.TaskUpdate) { u.AddReviewRounds(1) })
+		return e.move(ctx, t, Reviewing, func(p *dto.TaskPatch) { p.AddReviewRounds = 1 })
 	case http.StatusMethodNotAllowed:
-		return e.commit(ctx, t, AwaitingDecision, func(u *ent.TaskUpdate) { u.SetWaitReason(waitMergeBlocked).SetLastError(err.Error()) })
+		return e.move(ctx, t, AwaitingDecision, func(p *dto.TaskPatch) { p.WaitReason = new(waitMergeBlocked); p.LastError = new(err.Error()) })
 	}
 	if err != nil {
 		return err
 	}
-	return e.commit(ctx, t, Closing, func(u *ent.TaskUpdate) { u.SetMergeSha(sha) })
+	return e.move(ctx, t, Closing, func(p *dto.TaskPatch) { p.MergeSha = new(sha) })
 }
 
 // mergeBlocker checks the stored merge conditions (spec §4.12); "" means mergeable.
-func (e *Engine) mergeBlocker(ctx context.Context, t *ent.Task) (string, error) {
-	rv, err := e.db.Review.Query().Where(review.TaskID(t.ID)).Order(ent.Desc(review.FieldRound)).First(ctx)
-	if ent.IsNotFound(err) {
+func (e *Engine) mergeBlocker(ctx context.Context, t *dto.Task) (string, error) {
+	rv, err := e.db.LatestReview(ctx, t.ID, "")
+	if errors.Is(err, repo.ErrNotFound) {
 		return "没有 Review 记录", nil
 	}
 	if err != nil {
 		return "", err
 	}
-	ap, err := e.db.Approval.Query().Where(approval.TaskID(t.ID), approval.Action(actApproveMerge)).
-		Order(ent.Desc(approval.FieldID)).First(ctx)
-	if ent.IsNotFound(err) {
+	ap, err := e.db.LatestApproval(ctx, t.ID, actApproveMerge)
+	if errors.Is(err, repo.ErrNotFound) {
 		return "没有合并审批", nil
 	}
 	if err != nil {
@@ -198,7 +194,7 @@ func (e *Engine) mergeBlocker(ctx context.Context, t *ent.Task) (string, error) 
 	return "", nil
 }
 
-func (e *Engine) close(ctx context.Context, t *ent.Task) error {
+func (e *Engine) close(ctx context.Context, t *dto.Task) error {
 	is, err := e.gh.GetIssue(ctx, t.Repo, t.IssueNumber)
 	if err != nil {
 		return err
@@ -213,18 +209,18 @@ func (e *Engine) close(ctx context.Context, t *ent.Task) error {
 			return err
 		}
 	}
-	return e.tx(ctx, func(tx *ent.Tx) error {
-		if err := e.comment(ctx, tx, t, "merged", fmt.Sprintf("已合并 PR #%d。", deref(t.PrNumber))); err != nil {
+	return e.db.Tx(ctx, func(ctx context.Context) error {
+		if err := e.comment(ctx, t, "merged", fmt.Sprintf("已合并 PR #%d。", deref(t.PrNumber))); err != nil {
 			return err
 		}
-		return e.move(ctx, tx, t, Completed, nil)
+		return e.move(ctx, t, Completed, nil)
 	})
 }
 
 // watchManual waits until the owner merges or closes the PR by hand.
-func (e *Engine) watchManual(ctx context.Context, t *ent.Task) error {
+func (e *Engine) watchManual(ctx context.Context, t *dto.Task) error {
 	if t.PrNumber == nil {
-		return e.commit(ctx, t, Completed, nil)
+		return e.move(ctx, t, Completed, nil)
 	}
 	pr, err := e.gh.GetPR(ctx, t.Repo, *t.PrNumber)
 	if err != nil {
@@ -238,14 +234,12 @@ func (e *Engine) watchManual(ctx context.Context, t *ent.Task) error {
 			return err
 		}
 	}
-	return e.commit(ctx, t, Completed, nil)
+	return e.move(ctx, t, Completed, nil)
 }
 
 // cleanup removes worktrees of finished tasks older than their repository's retain_days.
 func (e *Engine) cleanup(ctx context.Context) {
-	done, err := e.db.Task.Query().Where(
-		task.StateIn(append([]string{Failed}, terminal...)...), task.WorktreePathNEQ(""),
-		task.WorkspaceCleanedAtIsNil(), task.FinishedAtNotNil()).All(ctx)
+	done, err := e.db.UncleanedTasks(ctx, append([]string{Failed}, terminal...))
 	if err != nil {
 		slog.Error("query cleanup", "err", err)
 		return
@@ -262,7 +256,7 @@ func (e *Engine) cleanup(ctx context.Context) {
 }
 
 // clean deletes the worktree and local branch, and the remote branch when deleteRemote.
-func (e *Engine) clean(ctx context.Context, t *ent.Task, deleteRemote bool) error {
+func (e *Engine) clean(ctx context.Context, t *dto.Task, deleteRemote bool) error {
 	if err := git.RemoveWorktree(ctx, e.repo(t).LocalPath, t.WorktreePath, t.Branch); err != nil {
 		return err
 	}
@@ -271,5 +265,6 @@ func (e *Engine) clean(ctx context.Context, t *ent.Task, deleteRemote bool) erro
 			return err
 		}
 	}
-	return e.db.Task.UpdateOneID(t.ID).SetWorkspaceCleanedAt(e.now()).Exec(ctx)
+	_, err := e.db.UpdateTask(ctx, t.ID, "", 0, dto.TaskPatch{WorkspaceCleanedAt: new(e.now())})
+	return err
 }

@@ -13,8 +13,7 @@ import (
 
 	"dev_orchestrator/internal/ai/llm"
 	"dev_orchestrator/internal/config"
-	"dev_orchestrator/internal/ent"
-	"dev_orchestrator/internal/ent/task"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/platform/feishu"
 	"dev_orchestrator/internal/platform/github"
 	"dev_orchestrator/internal/repo"
@@ -61,7 +60,7 @@ var errStale = errors.New("task changed concurrently")
 // Engine owns the scheduler, the running set and every state transition.
 type Engine struct {
 	cfg *config.Config
-	db  *ent.Client
+	db  *repo.Repo
 	gh  *github.Client
 	fs  *feishu.Client
 	llm *llm.Client
@@ -73,7 +72,7 @@ type Engine struct {
 	wg      sync.WaitGroup
 }
 
-func New(cfg *config.Config, db *ent.Client, gh *github.Client, fs *feishu.Client, lc *llm.Client) *Engine {
+func New(cfg *config.Config, db *repo.Repo, gh *github.Client, fs *feishu.Client, lc *llm.Client) *Engine {
 	return &Engine{
 		cfg: cfg, db: db, gh: gh, fs: fs, llm: lc, now: time.Now,
 		running: map[int]context.CancelFunc{},
@@ -113,9 +112,7 @@ func every(ctx context.Context, d time.Duration, fn func(context.Context)) {
 }
 
 func (e *Engine) scheduleDue(ctx context.Context) {
-	due, err := e.db.Task.Query().
-		Where(task.NextRunAtNotNil(), task.NextRunAtLTE(e.now())).
-		Order(ent.Asc(task.FieldNextRunAt)).Limit(50).All(ctx)
+	due, err := e.db.DueTasks(ctx, e.now(), 50)
 	if err != nil {
 		slog.Error("query due tasks", "err", err)
 		return
@@ -126,7 +123,7 @@ func (e *Engine) scheduleDue(ctx context.Context) {
 }
 
 // start runs one step in its own goroutine unless the task is already running.
-func (e *Engine) start(ctx context.Context, t *ent.Task) {
+func (e *Engine) start(ctx context.Context, t *dto.Task) {
 	needsSlot := slices.Contains(agentStates, t.State)
 	if needsSlot {
 		select {
@@ -161,30 +158,30 @@ func (e *Engine) start(ctx context.Context, t *ent.Task) {
 	})
 }
 
-func (e *Engine) runStep(ctx context.Context, t *ent.Task) {
+func (e *Engine) runStep(ctx context.Context, t *dto.Task) {
 	err := e.step(ctx, t)
 	if err == nil || errors.Is(err, errStale) || ctx.Err() != nil {
 		return
 	}
 	slog.Warn("step failed", "task", t.ID, "state", t.State, "attempt", t.Attempts+1, "err", err)
 	if t.Attempts+1 > maxAttempts {
-		err = e.tx(ctx, func(tx *ent.Tx) error {
-			return e.move(ctx, tx, t, Failed, func(u *ent.TaskUpdate) {
-				u.SetResumeState(t.State).SetLastError(err.Error())
-			})
+		err = e.move(ctx, t, Failed, func(p *dto.TaskPatch) {
+			p.ResumeState = new(t.State)
+			p.LastError = new(err.Error())
 		})
 	} else {
 		backoff := min(time.Duration(math.Pow(2, float64(t.Attempts)))*10*time.Second, 10*time.Minute)
-		_, err = e.db.Task.Update().Where(task.ID(t.ID), task.Rev(t.Rev)).
-			SetNextRunAt(e.now().Add(backoff)).AddAttempts(1).SetLastError(err.Error()).Save(ctx)
+		_, err = e.db.UpdateTask(ctx, t.ID, "", t.Rev, dto.TaskPatch{
+			NextRunAt: new(e.now().Add(backoff)), AddAttempts: 1, LastError: new(err.Error()),
+		})
 	}
 	if err != nil && !errors.Is(err, errStale) {
 		slog.Error("record step failure", "task", t.ID, "err", err)
 	}
 }
 
-func (e *Engine) step(ctx context.Context, t *ent.Task) error {
-	steps := map[string]func(context.Context, *ent.Task) error{
+func (e *Engine) step(ctx context.Context, t *dto.Task) error {
+	steps := map[string]func(context.Context, *dto.Task) error{
 		Analyzing:     e.analyze,
 		Developing:    e.develop,
 		Verifying:     e.verify,
@@ -216,65 +213,56 @@ func (e *Engine) cancelRun(id int) {
 	}
 }
 
-func (e *Engine) tx(ctx context.Context, fn func(tx *ent.Tx) error) error {
-	return repo.WithTx(ctx, e.db, fn)
-}
-
 // schedulable states have a step and are picked up by the scheduler.
 func schedulable(state string) bool {
 	return slices.Contains([]string{Analyzing, Developing, Verifying, Publishing, CIPending, Reviewing,
 		Fixing, AwaitingMerge, Merging, Closing, Manual}, state)
 }
 
-// move is the only way to change a task's state: it checks state+rev, bumps rev,
-// records the transition and enqueues the notification for the new state.
-func (e *Engine) move(ctx context.Context, tx *ent.Tx, t *ent.Task, to string, mut func(*ent.TaskUpdate)) error {
-	now := e.now()
-	u := tx.Task.Update().Where(task.ID(t.ID), task.State(t.State), task.Rev(t.Rev)).
-		SetState(to).AddRev(1).SetAttempts(0).SetWaitReason("").ClearNextRunAt()
-	if schedulable(to) {
-		u.SetNextRunAt(now)
-	}
-	if slices.Contains(terminal, to) || to == Failed {
-		u.SetFinishedAt(now)
-	}
-	if mut != nil {
-		mut(u)
-	}
-	n, err := u.Save(ctx)
-	if err != nil {
-		return fmt.Errorf("move task %d to %s: %w", t.ID, to, err)
-	}
-	if n == 0 {
-		return errStale
-	}
-	err = tx.Event.Create().SetTaskID(t.ID).SetKind("transition").SetFromState(t.State).SetToState(to).Exec(ctx)
-	if err != nil {
-		return fmt.Errorf("record transition: %w", err)
-	}
-	moved, err := tx.Task.Get(ctx, t.ID)
-	if err != nil {
-		return err
-	}
-	return e.notify(ctx, tx, moved)
+// move is the only way to change a task's state: in one transaction it checks state+rev,
+// bumps rev, records the transition and enqueues the notification for the new state.
+func (e *Engine) move(ctx context.Context, t *dto.Task, to string, mut func(*dto.TaskPatch)) error {
+	return e.db.Tx(ctx, func(ctx context.Context) error {
+		now := e.now()
+		p := dto.TaskPatch{State: new(to), AddRev: 1, Attempts: new(0), WaitReason: new(""), ClearNextRunAt: true}
+		if schedulable(to) {
+			p.NextRunAt = new(now)
+		}
+		if slices.Contains(terminal, to) || to == Failed {
+			p.FinishedAt = new(now)
+		}
+		if mut != nil {
+			mut(&p)
+		}
+		ok, err := e.db.UpdateTask(ctx, t.ID, t.State, t.Rev, p)
+		if err != nil {
+			return fmt.Errorf("move task %d to %s: %w", t.ID, to, err)
+		}
+		if !ok {
+			return errStale
+		}
+		err = e.db.CreateEvent(ctx, dto.Event{TaskID: t.ID, Kind: "transition", FromState: t.State, ToState: to})
+		if err != nil {
+			return fmt.Errorf("record transition: %w", err)
+		}
+		moved, err := e.db.Task(ctx, t.ID)
+		if err != nil {
+			return err
+		}
+		return e.notify(ctx, moved)
+	})
 }
 
 // reschedule sets the next poll time without a transition.
-func (e *Engine) reschedule(ctx context.Context, t *ent.Task, after time.Duration) error {
-	n, err := e.db.Task.Update().Where(task.ID(t.ID), task.Rev(t.Rev)).
-		SetNextRunAt(e.now().Add(after)).SetAttempts(0).Save(ctx)
-	if err == nil && n == 0 {
+func (e *Engine) reschedule(ctx context.Context, t *dto.Task, after time.Duration) error {
+	ok, err := e.db.UpdateTask(ctx, t.ID, "", t.Rev, dto.TaskPatch{NextRunAt: new(e.now().Add(after)), Attempts: new(0)})
+	if err == nil && !ok {
 		return errStale
 	}
 	return err
 }
 
-// commit runs one transition in its own transaction.
-func (e *Engine) commit(ctx context.Context, t *ent.Task, to string, mut func(*ent.TaskUpdate)) error {
-	return e.tx(ctx, func(tx *ent.Tx) error { return e.move(ctx, tx, t, to, mut) })
-}
-
-func (e *Engine) repo(t *ent.Task) config.Repo {
+func (e *Engine) repo(t *dto.Task) config.Repo {
 	r, _ := e.cfg.Repo(t.Repo) // step() already checked it exists
 	return r
 }

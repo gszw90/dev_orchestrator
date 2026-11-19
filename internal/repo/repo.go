@@ -1,9 +1,10 @@
-// Package repo opens the database and migrates the ent schema.
+// Package repo is the only place that touches the database; it speaks dto to callers.
 package repo
 
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"net/url"
 	"os"
@@ -17,8 +18,18 @@ import (
 	_ "dev_orchestrator/internal/ent/runtime" // registers schema defaults, hooks and interceptors
 )
 
+var (
+	// ErrNotFound means the requested row does not exist.
+	ErrNotFound = errors.New("not found")
+	// ErrDuplicate means a unique constraint rejected the write.
+	ErrDuplicate = errors.New("duplicate")
+)
+
+// Repo wraps the ent client.
+type Repo struct{ db *ent.Client }
+
 // Open opens the SQLite file at path and applies the schema.
-func Open(ctx context.Context, path string) (*ent.Client, error) {
+func Open(ctx context.Context, path string) (*Repo, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, fmt.Errorf("create data dir: %w", err)
 	}
@@ -34,16 +45,23 @@ func Open(ctx context.Context, path string) (*ent.Client, error) {
 		client.Close()
 		return nil, fmt.Errorf("migrate db: %w", err)
 	}
-	return client, nil
+	return &Repo{db: client}, nil
 }
 
-// WithTx runs fn in a transaction and commits only if fn succeeds.
-func WithTx(ctx context.Context, db *ent.Client, fn func(tx *ent.Tx) error) error {
-	tx, err := db.Tx(ctx)
+// Close closes the database.
+func (r *Repo) Close() error { return r.db.Close() }
+
+// Tx runs fn in a transaction carried by ctx; every Repo call made with that ctx joins it.
+// It commits only if fn succeeds.
+func (r *Repo) Tx(ctx context.Context, fn func(ctx context.Context) error) error {
+	if ent.TxFromContext(ctx) != nil {
+		return fn(ctx)
+	}
+	tx, err := r.db.Tx(ctx)
 	if err != nil {
 		return fmt.Errorf("begin tx: %w", err)
 	}
-	if err := fn(tx); err != nil {
+	if err := fn(ent.NewTxContext(ctx, tx)); err != nil {
 		tx.Rollback()
 		return err
 	}
@@ -51,4 +69,26 @@ func WithTx(ctx context.Context, db *ent.Client, fn func(tx *ent.Tx) error) erro
 		return fmt.Errorf("commit tx: %w", err)
 	}
 	return nil
+}
+
+// client returns the transaction client of ctx, if any: with a single connection,
+// using the plain client inside a transaction would deadlock.
+func (r *Repo) client(ctx context.Context) *ent.Client {
+	if tx := ent.TxFromContext(ctx); tx != nil {
+		return tx.Client()
+	}
+	return r.db
+}
+
+// wrap maps ent errors onto ErrNotFound / ErrDuplicate, keeping the original message.
+func wrap(err error) error {
+	switch {
+	case err == nil:
+		return nil
+	case ent.IsNotFound(err):
+		return fmt.Errorf("%w: %w", ErrNotFound, err)
+	case ent.IsConstraintError(err):
+		return fmt.Errorf("%w: %w", ErrDuplicate, err)
+	}
+	return err
 }

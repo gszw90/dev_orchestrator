@@ -19,9 +19,7 @@ import (
 
 	"dev_orchestrator/internal/ai/llm"
 	"dev_orchestrator/internal/config"
-	"dev_orchestrator/internal/ent"
-	"dev_orchestrator/internal/ent/outbox"
-	"dev_orchestrator/internal/ent/task"
+	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/platform/feishu"
 	"dev_orchestrator/internal/platform/github"
 	"dev_orchestrator/internal/repo"
@@ -119,7 +117,7 @@ type harness struct {
 	t       *testing.T
 	ctx     context.Context
 	e       *Engine
-	db      *ent.Client
+	db      *repo.Repo
 	gh      *fakeGitHub
 	sent    *[]string
 	local   string
@@ -216,20 +214,23 @@ func (h *harness) drain() {
 	for range 30 {
 		h.e.scheduleDue(h.ctx)
 		h.e.wg.Wait()
-		n := h.db.Task.Query().Where(task.NextRunAtNotNil(), task.NextRunAtLTE(h.e.now())).CountX(h.ctx)
-		if n == 0 {
+		if due, err := h.db.DueTasks(h.ctx, h.e.now(), 1); err == nil && len(due) == 0 {
 			return
 		}
 	}
 	h.t.Fatal("tasks never settled")
 }
 
-func (h *harness) task() *ent.Task {
+func (h *harness) task() *dto.Task {
 	h.t.Helper()
-	return h.db.Task.Query().Order(ent.Desc(task.FieldID)).FirstX(h.ctx)
+	tasks, err := h.db.IssueTasks(h.ctx, "o/r", 1)
+	if err != nil || len(tasks) == 0 {
+		h.t.Fatalf("no task: %v", err)
+	}
+	return tasks[len(tasks)-1]
 }
 
-func (h *harness) expect(state string) *ent.Task {
+func (h *harness) expect(state string) *dto.Task {
 	h.t.Helper()
 	t := h.task()
 	if t.State != state {
@@ -238,7 +239,7 @@ func (h *harness) expect(state string) *ent.Task {
 	return t
 }
 
-func (h *harness) click(t *ent.Task, act, openID string, extra map[string]any) feishu.Reply {
+func (h *harness) click(t *dto.Task, act, openID string, extra map[string]any) feishu.Reply {
 	h.eventID++
 	v := CardAction{TaskID: t.ID, Action: act, Rev: t.Rev}
 	if act == actApproveMerge {
@@ -277,7 +278,7 @@ func TestHappyPathFromIssueToMerge(t *testing.T) {
 
 	h.e.deliverOutbox(h.ctx)
 	h.e.deliverOutbox(h.ctx) // a second pass must not resend
-	if bad := h.db.Outbox.Query().Where(outbox.StatusNEQ("sent")).AllX(h.ctx); len(bad) != 0 {
+	if bad, _ := h.db.DueOutbox(h.ctx, h.e.now().Add(time.Hour), 100); len(bad) != 0 {
 		t.Fatalf("not sent: %s: %s", bad[0].DedupeKey, bad[0].LastError)
 	}
 	if len(h.gh.comments) != 3 {
@@ -298,7 +299,7 @@ func TestPublishIsIdempotentAfterCrash(t *testing.T) {
 	head := tk.HeadSha
 
 	// Simulate a crash after push and PR creation but before the state was saved.
-	h.db.Task.UpdateOneID(tk.ID).SetState(Publishing).SetNextRunAt(h.e.now()).ExecX(h.ctx)
+	h.db.UpdateTask(h.ctx, tk.ID, "", 0, dto.TaskPatch{State: new(Publishing), NextRunAt: new(h.e.now())})
 	h.drain()
 	tk = h.expect(AwaitingMerge)
 	if h.gh.prs != 1 || tk.HeadSha != head || h.gh.branchSHA("ai/issue-1") != head {
@@ -344,7 +345,7 @@ func TestReviseCreatesNewRequirementVersion(t *testing.T) {
 	}
 	h.drain()
 	tk = h.expect(AwaitingRequirement)
-	req, _ := latestRequirement(h.ctx, h.db, tk.ID)
+	req, _ := h.db.LatestRequirement(h.ctx, tk.ID)
 	if req.Version != 2 || req.Feedback != "也要写文档" {
 		t.Fatalf("requirement = v%d %q", req.Version, req.Feedback)
 	}
