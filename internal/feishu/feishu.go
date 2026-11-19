@@ -37,8 +37,9 @@ type Client struct {
 	api *lark.Client
 }
 
-func New(cfg config.Feishu) *Client {
-	return &Client{cfg: cfg, api: lark.NewClient(cfg.AppID, cfg.AppSecret)}
+// New builds a client; opts let tests point the SDK at a stub server.
+func New(cfg config.Feishu, opts ...lark.ClientOptionFunc) *Client {
+	return &Client{cfg: cfg, api: lark.NewClient(cfg.AppID, cfg.AppSecret, opts...)}
 }
 
 // Send posts a message to the configured chat; uuid makes Feishu drop duplicates.

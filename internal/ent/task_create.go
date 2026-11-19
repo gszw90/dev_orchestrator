@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 )
@@ -18,6 +19,7 @@ type TaskCreate struct {
 	config
 	mutation *TaskMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetRepo sets the "repo" field.
@@ -487,6 +489,7 @@ func (_c *TaskCreate) createSpec() (*Task, *sqlgraph.CreateSpec) {
 		_node = &Task{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(task.Table, sqlgraph.NewFieldSpec(task.FieldID, field.TypeInt))
 	)
+	_spec.OnConflict = _c.conflict
 	if value, ok := _c.mutation.Repo(); ok {
 		_spec.SetField(task.FieldRepo, field.TypeString, value)
 		_node.Repo = value
@@ -586,11 +589,940 @@ func (_c *TaskCreate) createSpec() (*Task, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Task.Create().
+//		SetRepo(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.TaskUpsert) {
+//			SetRepo(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *TaskCreate) OnConflict(opts ...sql.ConflictOption) *TaskUpsertOne {
+	_c.conflict = opts
+	return &TaskUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Task.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *TaskCreate) OnConflictColumns(columns ...string) *TaskUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &TaskUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// TaskUpsertOne is the builder for "upsert"-ing
+	//  one Task node.
+	TaskUpsertOne struct {
+		create *TaskCreate
+	}
+
+	// TaskUpsert is the "OnConflict" setter.
+	TaskUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetRepo sets the "repo" field.
+func (u *TaskUpsert) SetRepo(v string) *TaskUpsert {
+	u.Set(task.FieldRepo, v)
+	return u
+}
+
+// UpdateRepo sets the "repo" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateRepo() *TaskUpsert {
+	u.SetExcluded(task.FieldRepo)
+	return u
+}
+
+// SetIssueNumber sets the "issue_number" field.
+func (u *TaskUpsert) SetIssueNumber(v int) *TaskUpsert {
+	u.Set(task.FieldIssueNumber, v)
+	return u
+}
+
+// UpdateIssueNumber sets the "issue_number" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateIssueNumber() *TaskUpsert {
+	u.SetExcluded(task.FieldIssueNumber)
+	return u
+}
+
+// AddIssueNumber adds v to the "issue_number" field.
+func (u *TaskUpsert) AddIssueNumber(v int) *TaskUpsert {
+	u.Add(task.FieldIssueNumber, v)
+	return u
+}
+
+// SetState sets the "state" field.
+func (u *TaskUpsert) SetState(v string) *TaskUpsert {
+	u.Set(task.FieldState, v)
+	return u
+}
+
+// UpdateState sets the "state" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateState() *TaskUpsert {
+	u.SetExcluded(task.FieldState)
+	return u
+}
+
+// SetRev sets the "rev" field.
+func (u *TaskUpsert) SetRev(v int) *TaskUpsert {
+	u.Set(task.FieldRev, v)
+	return u
+}
+
+// UpdateRev sets the "rev" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateRev() *TaskUpsert {
+	u.SetExcluded(task.FieldRev)
+	return u
+}
+
+// AddRev adds v to the "rev" field.
+func (u *TaskUpsert) AddRev(v int) *TaskUpsert {
+	u.Add(task.FieldRev, v)
+	return u
+}
+
+// SetNextRunAt sets the "next_run_at" field.
+func (u *TaskUpsert) SetNextRunAt(v time.Time) *TaskUpsert {
+	u.Set(task.FieldNextRunAt, v)
+	return u
+}
+
+// UpdateNextRunAt sets the "next_run_at" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateNextRunAt() *TaskUpsert {
+	u.SetExcluded(task.FieldNextRunAt)
+	return u
+}
+
+// ClearNextRunAt clears the value of the "next_run_at" field.
+func (u *TaskUpsert) ClearNextRunAt() *TaskUpsert {
+	u.SetNull(task.FieldNextRunAt)
+	return u
+}
+
+// SetAttempts sets the "attempts" field.
+func (u *TaskUpsert) SetAttempts(v int) *TaskUpsert {
+	u.Set(task.FieldAttempts, v)
+	return u
+}
+
+// UpdateAttempts sets the "attempts" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateAttempts() *TaskUpsert {
+	u.SetExcluded(task.FieldAttempts)
+	return u
+}
+
+// AddAttempts adds v to the "attempts" field.
+func (u *TaskUpsert) AddAttempts(v int) *TaskUpsert {
+	u.Add(task.FieldAttempts, v)
+	return u
+}
+
+// SetLastError sets the "last_error" field.
+func (u *TaskUpsert) SetLastError(v string) *TaskUpsert {
+	u.Set(task.FieldLastError, v)
+	return u
+}
+
+// UpdateLastError sets the "last_error" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateLastError() *TaskUpsert {
+	u.SetExcluded(task.FieldLastError)
+	return u
+}
+
+// SetResumeState sets the "resume_state" field.
+func (u *TaskUpsert) SetResumeState(v string) *TaskUpsert {
+	u.Set(task.FieldResumeState, v)
+	return u
+}
+
+// UpdateResumeState sets the "resume_state" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateResumeState() *TaskUpsert {
+	u.SetExcluded(task.FieldResumeState)
+	return u
+}
+
+// SetWaitReason sets the "wait_reason" field.
+func (u *TaskUpsert) SetWaitReason(v string) *TaskUpsert {
+	u.Set(task.FieldWaitReason, v)
+	return u
+}
+
+// UpdateWaitReason sets the "wait_reason" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateWaitReason() *TaskUpsert {
+	u.SetExcluded(task.FieldWaitReason)
+	return u
+}
+
+// SetApprovedReqVersion sets the "approved_req_version" field.
+func (u *TaskUpsert) SetApprovedReqVersion(v int) *TaskUpsert {
+	u.Set(task.FieldApprovedReqVersion, v)
+	return u
+}
+
+// UpdateApprovedReqVersion sets the "approved_req_version" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateApprovedReqVersion() *TaskUpsert {
+	u.SetExcluded(task.FieldApprovedReqVersion)
+	return u
+}
+
+// AddApprovedReqVersion adds v to the "approved_req_version" field.
+func (u *TaskUpsert) AddApprovedReqVersion(v int) *TaskUpsert {
+	u.Add(task.FieldApprovedReqVersion, v)
+	return u
+}
+
+// ClearApprovedReqVersion clears the value of the "approved_req_version" field.
+func (u *TaskUpsert) ClearApprovedReqVersion() *TaskUpsert {
+	u.SetNull(task.FieldApprovedReqVersion)
+	return u
+}
+
+// SetBranch sets the "branch" field.
+func (u *TaskUpsert) SetBranch(v string) *TaskUpsert {
+	u.Set(task.FieldBranch, v)
+	return u
+}
+
+// UpdateBranch sets the "branch" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateBranch() *TaskUpsert {
+	u.SetExcluded(task.FieldBranch)
+	return u
+}
+
+// SetWorktreePath sets the "worktree_path" field.
+func (u *TaskUpsert) SetWorktreePath(v string) *TaskUpsert {
+	u.Set(task.FieldWorktreePath, v)
+	return u
+}
+
+// UpdateWorktreePath sets the "worktree_path" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateWorktreePath() *TaskUpsert {
+	u.SetExcluded(task.FieldWorktreePath)
+	return u
+}
+
+// SetLastWriter sets the "last_writer" field.
+func (u *TaskUpsert) SetLastWriter(v string) *TaskUpsert {
+	u.Set(task.FieldLastWriter, v)
+	return u
+}
+
+// UpdateLastWriter sets the "last_writer" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateLastWriter() *TaskUpsert {
+	u.SetExcluded(task.FieldLastWriter)
+	return u
+}
+
+// SetPrNumber sets the "pr_number" field.
+func (u *TaskUpsert) SetPrNumber(v int) *TaskUpsert {
+	u.Set(task.FieldPrNumber, v)
+	return u
+}
+
+// UpdatePrNumber sets the "pr_number" field to the value that was provided on create.
+func (u *TaskUpsert) UpdatePrNumber() *TaskUpsert {
+	u.SetExcluded(task.FieldPrNumber)
+	return u
+}
+
+// AddPrNumber adds v to the "pr_number" field.
+func (u *TaskUpsert) AddPrNumber(v int) *TaskUpsert {
+	u.Add(task.FieldPrNumber, v)
+	return u
+}
+
+// ClearPrNumber clears the value of the "pr_number" field.
+func (u *TaskUpsert) ClearPrNumber() *TaskUpsert {
+	u.SetNull(task.FieldPrNumber)
+	return u
+}
+
+// SetHeadSha sets the "head_sha" field.
+func (u *TaskUpsert) SetHeadSha(v string) *TaskUpsert {
+	u.Set(task.FieldHeadSha, v)
+	return u
+}
+
+// UpdateHeadSha sets the "head_sha" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateHeadSha() *TaskUpsert {
+	u.SetExcluded(task.FieldHeadSha)
+	return u
+}
+
+// SetPushedAt sets the "pushed_at" field.
+func (u *TaskUpsert) SetPushedAt(v time.Time) *TaskUpsert {
+	u.Set(task.FieldPushedAt, v)
+	return u
+}
+
+// UpdatePushedAt sets the "pushed_at" field to the value that was provided on create.
+func (u *TaskUpsert) UpdatePushedAt() *TaskUpsert {
+	u.SetExcluded(task.FieldPushedAt)
+	return u
+}
+
+// ClearPushedAt clears the value of the "pushed_at" field.
+func (u *TaskUpsert) ClearPushedAt() *TaskUpsert {
+	u.SetNull(task.FieldPushedAt)
+	return u
+}
+
+// SetVerifyRetries sets the "verify_retries" field.
+func (u *TaskUpsert) SetVerifyRetries(v int) *TaskUpsert {
+	u.Set(task.FieldVerifyRetries, v)
+	return u
+}
+
+// UpdateVerifyRetries sets the "verify_retries" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateVerifyRetries() *TaskUpsert {
+	u.SetExcluded(task.FieldVerifyRetries)
+	return u
+}
+
+// AddVerifyRetries adds v to the "verify_retries" field.
+func (u *TaskUpsert) AddVerifyRetries(v int) *TaskUpsert {
+	u.Add(task.FieldVerifyRetries, v)
+	return u
+}
+
+// SetFixCount sets the "fix_count" field.
+func (u *TaskUpsert) SetFixCount(v int) *TaskUpsert {
+	u.Set(task.FieldFixCount, v)
+	return u
+}
+
+// UpdateFixCount sets the "fix_count" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateFixCount() *TaskUpsert {
+	u.SetExcluded(task.FieldFixCount)
+	return u
+}
+
+// AddFixCount adds v to the "fix_count" field.
+func (u *TaskUpsert) AddFixCount(v int) *TaskUpsert {
+	u.Add(task.FieldFixCount, v)
+	return u
+}
+
+// SetReviewRounds sets the "review_rounds" field.
+func (u *TaskUpsert) SetReviewRounds(v int) *TaskUpsert {
+	u.Set(task.FieldReviewRounds, v)
+	return u
+}
+
+// UpdateReviewRounds sets the "review_rounds" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateReviewRounds() *TaskUpsert {
+	u.SetExcluded(task.FieldReviewRounds)
+	return u
+}
+
+// AddReviewRounds adds v to the "review_rounds" field.
+func (u *TaskUpsert) AddReviewRounds(v int) *TaskUpsert {
+	u.Add(task.FieldReviewRounds, v)
+	return u
+}
+
+// SetMergeSha sets the "merge_sha" field.
+func (u *TaskUpsert) SetMergeSha(v string) *TaskUpsert {
+	u.Set(task.FieldMergeSha, v)
+	return u
+}
+
+// UpdateMergeSha sets the "merge_sha" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateMergeSha() *TaskUpsert {
+	u.SetExcluded(task.FieldMergeSha)
+	return u
+}
+
+// SetWorkspaceCleanedAt sets the "workspace_cleaned_at" field.
+func (u *TaskUpsert) SetWorkspaceCleanedAt(v time.Time) *TaskUpsert {
+	u.Set(task.FieldWorkspaceCleanedAt, v)
+	return u
+}
+
+// UpdateWorkspaceCleanedAt sets the "workspace_cleaned_at" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateWorkspaceCleanedAt() *TaskUpsert {
+	u.SetExcluded(task.FieldWorkspaceCleanedAt)
+	return u
+}
+
+// ClearWorkspaceCleanedAt clears the value of the "workspace_cleaned_at" field.
+func (u *TaskUpsert) ClearWorkspaceCleanedAt() *TaskUpsert {
+	u.SetNull(task.FieldWorkspaceCleanedAt)
+	return u
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *TaskUpsert) SetCreatedAt(v time.Time) *TaskUpsert {
+	u.Set(task.FieldCreatedAt, v)
+	return u
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateCreatedAt() *TaskUpsert {
+	u.SetExcluded(task.FieldCreatedAt)
+	return u
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *TaskUpsert) SetUpdatedAt(v time.Time) *TaskUpsert {
+	u.Set(task.FieldUpdatedAt, v)
+	return u
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateUpdatedAt() *TaskUpsert {
+	u.SetExcluded(task.FieldUpdatedAt)
+	return u
+}
+
+// SetFinishedAt sets the "finished_at" field.
+func (u *TaskUpsert) SetFinishedAt(v time.Time) *TaskUpsert {
+	u.Set(task.FieldFinishedAt, v)
+	return u
+}
+
+// UpdateFinishedAt sets the "finished_at" field to the value that was provided on create.
+func (u *TaskUpsert) UpdateFinishedAt() *TaskUpsert {
+	u.SetExcluded(task.FieldFinishedAt)
+	return u
+}
+
+// ClearFinishedAt clears the value of the "finished_at" field.
+func (u *TaskUpsert) ClearFinishedAt() *TaskUpsert {
+	u.SetNull(task.FieldFinishedAt)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// Using this option is equivalent to using:
+//
+//	client.Task.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *TaskUpsertOne) UpdateNewValues() *TaskUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Task.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *TaskUpsertOne) Ignore() *TaskUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *TaskUpsertOne) DoNothing() *TaskUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the TaskCreate.OnConflict
+// documentation for more info.
+func (u *TaskUpsertOne) Update(set func(*TaskUpsert)) *TaskUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&TaskUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetRepo sets the "repo" field.
+func (u *TaskUpsertOne) SetRepo(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetRepo(v)
+	})
+}
+
+// UpdateRepo sets the "repo" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateRepo() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateRepo()
+	})
+}
+
+// SetIssueNumber sets the "issue_number" field.
+func (u *TaskUpsertOne) SetIssueNumber(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetIssueNumber(v)
+	})
+}
+
+// AddIssueNumber adds v to the "issue_number" field.
+func (u *TaskUpsertOne) AddIssueNumber(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddIssueNumber(v)
+	})
+}
+
+// UpdateIssueNumber sets the "issue_number" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateIssueNumber() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateIssueNumber()
+	})
+}
+
+// SetState sets the "state" field.
+func (u *TaskUpsertOne) SetState(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetState(v)
+	})
+}
+
+// UpdateState sets the "state" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateState() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateState()
+	})
+}
+
+// SetRev sets the "rev" field.
+func (u *TaskUpsertOne) SetRev(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetRev(v)
+	})
+}
+
+// AddRev adds v to the "rev" field.
+func (u *TaskUpsertOne) AddRev(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddRev(v)
+	})
+}
+
+// UpdateRev sets the "rev" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateRev() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateRev()
+	})
+}
+
+// SetNextRunAt sets the "next_run_at" field.
+func (u *TaskUpsertOne) SetNextRunAt(v time.Time) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetNextRunAt(v)
+	})
+}
+
+// UpdateNextRunAt sets the "next_run_at" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateNextRunAt() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateNextRunAt()
+	})
+}
+
+// ClearNextRunAt clears the value of the "next_run_at" field.
+func (u *TaskUpsertOne) ClearNextRunAt() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearNextRunAt()
+	})
+}
+
+// SetAttempts sets the "attempts" field.
+func (u *TaskUpsertOne) SetAttempts(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetAttempts(v)
+	})
+}
+
+// AddAttempts adds v to the "attempts" field.
+func (u *TaskUpsertOne) AddAttempts(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddAttempts(v)
+	})
+}
+
+// UpdateAttempts sets the "attempts" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateAttempts() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateAttempts()
+	})
+}
+
+// SetLastError sets the "last_error" field.
+func (u *TaskUpsertOne) SetLastError(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetLastError(v)
+	})
+}
+
+// UpdateLastError sets the "last_error" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateLastError() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateLastError()
+	})
+}
+
+// SetResumeState sets the "resume_state" field.
+func (u *TaskUpsertOne) SetResumeState(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetResumeState(v)
+	})
+}
+
+// UpdateResumeState sets the "resume_state" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateResumeState() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateResumeState()
+	})
+}
+
+// SetWaitReason sets the "wait_reason" field.
+func (u *TaskUpsertOne) SetWaitReason(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetWaitReason(v)
+	})
+}
+
+// UpdateWaitReason sets the "wait_reason" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateWaitReason() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateWaitReason()
+	})
+}
+
+// SetApprovedReqVersion sets the "approved_req_version" field.
+func (u *TaskUpsertOne) SetApprovedReqVersion(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetApprovedReqVersion(v)
+	})
+}
+
+// AddApprovedReqVersion adds v to the "approved_req_version" field.
+func (u *TaskUpsertOne) AddApprovedReqVersion(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddApprovedReqVersion(v)
+	})
+}
+
+// UpdateApprovedReqVersion sets the "approved_req_version" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateApprovedReqVersion() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateApprovedReqVersion()
+	})
+}
+
+// ClearApprovedReqVersion clears the value of the "approved_req_version" field.
+func (u *TaskUpsertOne) ClearApprovedReqVersion() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearApprovedReqVersion()
+	})
+}
+
+// SetBranch sets the "branch" field.
+func (u *TaskUpsertOne) SetBranch(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetBranch(v)
+	})
+}
+
+// UpdateBranch sets the "branch" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateBranch() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateBranch()
+	})
+}
+
+// SetWorktreePath sets the "worktree_path" field.
+func (u *TaskUpsertOne) SetWorktreePath(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetWorktreePath(v)
+	})
+}
+
+// UpdateWorktreePath sets the "worktree_path" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateWorktreePath() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateWorktreePath()
+	})
+}
+
+// SetLastWriter sets the "last_writer" field.
+func (u *TaskUpsertOne) SetLastWriter(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetLastWriter(v)
+	})
+}
+
+// UpdateLastWriter sets the "last_writer" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateLastWriter() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateLastWriter()
+	})
+}
+
+// SetPrNumber sets the "pr_number" field.
+func (u *TaskUpsertOne) SetPrNumber(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetPrNumber(v)
+	})
+}
+
+// AddPrNumber adds v to the "pr_number" field.
+func (u *TaskUpsertOne) AddPrNumber(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddPrNumber(v)
+	})
+}
+
+// UpdatePrNumber sets the "pr_number" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdatePrNumber() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdatePrNumber()
+	})
+}
+
+// ClearPrNumber clears the value of the "pr_number" field.
+func (u *TaskUpsertOne) ClearPrNumber() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearPrNumber()
+	})
+}
+
+// SetHeadSha sets the "head_sha" field.
+func (u *TaskUpsertOne) SetHeadSha(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetHeadSha(v)
+	})
+}
+
+// UpdateHeadSha sets the "head_sha" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateHeadSha() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateHeadSha()
+	})
+}
+
+// SetPushedAt sets the "pushed_at" field.
+func (u *TaskUpsertOne) SetPushedAt(v time.Time) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetPushedAt(v)
+	})
+}
+
+// UpdatePushedAt sets the "pushed_at" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdatePushedAt() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdatePushedAt()
+	})
+}
+
+// ClearPushedAt clears the value of the "pushed_at" field.
+func (u *TaskUpsertOne) ClearPushedAt() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearPushedAt()
+	})
+}
+
+// SetVerifyRetries sets the "verify_retries" field.
+func (u *TaskUpsertOne) SetVerifyRetries(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetVerifyRetries(v)
+	})
+}
+
+// AddVerifyRetries adds v to the "verify_retries" field.
+func (u *TaskUpsertOne) AddVerifyRetries(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddVerifyRetries(v)
+	})
+}
+
+// UpdateVerifyRetries sets the "verify_retries" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateVerifyRetries() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateVerifyRetries()
+	})
+}
+
+// SetFixCount sets the "fix_count" field.
+func (u *TaskUpsertOne) SetFixCount(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetFixCount(v)
+	})
+}
+
+// AddFixCount adds v to the "fix_count" field.
+func (u *TaskUpsertOne) AddFixCount(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddFixCount(v)
+	})
+}
+
+// UpdateFixCount sets the "fix_count" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateFixCount() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateFixCount()
+	})
+}
+
+// SetReviewRounds sets the "review_rounds" field.
+func (u *TaskUpsertOne) SetReviewRounds(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetReviewRounds(v)
+	})
+}
+
+// AddReviewRounds adds v to the "review_rounds" field.
+func (u *TaskUpsertOne) AddReviewRounds(v int) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddReviewRounds(v)
+	})
+}
+
+// UpdateReviewRounds sets the "review_rounds" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateReviewRounds() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateReviewRounds()
+	})
+}
+
+// SetMergeSha sets the "merge_sha" field.
+func (u *TaskUpsertOne) SetMergeSha(v string) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetMergeSha(v)
+	})
+}
+
+// UpdateMergeSha sets the "merge_sha" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateMergeSha() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateMergeSha()
+	})
+}
+
+// SetWorkspaceCleanedAt sets the "workspace_cleaned_at" field.
+func (u *TaskUpsertOne) SetWorkspaceCleanedAt(v time.Time) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetWorkspaceCleanedAt(v)
+	})
+}
+
+// UpdateWorkspaceCleanedAt sets the "workspace_cleaned_at" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateWorkspaceCleanedAt() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateWorkspaceCleanedAt()
+	})
+}
+
+// ClearWorkspaceCleanedAt clears the value of the "workspace_cleaned_at" field.
+func (u *TaskUpsertOne) ClearWorkspaceCleanedAt() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearWorkspaceCleanedAt()
+	})
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *TaskUpsertOne) SetCreatedAt(v time.Time) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetCreatedAt(v)
+	})
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateCreatedAt() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateCreatedAt()
+	})
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *TaskUpsertOne) SetUpdatedAt(v time.Time) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateUpdatedAt() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetFinishedAt sets the "finished_at" field.
+func (u *TaskUpsertOne) SetFinishedAt(v time.Time) *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetFinishedAt(v)
+	})
+}
+
+// UpdateFinishedAt sets the "finished_at" field to the value that was provided on create.
+func (u *TaskUpsertOne) UpdateFinishedAt() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateFinishedAt()
+	})
+}
+
+// ClearFinishedAt clears the value of the "finished_at" field.
+func (u *TaskUpsertOne) ClearFinishedAt() *TaskUpsertOne {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearFinishedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *TaskUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for TaskCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *TaskUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *TaskUpsertOne) ID(ctx context.Context) (id int, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *TaskUpsertOne) IDX(ctx context.Context) int {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // TaskCreateBulk is the builder for creating many Task entities in bulk.
 type TaskCreateBulk struct {
 	config
 	err      error
 	builders []*TaskCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the Task entities in the database.
@@ -620,6 +1552,7 @@ func (_c *TaskCreateBulk) Save(ctx context.Context) ([]*Task, error) {
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -670,6 +1603,544 @@ func (_c *TaskCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *TaskCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Task.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.TaskUpsert) {
+//			SetRepo(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *TaskCreateBulk) OnConflict(opts ...sql.ConflictOption) *TaskUpsertBulk {
+	_c.conflict = opts
+	return &TaskUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Task.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *TaskCreateBulk) OnConflictColumns(columns ...string) *TaskUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &TaskUpsertBulk{
+		create: _c,
+	}
+}
+
+// TaskUpsertBulk is the builder for "upsert"-ing
+// a bulk of Task nodes.
+type TaskUpsertBulk struct {
+	create *TaskCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.Task.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *TaskUpsertBulk) UpdateNewValues() *TaskUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Task.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *TaskUpsertBulk) Ignore() *TaskUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *TaskUpsertBulk) DoNothing() *TaskUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the TaskCreateBulk.OnConflict
+// documentation for more info.
+func (u *TaskUpsertBulk) Update(set func(*TaskUpsert)) *TaskUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&TaskUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetRepo sets the "repo" field.
+func (u *TaskUpsertBulk) SetRepo(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetRepo(v)
+	})
+}
+
+// UpdateRepo sets the "repo" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateRepo() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateRepo()
+	})
+}
+
+// SetIssueNumber sets the "issue_number" field.
+func (u *TaskUpsertBulk) SetIssueNumber(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetIssueNumber(v)
+	})
+}
+
+// AddIssueNumber adds v to the "issue_number" field.
+func (u *TaskUpsertBulk) AddIssueNumber(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddIssueNumber(v)
+	})
+}
+
+// UpdateIssueNumber sets the "issue_number" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateIssueNumber() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateIssueNumber()
+	})
+}
+
+// SetState sets the "state" field.
+func (u *TaskUpsertBulk) SetState(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetState(v)
+	})
+}
+
+// UpdateState sets the "state" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateState() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateState()
+	})
+}
+
+// SetRev sets the "rev" field.
+func (u *TaskUpsertBulk) SetRev(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetRev(v)
+	})
+}
+
+// AddRev adds v to the "rev" field.
+func (u *TaskUpsertBulk) AddRev(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddRev(v)
+	})
+}
+
+// UpdateRev sets the "rev" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateRev() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateRev()
+	})
+}
+
+// SetNextRunAt sets the "next_run_at" field.
+func (u *TaskUpsertBulk) SetNextRunAt(v time.Time) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetNextRunAt(v)
+	})
+}
+
+// UpdateNextRunAt sets the "next_run_at" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateNextRunAt() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateNextRunAt()
+	})
+}
+
+// ClearNextRunAt clears the value of the "next_run_at" field.
+func (u *TaskUpsertBulk) ClearNextRunAt() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearNextRunAt()
+	})
+}
+
+// SetAttempts sets the "attempts" field.
+func (u *TaskUpsertBulk) SetAttempts(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetAttempts(v)
+	})
+}
+
+// AddAttempts adds v to the "attempts" field.
+func (u *TaskUpsertBulk) AddAttempts(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddAttempts(v)
+	})
+}
+
+// UpdateAttempts sets the "attempts" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateAttempts() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateAttempts()
+	})
+}
+
+// SetLastError sets the "last_error" field.
+func (u *TaskUpsertBulk) SetLastError(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetLastError(v)
+	})
+}
+
+// UpdateLastError sets the "last_error" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateLastError() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateLastError()
+	})
+}
+
+// SetResumeState sets the "resume_state" field.
+func (u *TaskUpsertBulk) SetResumeState(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetResumeState(v)
+	})
+}
+
+// UpdateResumeState sets the "resume_state" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateResumeState() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateResumeState()
+	})
+}
+
+// SetWaitReason sets the "wait_reason" field.
+func (u *TaskUpsertBulk) SetWaitReason(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetWaitReason(v)
+	})
+}
+
+// UpdateWaitReason sets the "wait_reason" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateWaitReason() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateWaitReason()
+	})
+}
+
+// SetApprovedReqVersion sets the "approved_req_version" field.
+func (u *TaskUpsertBulk) SetApprovedReqVersion(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetApprovedReqVersion(v)
+	})
+}
+
+// AddApprovedReqVersion adds v to the "approved_req_version" field.
+func (u *TaskUpsertBulk) AddApprovedReqVersion(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddApprovedReqVersion(v)
+	})
+}
+
+// UpdateApprovedReqVersion sets the "approved_req_version" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateApprovedReqVersion() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateApprovedReqVersion()
+	})
+}
+
+// ClearApprovedReqVersion clears the value of the "approved_req_version" field.
+func (u *TaskUpsertBulk) ClearApprovedReqVersion() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearApprovedReqVersion()
+	})
+}
+
+// SetBranch sets the "branch" field.
+func (u *TaskUpsertBulk) SetBranch(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetBranch(v)
+	})
+}
+
+// UpdateBranch sets the "branch" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateBranch() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateBranch()
+	})
+}
+
+// SetWorktreePath sets the "worktree_path" field.
+func (u *TaskUpsertBulk) SetWorktreePath(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetWorktreePath(v)
+	})
+}
+
+// UpdateWorktreePath sets the "worktree_path" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateWorktreePath() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateWorktreePath()
+	})
+}
+
+// SetLastWriter sets the "last_writer" field.
+func (u *TaskUpsertBulk) SetLastWriter(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetLastWriter(v)
+	})
+}
+
+// UpdateLastWriter sets the "last_writer" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateLastWriter() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateLastWriter()
+	})
+}
+
+// SetPrNumber sets the "pr_number" field.
+func (u *TaskUpsertBulk) SetPrNumber(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetPrNumber(v)
+	})
+}
+
+// AddPrNumber adds v to the "pr_number" field.
+func (u *TaskUpsertBulk) AddPrNumber(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddPrNumber(v)
+	})
+}
+
+// UpdatePrNumber sets the "pr_number" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdatePrNumber() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdatePrNumber()
+	})
+}
+
+// ClearPrNumber clears the value of the "pr_number" field.
+func (u *TaskUpsertBulk) ClearPrNumber() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearPrNumber()
+	})
+}
+
+// SetHeadSha sets the "head_sha" field.
+func (u *TaskUpsertBulk) SetHeadSha(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetHeadSha(v)
+	})
+}
+
+// UpdateHeadSha sets the "head_sha" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateHeadSha() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateHeadSha()
+	})
+}
+
+// SetPushedAt sets the "pushed_at" field.
+func (u *TaskUpsertBulk) SetPushedAt(v time.Time) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetPushedAt(v)
+	})
+}
+
+// UpdatePushedAt sets the "pushed_at" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdatePushedAt() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdatePushedAt()
+	})
+}
+
+// ClearPushedAt clears the value of the "pushed_at" field.
+func (u *TaskUpsertBulk) ClearPushedAt() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearPushedAt()
+	})
+}
+
+// SetVerifyRetries sets the "verify_retries" field.
+func (u *TaskUpsertBulk) SetVerifyRetries(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetVerifyRetries(v)
+	})
+}
+
+// AddVerifyRetries adds v to the "verify_retries" field.
+func (u *TaskUpsertBulk) AddVerifyRetries(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddVerifyRetries(v)
+	})
+}
+
+// UpdateVerifyRetries sets the "verify_retries" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateVerifyRetries() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateVerifyRetries()
+	})
+}
+
+// SetFixCount sets the "fix_count" field.
+func (u *TaskUpsertBulk) SetFixCount(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetFixCount(v)
+	})
+}
+
+// AddFixCount adds v to the "fix_count" field.
+func (u *TaskUpsertBulk) AddFixCount(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddFixCount(v)
+	})
+}
+
+// UpdateFixCount sets the "fix_count" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateFixCount() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateFixCount()
+	})
+}
+
+// SetReviewRounds sets the "review_rounds" field.
+func (u *TaskUpsertBulk) SetReviewRounds(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetReviewRounds(v)
+	})
+}
+
+// AddReviewRounds adds v to the "review_rounds" field.
+func (u *TaskUpsertBulk) AddReviewRounds(v int) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.AddReviewRounds(v)
+	})
+}
+
+// UpdateReviewRounds sets the "review_rounds" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateReviewRounds() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateReviewRounds()
+	})
+}
+
+// SetMergeSha sets the "merge_sha" field.
+func (u *TaskUpsertBulk) SetMergeSha(v string) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetMergeSha(v)
+	})
+}
+
+// UpdateMergeSha sets the "merge_sha" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateMergeSha() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateMergeSha()
+	})
+}
+
+// SetWorkspaceCleanedAt sets the "workspace_cleaned_at" field.
+func (u *TaskUpsertBulk) SetWorkspaceCleanedAt(v time.Time) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetWorkspaceCleanedAt(v)
+	})
+}
+
+// UpdateWorkspaceCleanedAt sets the "workspace_cleaned_at" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateWorkspaceCleanedAt() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateWorkspaceCleanedAt()
+	})
+}
+
+// ClearWorkspaceCleanedAt clears the value of the "workspace_cleaned_at" field.
+func (u *TaskUpsertBulk) ClearWorkspaceCleanedAt() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearWorkspaceCleanedAt()
+	})
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *TaskUpsertBulk) SetCreatedAt(v time.Time) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetCreatedAt(v)
+	})
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateCreatedAt() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateCreatedAt()
+	})
+}
+
+// SetUpdatedAt sets the "updated_at" field.
+func (u *TaskUpsertBulk) SetUpdatedAt(v time.Time) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetUpdatedAt(v)
+	})
+}
+
+// UpdateUpdatedAt sets the "updated_at" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateUpdatedAt() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateUpdatedAt()
+	})
+}
+
+// SetFinishedAt sets the "finished_at" field.
+func (u *TaskUpsertBulk) SetFinishedAt(v time.Time) *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.SetFinishedAt(v)
+	})
+}
+
+// UpdateFinishedAt sets the "finished_at" field to the value that was provided on create.
+func (u *TaskUpsertBulk) UpdateFinishedAt() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.UpdateFinishedAt()
+	})
+}
+
+// ClearFinishedAt clears the value of the "finished_at" field.
+func (u *TaskUpsertBulk) ClearFinishedAt() *TaskUpsertBulk {
+	return u.Update(func(s *TaskUpsert) {
+		s.ClearFinishedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *TaskUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the TaskCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for TaskCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *TaskUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

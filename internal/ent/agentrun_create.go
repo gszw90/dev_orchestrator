@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 )
@@ -18,6 +19,7 @@ type AgentRunCreate struct {
 	config
 	mutation *AgentRunMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetTaskID sets the "task_id" field.
@@ -202,6 +204,7 @@ func (_c *AgentRunCreate) createSpec() (*AgentRun, *sqlgraph.CreateSpec) {
 		_node = &AgentRun{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(agentrun.Table, sqlgraph.NewFieldSpec(agentrun.FieldID, field.TypeInt))
 	)
+	_spec.OnConflict = _c.conflict
 	if value, ok := _c.mutation.TaskID(); ok {
 		_spec.SetField(agentrun.FieldTaskID, field.TypeInt, value)
 		_node.TaskID = value
@@ -245,11 +248,459 @@ func (_c *AgentRunCreate) createSpec() (*AgentRun, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.AgentRun.Create().
+//		SetTaskID(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.AgentRunUpsert) {
+//			SetTaskID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *AgentRunCreate) OnConflict(opts ...sql.ConflictOption) *AgentRunUpsertOne {
+	_c.conflict = opts
+	return &AgentRunUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.AgentRun.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *AgentRunCreate) OnConflictColumns(columns ...string) *AgentRunUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &AgentRunUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// AgentRunUpsertOne is the builder for "upsert"-ing
+	//  one AgentRun node.
+	AgentRunUpsertOne struct {
+		create *AgentRunCreate
+	}
+
+	// AgentRunUpsert is the "OnConflict" setter.
+	AgentRunUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetTaskID sets the "task_id" field.
+func (u *AgentRunUpsert) SetTaskID(v int) *AgentRunUpsert {
+	u.Set(agentrun.FieldTaskID, v)
+	return u
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *AgentRunUpsert) UpdateTaskID() *AgentRunUpsert {
+	u.SetExcluded(agentrun.FieldTaskID)
+	return u
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *AgentRunUpsert) AddTaskID(v int) *AgentRunUpsert {
+	u.Add(agentrun.FieldTaskID, v)
+	return u
+}
+
+// SetRole sets the "role" field.
+func (u *AgentRunUpsert) SetRole(v string) *AgentRunUpsert {
+	u.Set(agentrun.FieldRole, v)
+	return u
+}
+
+// UpdateRole sets the "role" field to the value that was provided on create.
+func (u *AgentRunUpsert) UpdateRole() *AgentRunUpsert {
+	u.SetExcluded(agentrun.FieldRole)
+	return u
+}
+
+// SetAgent sets the "agent" field.
+func (u *AgentRunUpsert) SetAgent(v string) *AgentRunUpsert {
+	u.Set(agentrun.FieldAgent, v)
+	return u
+}
+
+// UpdateAgent sets the "agent" field to the value that was provided on create.
+func (u *AgentRunUpsert) UpdateAgent() *AgentRunUpsert {
+	u.SetExcluded(agentrun.FieldAgent)
+	return u
+}
+
+// SetStatus sets the "status" field.
+func (u *AgentRunUpsert) SetStatus(v string) *AgentRunUpsert {
+	u.Set(agentrun.FieldStatus, v)
+	return u
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *AgentRunUpsert) UpdateStatus() *AgentRunUpsert {
+	u.SetExcluded(agentrun.FieldStatus)
+	return u
+}
+
+// SetExitCode sets the "exit_code" field.
+func (u *AgentRunUpsert) SetExitCode(v int) *AgentRunUpsert {
+	u.Set(agentrun.FieldExitCode, v)
+	return u
+}
+
+// UpdateExitCode sets the "exit_code" field to the value that was provided on create.
+func (u *AgentRunUpsert) UpdateExitCode() *AgentRunUpsert {
+	u.SetExcluded(agentrun.FieldExitCode)
+	return u
+}
+
+// AddExitCode adds v to the "exit_code" field.
+func (u *AgentRunUpsert) AddExitCode(v int) *AgentRunUpsert {
+	u.Add(agentrun.FieldExitCode, v)
+	return u
+}
+
+// ClearExitCode clears the value of the "exit_code" field.
+func (u *AgentRunUpsert) ClearExitCode() *AgentRunUpsert {
+	u.SetNull(agentrun.FieldExitCode)
+	return u
+}
+
+// SetResult sets the "result" field.
+func (u *AgentRunUpsert) SetResult(v string) *AgentRunUpsert {
+	u.Set(agentrun.FieldResult, v)
+	return u
+}
+
+// UpdateResult sets the "result" field to the value that was provided on create.
+func (u *AgentRunUpsert) UpdateResult() *AgentRunUpsert {
+	u.SetExcluded(agentrun.FieldResult)
+	return u
+}
+
+// ClearResult clears the value of the "result" field.
+func (u *AgentRunUpsert) ClearResult() *AgentRunUpsert {
+	u.SetNull(agentrun.FieldResult)
+	return u
+}
+
+// SetLogPath sets the "log_path" field.
+func (u *AgentRunUpsert) SetLogPath(v string) *AgentRunUpsert {
+	u.Set(agentrun.FieldLogPath, v)
+	return u
+}
+
+// UpdateLogPath sets the "log_path" field to the value that was provided on create.
+func (u *AgentRunUpsert) UpdateLogPath() *AgentRunUpsert {
+	u.SetExcluded(agentrun.FieldLogPath)
+	return u
+}
+
+// SetError sets the "error" field.
+func (u *AgentRunUpsert) SetError(v string) *AgentRunUpsert {
+	u.Set(agentrun.FieldError, v)
+	return u
+}
+
+// UpdateError sets the "error" field to the value that was provided on create.
+func (u *AgentRunUpsert) UpdateError() *AgentRunUpsert {
+	u.SetExcluded(agentrun.FieldError)
+	return u
+}
+
+// SetStartedAt sets the "started_at" field.
+func (u *AgentRunUpsert) SetStartedAt(v time.Time) *AgentRunUpsert {
+	u.Set(agentrun.FieldStartedAt, v)
+	return u
+}
+
+// UpdateStartedAt sets the "started_at" field to the value that was provided on create.
+func (u *AgentRunUpsert) UpdateStartedAt() *AgentRunUpsert {
+	u.SetExcluded(agentrun.FieldStartedAt)
+	return u
+}
+
+// SetFinishedAt sets the "finished_at" field.
+func (u *AgentRunUpsert) SetFinishedAt(v time.Time) *AgentRunUpsert {
+	u.Set(agentrun.FieldFinishedAt, v)
+	return u
+}
+
+// UpdateFinishedAt sets the "finished_at" field to the value that was provided on create.
+func (u *AgentRunUpsert) UpdateFinishedAt() *AgentRunUpsert {
+	u.SetExcluded(agentrun.FieldFinishedAt)
+	return u
+}
+
+// ClearFinishedAt clears the value of the "finished_at" field.
+func (u *AgentRunUpsert) ClearFinishedAt() *AgentRunUpsert {
+	u.SetNull(agentrun.FieldFinishedAt)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// Using this option is equivalent to using:
+//
+//	client.AgentRun.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *AgentRunUpsertOne) UpdateNewValues() *AgentRunUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.AgentRun.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *AgentRunUpsertOne) Ignore() *AgentRunUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *AgentRunUpsertOne) DoNothing() *AgentRunUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the AgentRunCreate.OnConflict
+// documentation for more info.
+func (u *AgentRunUpsertOne) Update(set func(*AgentRunUpsert)) *AgentRunUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&AgentRunUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetTaskID sets the "task_id" field.
+func (u *AgentRunUpsertOne) SetTaskID(v int) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetTaskID(v)
+	})
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *AgentRunUpsertOne) AddTaskID(v int) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.AddTaskID(v)
+	})
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *AgentRunUpsertOne) UpdateTaskID() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateTaskID()
+	})
+}
+
+// SetRole sets the "role" field.
+func (u *AgentRunUpsertOne) SetRole(v string) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetRole(v)
+	})
+}
+
+// UpdateRole sets the "role" field to the value that was provided on create.
+func (u *AgentRunUpsertOne) UpdateRole() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateRole()
+	})
+}
+
+// SetAgent sets the "agent" field.
+func (u *AgentRunUpsertOne) SetAgent(v string) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetAgent(v)
+	})
+}
+
+// UpdateAgent sets the "agent" field to the value that was provided on create.
+func (u *AgentRunUpsertOne) UpdateAgent() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateAgent()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *AgentRunUpsertOne) SetStatus(v string) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *AgentRunUpsertOne) UpdateStatus() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// SetExitCode sets the "exit_code" field.
+func (u *AgentRunUpsertOne) SetExitCode(v int) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetExitCode(v)
+	})
+}
+
+// AddExitCode adds v to the "exit_code" field.
+func (u *AgentRunUpsertOne) AddExitCode(v int) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.AddExitCode(v)
+	})
+}
+
+// UpdateExitCode sets the "exit_code" field to the value that was provided on create.
+func (u *AgentRunUpsertOne) UpdateExitCode() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateExitCode()
+	})
+}
+
+// ClearExitCode clears the value of the "exit_code" field.
+func (u *AgentRunUpsertOne) ClearExitCode() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.ClearExitCode()
+	})
+}
+
+// SetResult sets the "result" field.
+func (u *AgentRunUpsertOne) SetResult(v string) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetResult(v)
+	})
+}
+
+// UpdateResult sets the "result" field to the value that was provided on create.
+func (u *AgentRunUpsertOne) UpdateResult() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateResult()
+	})
+}
+
+// ClearResult clears the value of the "result" field.
+func (u *AgentRunUpsertOne) ClearResult() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.ClearResult()
+	})
+}
+
+// SetLogPath sets the "log_path" field.
+func (u *AgentRunUpsertOne) SetLogPath(v string) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetLogPath(v)
+	})
+}
+
+// UpdateLogPath sets the "log_path" field to the value that was provided on create.
+func (u *AgentRunUpsertOne) UpdateLogPath() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateLogPath()
+	})
+}
+
+// SetError sets the "error" field.
+func (u *AgentRunUpsertOne) SetError(v string) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetError(v)
+	})
+}
+
+// UpdateError sets the "error" field to the value that was provided on create.
+func (u *AgentRunUpsertOne) UpdateError() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateError()
+	})
+}
+
+// SetStartedAt sets the "started_at" field.
+func (u *AgentRunUpsertOne) SetStartedAt(v time.Time) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetStartedAt(v)
+	})
+}
+
+// UpdateStartedAt sets the "started_at" field to the value that was provided on create.
+func (u *AgentRunUpsertOne) UpdateStartedAt() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateStartedAt()
+	})
+}
+
+// SetFinishedAt sets the "finished_at" field.
+func (u *AgentRunUpsertOne) SetFinishedAt(v time.Time) *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetFinishedAt(v)
+	})
+}
+
+// UpdateFinishedAt sets the "finished_at" field to the value that was provided on create.
+func (u *AgentRunUpsertOne) UpdateFinishedAt() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateFinishedAt()
+	})
+}
+
+// ClearFinishedAt clears the value of the "finished_at" field.
+func (u *AgentRunUpsertOne) ClearFinishedAt() *AgentRunUpsertOne {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.ClearFinishedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *AgentRunUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for AgentRunCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *AgentRunUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *AgentRunUpsertOne) ID(ctx context.Context) (id int, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *AgentRunUpsertOne) IDX(ctx context.Context) int {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // AgentRunCreateBulk is the builder for creating many AgentRun entities in bulk.
 type AgentRunCreateBulk struct {
 	config
 	err      error
 	builders []*AgentRunCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the AgentRun entities in the database.
@@ -279,6 +730,7 @@ func (_c *AgentRunCreateBulk) Save(ctx context.Context) ([]*AgentRun, error) {
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -329,6 +781,285 @@ func (_c *AgentRunCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *AgentRunCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.AgentRun.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.AgentRunUpsert) {
+//			SetTaskID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *AgentRunCreateBulk) OnConflict(opts ...sql.ConflictOption) *AgentRunUpsertBulk {
+	_c.conflict = opts
+	return &AgentRunUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.AgentRun.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *AgentRunCreateBulk) OnConflictColumns(columns ...string) *AgentRunUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &AgentRunUpsertBulk{
+		create: _c,
+	}
+}
+
+// AgentRunUpsertBulk is the builder for "upsert"-ing
+// a bulk of AgentRun nodes.
+type AgentRunUpsertBulk struct {
+	create *AgentRunCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.AgentRun.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *AgentRunUpsertBulk) UpdateNewValues() *AgentRunUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.AgentRun.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *AgentRunUpsertBulk) Ignore() *AgentRunUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *AgentRunUpsertBulk) DoNothing() *AgentRunUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the AgentRunCreateBulk.OnConflict
+// documentation for more info.
+func (u *AgentRunUpsertBulk) Update(set func(*AgentRunUpsert)) *AgentRunUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&AgentRunUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetTaskID sets the "task_id" field.
+func (u *AgentRunUpsertBulk) SetTaskID(v int) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetTaskID(v)
+	})
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *AgentRunUpsertBulk) AddTaskID(v int) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.AddTaskID(v)
+	})
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *AgentRunUpsertBulk) UpdateTaskID() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateTaskID()
+	})
+}
+
+// SetRole sets the "role" field.
+func (u *AgentRunUpsertBulk) SetRole(v string) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetRole(v)
+	})
+}
+
+// UpdateRole sets the "role" field to the value that was provided on create.
+func (u *AgentRunUpsertBulk) UpdateRole() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateRole()
+	})
+}
+
+// SetAgent sets the "agent" field.
+func (u *AgentRunUpsertBulk) SetAgent(v string) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetAgent(v)
+	})
+}
+
+// UpdateAgent sets the "agent" field to the value that was provided on create.
+func (u *AgentRunUpsertBulk) UpdateAgent() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateAgent()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *AgentRunUpsertBulk) SetStatus(v string) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *AgentRunUpsertBulk) UpdateStatus() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// SetExitCode sets the "exit_code" field.
+func (u *AgentRunUpsertBulk) SetExitCode(v int) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetExitCode(v)
+	})
+}
+
+// AddExitCode adds v to the "exit_code" field.
+func (u *AgentRunUpsertBulk) AddExitCode(v int) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.AddExitCode(v)
+	})
+}
+
+// UpdateExitCode sets the "exit_code" field to the value that was provided on create.
+func (u *AgentRunUpsertBulk) UpdateExitCode() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateExitCode()
+	})
+}
+
+// ClearExitCode clears the value of the "exit_code" field.
+func (u *AgentRunUpsertBulk) ClearExitCode() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.ClearExitCode()
+	})
+}
+
+// SetResult sets the "result" field.
+func (u *AgentRunUpsertBulk) SetResult(v string) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetResult(v)
+	})
+}
+
+// UpdateResult sets the "result" field to the value that was provided on create.
+func (u *AgentRunUpsertBulk) UpdateResult() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateResult()
+	})
+}
+
+// ClearResult clears the value of the "result" field.
+func (u *AgentRunUpsertBulk) ClearResult() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.ClearResult()
+	})
+}
+
+// SetLogPath sets the "log_path" field.
+func (u *AgentRunUpsertBulk) SetLogPath(v string) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetLogPath(v)
+	})
+}
+
+// UpdateLogPath sets the "log_path" field to the value that was provided on create.
+func (u *AgentRunUpsertBulk) UpdateLogPath() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateLogPath()
+	})
+}
+
+// SetError sets the "error" field.
+func (u *AgentRunUpsertBulk) SetError(v string) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetError(v)
+	})
+}
+
+// UpdateError sets the "error" field to the value that was provided on create.
+func (u *AgentRunUpsertBulk) UpdateError() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateError()
+	})
+}
+
+// SetStartedAt sets the "started_at" field.
+func (u *AgentRunUpsertBulk) SetStartedAt(v time.Time) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetStartedAt(v)
+	})
+}
+
+// UpdateStartedAt sets the "started_at" field to the value that was provided on create.
+func (u *AgentRunUpsertBulk) UpdateStartedAt() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateStartedAt()
+	})
+}
+
+// SetFinishedAt sets the "finished_at" field.
+func (u *AgentRunUpsertBulk) SetFinishedAt(v time.Time) *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.SetFinishedAt(v)
+	})
+}
+
+// UpdateFinishedAt sets the "finished_at" field to the value that was provided on create.
+func (u *AgentRunUpsertBulk) UpdateFinishedAt() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.UpdateFinishedAt()
+	})
+}
+
+// ClearFinishedAt clears the value of the "finished_at" field.
+func (u *AgentRunUpsertBulk) ClearFinishedAt() *AgentRunUpsertBulk {
+	return u.Update(func(s *AgentRunUpsert) {
+		s.ClearFinishedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *AgentRunUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the AgentRunCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for AgentRunCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *AgentRunUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

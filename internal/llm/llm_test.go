@@ -1,0 +1,116 @@
+package llm
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+
+	"dev_orchestrator/internal/config"
+)
+
+type answer struct {
+	OK bool `json:"ok"`
+}
+
+func parseAnswer(out *answer) func([]byte) error {
+	return func(b []byte) error {
+		if err := json.Unmarshal(b, out); err != nil {
+			return err
+		}
+		if !out.OK {
+			return errors.New("not ok")
+		}
+		return nil
+	}
+}
+
+func openAIServer(t *testing.T, replies ...string) *httptest.Server {
+	n := 0
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.URL.Path != "/chat/completions" || r.Header.Get("Authorization") != "Bearer k" {
+			t.Errorf("bad request %s %s", r.URL.Path, r.Header.Get("Authorization"))
+		}
+		reply := replies[min(n, len(replies)-1)]
+		n++
+		if reply == "500" {
+			w.WriteHeader(500)
+			return
+		}
+		json.NewEncoder(w).Encode(map[string]any{
+			"choices": []any{map[string]any{"message": map[string]any{"content": reply}}},
+			"usage":   map[string]any{"prompt_tokens": 3, "completion_tokens": 4},
+		})
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func anthropicServer(t *testing.T, reply string) *httptest.Server {
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		body, _ := io.ReadAll(r.Body)
+		if r.URL.Path != "/v1/messages" || r.Header.Get("x-api-key") != "k" || !strings.Contains(string(body), `"system"`) {
+			t.Errorf("bad request %s %s", r.URL.Path, body)
+		}
+		json.NewEncoder(w).Encode(map[string]any{
+			"content": []any{map[string]any{"type": "text", "text": reply}},
+			"usage":   map[string]any{"input_tokens": 1, "output_tokens": 2},
+		})
+	}))
+	t.Cleanup(srv.Close)
+	return srv
+}
+
+func client(use, fallback string, providers map[string]config.Provider) (*Client, *[]Call) {
+	c := New(config.LLM{Use: use, Fallback: fallback, MaxRetries: 1, Providers: providers, Timeout: 5e9})
+	c.backoff = 0
+	return c, &[]Call{}
+}
+
+func record(calls *[]Call) func(Call) { return func(c Call) { *calls = append(*calls, c) } }
+
+func TestRetriesInvalidOutputThenSucceeds(t *testing.T) {
+	srv := openAIServer(t, `{"ok":false}`, "```json\n{\"ok\":true}\n```")
+	c, calls := client("a", "", map[string]config.Provider{"a": {Protocol: "openai", BaseURL: srv.URL, APIKey: "k", Model: "m"}})
+	var out answer
+	if err := c.Complete(context.Background(), "sys", "user", parseAnswer(&out), record(calls)); err != nil || !out.OK {
+		t.Fatalf("out=%v err=%v", out, err)
+	}
+	if got := (*calls)[0].Status + "," + (*calls)[1].Status; got != "invalid_output,ok" {
+		t.Fatalf("statuses = %s", got)
+	}
+	if *(*calls)[1].InputTokens != 3 {
+		t.Fatal("usage not recorded")
+	}
+}
+
+func TestFallsBackToAnthropic(t *testing.T) {
+	bad := openAIServer(t, "500")
+	good := anthropicServer(t, `{"ok":true}`)
+	c, calls := client("a", "b", map[string]config.Provider{
+		"a": {Protocol: "openai", BaseURL: bad.URL, APIKey: "k", Model: "m"},
+		"b": {Protocol: "anthropic", BaseURL: good.URL, APIKey: "k", Model: "m"},
+	})
+	var out answer
+	if err := c.Complete(context.Background(), "sys", "user", parseAnswer(&out), record(calls)); err != nil {
+		t.Fatal(err)
+	}
+	if len(*calls) != 3 || (*calls)[2].Provider != "b" {
+		t.Fatalf("calls = %+v", *calls)
+	}
+}
+
+func TestAllFail(t *testing.T) {
+	bad := openAIServer(t, "500")
+	c, calls := client("a", "", map[string]config.Provider{"a": {Protocol: "openai", BaseURL: bad.URL, APIKey: "k", Model: "m"}})
+	if err := c.Complete(context.Background(), "sys", "user", parseAnswer(&answer{}), record(calls)); err == nil {
+		t.Fatal("want error")
+	}
+	if len(*calls) != 2 || (*calls)[0].Status != "error" {
+		t.Fatalf("calls = %+v", *calls)
+	}
+}

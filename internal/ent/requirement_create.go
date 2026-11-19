@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 )
@@ -19,6 +20,7 @@ type RequirementCreate struct {
 	config
 	mutation *RequirementMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetTaskID sets the "task_id" field.
@@ -143,6 +145,7 @@ func (_c *RequirementCreate) createSpec() (*Requirement, *sqlgraph.CreateSpec) {
 		_node = &Requirement{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(requirement.Table, sqlgraph.NewFieldSpec(requirement.FieldID, field.TypeInt))
 	)
+	_spec.OnConflict = _c.conflict
 	if value, ok := _c.mutation.TaskID(); ok {
 		_spec.SetField(requirement.FieldTaskID, field.TypeInt, value)
 		_node.TaskID = value
@@ -166,11 +169,290 @@ func (_c *RequirementCreate) createSpec() (*Requirement, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Requirement.Create().
+//		SetTaskID(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.RequirementUpsert) {
+//			SetTaskID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *RequirementCreate) OnConflict(opts ...sql.ConflictOption) *RequirementUpsertOne {
+	_c.conflict = opts
+	return &RequirementUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Requirement.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *RequirementCreate) OnConflictColumns(columns ...string) *RequirementUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &RequirementUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// RequirementUpsertOne is the builder for "upsert"-ing
+	//  one Requirement node.
+	RequirementUpsertOne struct {
+		create *RequirementCreate
+	}
+
+	// RequirementUpsert is the "OnConflict" setter.
+	RequirementUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetTaskID sets the "task_id" field.
+func (u *RequirementUpsert) SetTaskID(v int) *RequirementUpsert {
+	u.Set(requirement.FieldTaskID, v)
+	return u
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *RequirementUpsert) UpdateTaskID() *RequirementUpsert {
+	u.SetExcluded(requirement.FieldTaskID)
+	return u
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *RequirementUpsert) AddTaskID(v int) *RequirementUpsert {
+	u.Add(requirement.FieldTaskID, v)
+	return u
+}
+
+// SetVersion sets the "version" field.
+func (u *RequirementUpsert) SetVersion(v int) *RequirementUpsert {
+	u.Set(requirement.FieldVersion, v)
+	return u
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *RequirementUpsert) UpdateVersion() *RequirementUpsert {
+	u.SetExcluded(requirement.FieldVersion)
+	return u
+}
+
+// AddVersion adds v to the "version" field.
+func (u *RequirementUpsert) AddVersion(v int) *RequirementUpsert {
+	u.Add(requirement.FieldVersion, v)
+	return u
+}
+
+// SetAnalysis sets the "analysis" field.
+func (u *RequirementUpsert) SetAnalysis(v types.IssueAnalysis) *RequirementUpsert {
+	u.Set(requirement.FieldAnalysis, v)
+	return u
+}
+
+// UpdateAnalysis sets the "analysis" field to the value that was provided on create.
+func (u *RequirementUpsert) UpdateAnalysis() *RequirementUpsert {
+	u.SetExcluded(requirement.FieldAnalysis)
+	return u
+}
+
+// SetFeedback sets the "feedback" field.
+func (u *RequirementUpsert) SetFeedback(v string) *RequirementUpsert {
+	u.Set(requirement.FieldFeedback, v)
+	return u
+}
+
+// UpdateFeedback sets the "feedback" field to the value that was provided on create.
+func (u *RequirementUpsert) UpdateFeedback() *RequirementUpsert {
+	u.SetExcluded(requirement.FieldFeedback)
+	return u
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *RequirementUpsert) SetCreatedAt(v time.Time) *RequirementUpsert {
+	u.Set(requirement.FieldCreatedAt, v)
+	return u
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *RequirementUpsert) UpdateCreatedAt() *RequirementUpsert {
+	u.SetExcluded(requirement.FieldCreatedAt)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// Using this option is equivalent to using:
+//
+//	client.Requirement.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *RequirementUpsertOne) UpdateNewValues() *RequirementUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Requirement.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *RequirementUpsertOne) Ignore() *RequirementUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *RequirementUpsertOne) DoNothing() *RequirementUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the RequirementCreate.OnConflict
+// documentation for more info.
+func (u *RequirementUpsertOne) Update(set func(*RequirementUpsert)) *RequirementUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&RequirementUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetTaskID sets the "task_id" field.
+func (u *RequirementUpsertOne) SetTaskID(v int) *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetTaskID(v)
+	})
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *RequirementUpsertOne) AddTaskID(v int) *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.AddTaskID(v)
+	})
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *RequirementUpsertOne) UpdateTaskID() *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateTaskID()
+	})
+}
+
+// SetVersion sets the "version" field.
+func (u *RequirementUpsertOne) SetVersion(v int) *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetVersion(v)
+	})
+}
+
+// AddVersion adds v to the "version" field.
+func (u *RequirementUpsertOne) AddVersion(v int) *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.AddVersion(v)
+	})
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *RequirementUpsertOne) UpdateVersion() *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateVersion()
+	})
+}
+
+// SetAnalysis sets the "analysis" field.
+func (u *RequirementUpsertOne) SetAnalysis(v types.IssueAnalysis) *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetAnalysis(v)
+	})
+}
+
+// UpdateAnalysis sets the "analysis" field to the value that was provided on create.
+func (u *RequirementUpsertOne) UpdateAnalysis() *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateAnalysis()
+	})
+}
+
+// SetFeedback sets the "feedback" field.
+func (u *RequirementUpsertOne) SetFeedback(v string) *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetFeedback(v)
+	})
+}
+
+// UpdateFeedback sets the "feedback" field to the value that was provided on create.
+func (u *RequirementUpsertOne) UpdateFeedback() *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateFeedback()
+	})
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *RequirementUpsertOne) SetCreatedAt(v time.Time) *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetCreatedAt(v)
+	})
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *RequirementUpsertOne) UpdateCreatedAt() *RequirementUpsertOne {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateCreatedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *RequirementUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for RequirementCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *RequirementUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *RequirementUpsertOne) ID(ctx context.Context) (id int, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *RequirementUpsertOne) IDX(ctx context.Context) int {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // RequirementCreateBulk is the builder for creating many Requirement entities in bulk.
 type RequirementCreateBulk struct {
 	config
 	err      error
 	builders []*RequirementCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the Requirement entities in the database.
@@ -200,6 +482,7 @@ func (_c *RequirementCreateBulk) Save(ctx context.Context) ([]*Requirement, erro
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -250,6 +533,194 @@ func (_c *RequirementCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *RequirementCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Requirement.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.RequirementUpsert) {
+//			SetTaskID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *RequirementCreateBulk) OnConflict(opts ...sql.ConflictOption) *RequirementUpsertBulk {
+	_c.conflict = opts
+	return &RequirementUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Requirement.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *RequirementCreateBulk) OnConflictColumns(columns ...string) *RequirementUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &RequirementUpsertBulk{
+		create: _c,
+	}
+}
+
+// RequirementUpsertBulk is the builder for "upsert"-ing
+// a bulk of Requirement nodes.
+type RequirementUpsertBulk struct {
+	create *RequirementCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.Requirement.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *RequirementUpsertBulk) UpdateNewValues() *RequirementUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Requirement.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *RequirementUpsertBulk) Ignore() *RequirementUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *RequirementUpsertBulk) DoNothing() *RequirementUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the RequirementCreateBulk.OnConflict
+// documentation for more info.
+func (u *RequirementUpsertBulk) Update(set func(*RequirementUpsert)) *RequirementUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&RequirementUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetTaskID sets the "task_id" field.
+func (u *RequirementUpsertBulk) SetTaskID(v int) *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetTaskID(v)
+	})
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *RequirementUpsertBulk) AddTaskID(v int) *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.AddTaskID(v)
+	})
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *RequirementUpsertBulk) UpdateTaskID() *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateTaskID()
+	})
+}
+
+// SetVersion sets the "version" field.
+func (u *RequirementUpsertBulk) SetVersion(v int) *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetVersion(v)
+	})
+}
+
+// AddVersion adds v to the "version" field.
+func (u *RequirementUpsertBulk) AddVersion(v int) *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.AddVersion(v)
+	})
+}
+
+// UpdateVersion sets the "version" field to the value that was provided on create.
+func (u *RequirementUpsertBulk) UpdateVersion() *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateVersion()
+	})
+}
+
+// SetAnalysis sets the "analysis" field.
+func (u *RequirementUpsertBulk) SetAnalysis(v types.IssueAnalysis) *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetAnalysis(v)
+	})
+}
+
+// UpdateAnalysis sets the "analysis" field to the value that was provided on create.
+func (u *RequirementUpsertBulk) UpdateAnalysis() *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateAnalysis()
+	})
+}
+
+// SetFeedback sets the "feedback" field.
+func (u *RequirementUpsertBulk) SetFeedback(v string) *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetFeedback(v)
+	})
+}
+
+// UpdateFeedback sets the "feedback" field to the value that was provided on create.
+func (u *RequirementUpsertBulk) UpdateFeedback() *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateFeedback()
+	})
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *RequirementUpsertBulk) SetCreatedAt(v time.Time) *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.SetCreatedAt(v)
+	})
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *RequirementUpsertBulk) UpdateCreatedAt() *RequirementUpsertBulk {
+	return u.Update(func(s *RequirementUpsert) {
+		s.UpdateCreatedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *RequirementUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the RequirementCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for RequirementCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *RequirementUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

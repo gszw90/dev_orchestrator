@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 )
@@ -19,6 +20,7 @@ type IssueCreate struct {
 	config
 	mutation *IssueMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetRepo sets the "repo" field.
@@ -205,6 +207,7 @@ func (_c *IssueCreate) createSpec() (*Issue, *sqlgraph.CreateSpec) {
 		_node = &Issue{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(issue.Table, sqlgraph.NewFieldSpec(issue.FieldID, field.TypeInt))
 	)
+	_spec.OnConflict = _c.conflict
 	if value, ok := _c.mutation.Repo(); ok {
 		_spec.SetField(issue.FieldRepo, field.TypeString, value)
 		_node.Repo = value
@@ -252,11 +255,433 @@ func (_c *IssueCreate) createSpec() (*Issue, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Issue.Create().
+//		SetRepo(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.IssueUpsert) {
+//			SetRepo(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *IssueCreate) OnConflict(opts ...sql.ConflictOption) *IssueUpsertOne {
+	_c.conflict = opts
+	return &IssueUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Issue.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *IssueCreate) OnConflictColumns(columns ...string) *IssueUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &IssueUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// IssueUpsertOne is the builder for "upsert"-ing
+	//  one Issue node.
+	IssueUpsertOne struct {
+		create *IssueCreate
+	}
+
+	// IssueUpsert is the "OnConflict" setter.
+	IssueUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetRepo sets the "repo" field.
+func (u *IssueUpsert) SetRepo(v string) *IssueUpsert {
+	u.Set(issue.FieldRepo, v)
+	return u
+}
+
+// UpdateRepo sets the "repo" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateRepo() *IssueUpsert {
+	u.SetExcluded(issue.FieldRepo)
+	return u
+}
+
+// SetNumber sets the "number" field.
+func (u *IssueUpsert) SetNumber(v int) *IssueUpsert {
+	u.Set(issue.FieldNumber, v)
+	return u
+}
+
+// UpdateNumber sets the "number" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateNumber() *IssueUpsert {
+	u.SetExcluded(issue.FieldNumber)
+	return u
+}
+
+// AddNumber adds v to the "number" field.
+func (u *IssueUpsert) AddNumber(v int) *IssueUpsert {
+	u.Add(issue.FieldNumber, v)
+	return u
+}
+
+// SetTitle sets the "title" field.
+func (u *IssueUpsert) SetTitle(v string) *IssueUpsert {
+	u.Set(issue.FieldTitle, v)
+	return u
+}
+
+// UpdateTitle sets the "title" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateTitle() *IssueUpsert {
+	u.SetExcluded(issue.FieldTitle)
+	return u
+}
+
+// SetBody sets the "body" field.
+func (u *IssueUpsert) SetBody(v string) *IssueUpsert {
+	u.Set(issue.FieldBody, v)
+	return u
+}
+
+// UpdateBody sets the "body" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateBody() *IssueUpsert {
+	u.SetExcluded(issue.FieldBody)
+	return u
+}
+
+// SetAuthor sets the "author" field.
+func (u *IssueUpsert) SetAuthor(v string) *IssueUpsert {
+	u.Set(issue.FieldAuthor, v)
+	return u
+}
+
+// UpdateAuthor sets the "author" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateAuthor() *IssueUpsert {
+	u.SetExcluded(issue.FieldAuthor)
+	return u
+}
+
+// SetState sets the "state" field.
+func (u *IssueUpsert) SetState(v string) *IssueUpsert {
+	u.Set(issue.FieldState, v)
+	return u
+}
+
+// UpdateState sets the "state" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateState() *IssueUpsert {
+	u.SetExcluded(issue.FieldState)
+	return u
+}
+
+// SetLabels sets the "labels" field.
+func (u *IssueUpsert) SetLabels(v []string) *IssueUpsert {
+	u.Set(issue.FieldLabels, v)
+	return u
+}
+
+// UpdateLabels sets the "labels" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateLabels() *IssueUpsert {
+	u.SetExcluded(issue.FieldLabels)
+	return u
+}
+
+// SetComments sets the "comments" field.
+func (u *IssueUpsert) SetComments(v []types.Comment) *IssueUpsert {
+	u.Set(issue.FieldComments, v)
+	return u
+}
+
+// UpdateComments sets the "comments" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateComments() *IssueUpsert {
+	u.SetExcluded(issue.FieldComments)
+	return u
+}
+
+// SetHTMLURL sets the "html_url" field.
+func (u *IssueUpsert) SetHTMLURL(v string) *IssueUpsert {
+	u.Set(issue.FieldHTMLURL, v)
+	return u
+}
+
+// UpdateHTMLURL sets the "html_url" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateHTMLURL() *IssueUpsert {
+	u.SetExcluded(issue.FieldHTMLURL)
+	return u
+}
+
+// SetGhUpdatedAt sets the "gh_updated_at" field.
+func (u *IssueUpsert) SetGhUpdatedAt(v time.Time) *IssueUpsert {
+	u.Set(issue.FieldGhUpdatedAt, v)
+	return u
+}
+
+// UpdateGhUpdatedAt sets the "gh_updated_at" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateGhUpdatedAt() *IssueUpsert {
+	u.SetExcluded(issue.FieldGhUpdatedAt)
+	return u
+}
+
+// SetSyncedAt sets the "synced_at" field.
+func (u *IssueUpsert) SetSyncedAt(v time.Time) *IssueUpsert {
+	u.Set(issue.FieldSyncedAt, v)
+	return u
+}
+
+// UpdateSyncedAt sets the "synced_at" field to the value that was provided on create.
+func (u *IssueUpsert) UpdateSyncedAt() *IssueUpsert {
+	u.SetExcluded(issue.FieldSyncedAt)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// Using this option is equivalent to using:
+//
+//	client.Issue.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *IssueUpsertOne) UpdateNewValues() *IssueUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Issue.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *IssueUpsertOne) Ignore() *IssueUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *IssueUpsertOne) DoNothing() *IssueUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the IssueCreate.OnConflict
+// documentation for more info.
+func (u *IssueUpsertOne) Update(set func(*IssueUpsert)) *IssueUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&IssueUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetRepo sets the "repo" field.
+func (u *IssueUpsertOne) SetRepo(v string) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetRepo(v)
+	})
+}
+
+// UpdateRepo sets the "repo" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateRepo() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateRepo()
+	})
+}
+
+// SetNumber sets the "number" field.
+func (u *IssueUpsertOne) SetNumber(v int) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetNumber(v)
+	})
+}
+
+// AddNumber adds v to the "number" field.
+func (u *IssueUpsertOne) AddNumber(v int) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.AddNumber(v)
+	})
+}
+
+// UpdateNumber sets the "number" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateNumber() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateNumber()
+	})
+}
+
+// SetTitle sets the "title" field.
+func (u *IssueUpsertOne) SetTitle(v string) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetTitle(v)
+	})
+}
+
+// UpdateTitle sets the "title" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateTitle() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateTitle()
+	})
+}
+
+// SetBody sets the "body" field.
+func (u *IssueUpsertOne) SetBody(v string) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetBody(v)
+	})
+}
+
+// UpdateBody sets the "body" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateBody() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateBody()
+	})
+}
+
+// SetAuthor sets the "author" field.
+func (u *IssueUpsertOne) SetAuthor(v string) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetAuthor(v)
+	})
+}
+
+// UpdateAuthor sets the "author" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateAuthor() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateAuthor()
+	})
+}
+
+// SetState sets the "state" field.
+func (u *IssueUpsertOne) SetState(v string) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetState(v)
+	})
+}
+
+// UpdateState sets the "state" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateState() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateState()
+	})
+}
+
+// SetLabels sets the "labels" field.
+func (u *IssueUpsertOne) SetLabels(v []string) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetLabels(v)
+	})
+}
+
+// UpdateLabels sets the "labels" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateLabels() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateLabels()
+	})
+}
+
+// SetComments sets the "comments" field.
+func (u *IssueUpsertOne) SetComments(v []types.Comment) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetComments(v)
+	})
+}
+
+// UpdateComments sets the "comments" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateComments() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateComments()
+	})
+}
+
+// SetHTMLURL sets the "html_url" field.
+func (u *IssueUpsertOne) SetHTMLURL(v string) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetHTMLURL(v)
+	})
+}
+
+// UpdateHTMLURL sets the "html_url" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateHTMLURL() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateHTMLURL()
+	})
+}
+
+// SetGhUpdatedAt sets the "gh_updated_at" field.
+func (u *IssueUpsertOne) SetGhUpdatedAt(v time.Time) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetGhUpdatedAt(v)
+	})
+}
+
+// UpdateGhUpdatedAt sets the "gh_updated_at" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateGhUpdatedAt() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateGhUpdatedAt()
+	})
+}
+
+// SetSyncedAt sets the "synced_at" field.
+func (u *IssueUpsertOne) SetSyncedAt(v time.Time) *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetSyncedAt(v)
+	})
+}
+
+// UpdateSyncedAt sets the "synced_at" field to the value that was provided on create.
+func (u *IssueUpsertOne) UpdateSyncedAt() *IssueUpsertOne {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateSyncedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *IssueUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for IssueCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *IssueUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *IssueUpsertOne) ID(ctx context.Context) (id int, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *IssueUpsertOne) IDX(ctx context.Context) int {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // IssueCreateBulk is the builder for creating many Issue entities in bulk.
 type IssueCreateBulk struct {
 	config
 	err      error
 	builders []*IssueCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the Issue entities in the database.
@@ -286,6 +711,7 @@ func (_c *IssueCreateBulk) Save(ctx context.Context) ([]*Issue, error) {
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -336,6 +762,271 @@ func (_c *IssueCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *IssueCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Issue.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.IssueUpsert) {
+//			SetRepo(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *IssueCreateBulk) OnConflict(opts ...sql.ConflictOption) *IssueUpsertBulk {
+	_c.conflict = opts
+	return &IssueUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Issue.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *IssueCreateBulk) OnConflictColumns(columns ...string) *IssueUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &IssueUpsertBulk{
+		create: _c,
+	}
+}
+
+// IssueUpsertBulk is the builder for "upsert"-ing
+// a bulk of Issue nodes.
+type IssueUpsertBulk struct {
+	create *IssueCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.Issue.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *IssueUpsertBulk) UpdateNewValues() *IssueUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Issue.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *IssueUpsertBulk) Ignore() *IssueUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *IssueUpsertBulk) DoNothing() *IssueUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the IssueCreateBulk.OnConflict
+// documentation for more info.
+func (u *IssueUpsertBulk) Update(set func(*IssueUpsert)) *IssueUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&IssueUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetRepo sets the "repo" field.
+func (u *IssueUpsertBulk) SetRepo(v string) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetRepo(v)
+	})
+}
+
+// UpdateRepo sets the "repo" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateRepo() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateRepo()
+	})
+}
+
+// SetNumber sets the "number" field.
+func (u *IssueUpsertBulk) SetNumber(v int) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetNumber(v)
+	})
+}
+
+// AddNumber adds v to the "number" field.
+func (u *IssueUpsertBulk) AddNumber(v int) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.AddNumber(v)
+	})
+}
+
+// UpdateNumber sets the "number" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateNumber() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateNumber()
+	})
+}
+
+// SetTitle sets the "title" field.
+func (u *IssueUpsertBulk) SetTitle(v string) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetTitle(v)
+	})
+}
+
+// UpdateTitle sets the "title" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateTitle() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateTitle()
+	})
+}
+
+// SetBody sets the "body" field.
+func (u *IssueUpsertBulk) SetBody(v string) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetBody(v)
+	})
+}
+
+// UpdateBody sets the "body" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateBody() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateBody()
+	})
+}
+
+// SetAuthor sets the "author" field.
+func (u *IssueUpsertBulk) SetAuthor(v string) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetAuthor(v)
+	})
+}
+
+// UpdateAuthor sets the "author" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateAuthor() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateAuthor()
+	})
+}
+
+// SetState sets the "state" field.
+func (u *IssueUpsertBulk) SetState(v string) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetState(v)
+	})
+}
+
+// UpdateState sets the "state" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateState() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateState()
+	})
+}
+
+// SetLabels sets the "labels" field.
+func (u *IssueUpsertBulk) SetLabels(v []string) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetLabels(v)
+	})
+}
+
+// UpdateLabels sets the "labels" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateLabels() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateLabels()
+	})
+}
+
+// SetComments sets the "comments" field.
+func (u *IssueUpsertBulk) SetComments(v []types.Comment) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetComments(v)
+	})
+}
+
+// UpdateComments sets the "comments" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateComments() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateComments()
+	})
+}
+
+// SetHTMLURL sets the "html_url" field.
+func (u *IssueUpsertBulk) SetHTMLURL(v string) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetHTMLURL(v)
+	})
+}
+
+// UpdateHTMLURL sets the "html_url" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateHTMLURL() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateHTMLURL()
+	})
+}
+
+// SetGhUpdatedAt sets the "gh_updated_at" field.
+func (u *IssueUpsertBulk) SetGhUpdatedAt(v time.Time) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetGhUpdatedAt(v)
+	})
+}
+
+// UpdateGhUpdatedAt sets the "gh_updated_at" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateGhUpdatedAt() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateGhUpdatedAt()
+	})
+}
+
+// SetSyncedAt sets the "synced_at" field.
+func (u *IssueUpsertBulk) SetSyncedAt(v time.Time) *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.SetSyncedAt(v)
+	})
+}
+
+// UpdateSyncedAt sets the "synced_at" field to the value that was provided on create.
+func (u *IssueUpsertBulk) UpdateSyncedAt() *IssueUpsertBulk {
+	return u.Update(func(s *IssueUpsert) {
+		s.UpdateSyncedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *IssueUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the IssueCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for IssueCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *IssueUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

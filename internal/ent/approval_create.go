@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 )
@@ -18,6 +19,7 @@ type ApprovalCreate struct {
 	config
 	mutation *ApprovalMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetTaskID sets the "task_id" field.
@@ -186,6 +188,7 @@ func (_c *ApprovalCreate) createSpec() (*Approval, *sqlgraph.CreateSpec) {
 		_node = &Approval{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(approval.Table, sqlgraph.NewFieldSpec(approval.FieldID, field.TypeInt))
 	)
+	_spec.OnConflict = _c.conflict
 	if value, ok := _c.mutation.TaskID(); ok {
 		_spec.SetField(approval.FieldTaskID, field.TypeInt, value)
 		_node.TaskID = value
@@ -221,11 +224,394 @@ func (_c *ApprovalCreate) createSpec() (*Approval, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Approval.Create().
+//		SetTaskID(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.ApprovalUpsert) {
+//			SetTaskID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *ApprovalCreate) OnConflict(opts ...sql.ConflictOption) *ApprovalUpsertOne {
+	_c.conflict = opts
+	return &ApprovalUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Approval.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *ApprovalCreate) OnConflictColumns(columns ...string) *ApprovalUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &ApprovalUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// ApprovalUpsertOne is the builder for "upsert"-ing
+	//  one Approval node.
+	ApprovalUpsertOne struct {
+		create *ApprovalCreate
+	}
+
+	// ApprovalUpsert is the "OnConflict" setter.
+	ApprovalUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetTaskID sets the "task_id" field.
+func (u *ApprovalUpsert) SetTaskID(v int) *ApprovalUpsert {
+	u.Set(approval.FieldTaskID, v)
+	return u
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *ApprovalUpsert) UpdateTaskID() *ApprovalUpsert {
+	u.SetExcluded(approval.FieldTaskID)
+	return u
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *ApprovalUpsert) AddTaskID(v int) *ApprovalUpsert {
+	u.Add(approval.FieldTaskID, v)
+	return u
+}
+
+// SetAction sets the "action" field.
+func (u *ApprovalUpsert) SetAction(v string) *ApprovalUpsert {
+	u.Set(approval.FieldAction, v)
+	return u
+}
+
+// UpdateAction sets the "action" field to the value that was provided on create.
+func (u *ApprovalUpsert) UpdateAction() *ApprovalUpsert {
+	u.SetExcluded(approval.FieldAction)
+	return u
+}
+
+// SetOperatorOpenID sets the "operator_open_id" field.
+func (u *ApprovalUpsert) SetOperatorOpenID(v string) *ApprovalUpsert {
+	u.Set(approval.FieldOperatorOpenID, v)
+	return u
+}
+
+// UpdateOperatorOpenID sets the "operator_open_id" field to the value that was provided on create.
+func (u *ApprovalUpsert) UpdateOperatorOpenID() *ApprovalUpsert {
+	u.SetExcluded(approval.FieldOperatorOpenID)
+	return u
+}
+
+// SetTaskRev sets the "task_rev" field.
+func (u *ApprovalUpsert) SetTaskRev(v int) *ApprovalUpsert {
+	u.Set(approval.FieldTaskRev, v)
+	return u
+}
+
+// UpdateTaskRev sets the "task_rev" field to the value that was provided on create.
+func (u *ApprovalUpsert) UpdateTaskRev() *ApprovalUpsert {
+	u.SetExcluded(approval.FieldTaskRev)
+	return u
+}
+
+// AddTaskRev adds v to the "task_rev" field.
+func (u *ApprovalUpsert) AddTaskRev(v int) *ApprovalUpsert {
+	u.Add(approval.FieldTaskRev, v)
+	return u
+}
+
+// SetReqVersion sets the "req_version" field.
+func (u *ApprovalUpsert) SetReqVersion(v int) *ApprovalUpsert {
+	u.Set(approval.FieldReqVersion, v)
+	return u
+}
+
+// UpdateReqVersion sets the "req_version" field to the value that was provided on create.
+func (u *ApprovalUpsert) UpdateReqVersion() *ApprovalUpsert {
+	u.SetExcluded(approval.FieldReqVersion)
+	return u
+}
+
+// AddReqVersion adds v to the "req_version" field.
+func (u *ApprovalUpsert) AddReqVersion(v int) *ApprovalUpsert {
+	u.Add(approval.FieldReqVersion, v)
+	return u
+}
+
+// ClearReqVersion clears the value of the "req_version" field.
+func (u *ApprovalUpsert) ClearReqVersion() *ApprovalUpsert {
+	u.SetNull(approval.FieldReqVersion)
+	return u
+}
+
+// SetHeadSha sets the "head_sha" field.
+func (u *ApprovalUpsert) SetHeadSha(v string) *ApprovalUpsert {
+	u.Set(approval.FieldHeadSha, v)
+	return u
+}
+
+// UpdateHeadSha sets the "head_sha" field to the value that was provided on create.
+func (u *ApprovalUpsert) UpdateHeadSha() *ApprovalUpsert {
+	u.SetExcluded(approval.FieldHeadSha)
+	return u
+}
+
+// SetInput sets the "input" field.
+func (u *ApprovalUpsert) SetInput(v string) *ApprovalUpsert {
+	u.Set(approval.FieldInput, v)
+	return u
+}
+
+// UpdateInput sets the "input" field to the value that was provided on create.
+func (u *ApprovalUpsert) UpdateInput() *ApprovalUpsert {
+	u.SetExcluded(approval.FieldInput)
+	return u
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *ApprovalUpsert) SetCreatedAt(v time.Time) *ApprovalUpsert {
+	u.Set(approval.FieldCreatedAt, v)
+	return u
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *ApprovalUpsert) UpdateCreatedAt() *ApprovalUpsert {
+	u.SetExcluded(approval.FieldCreatedAt)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// Using this option is equivalent to using:
+//
+//	client.Approval.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *ApprovalUpsertOne) UpdateNewValues() *ApprovalUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Approval.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *ApprovalUpsertOne) Ignore() *ApprovalUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *ApprovalUpsertOne) DoNothing() *ApprovalUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the ApprovalCreate.OnConflict
+// documentation for more info.
+func (u *ApprovalUpsertOne) Update(set func(*ApprovalUpsert)) *ApprovalUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&ApprovalUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetTaskID sets the "task_id" field.
+func (u *ApprovalUpsertOne) SetTaskID(v int) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetTaskID(v)
+	})
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *ApprovalUpsertOne) AddTaskID(v int) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.AddTaskID(v)
+	})
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *ApprovalUpsertOne) UpdateTaskID() *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateTaskID()
+	})
+}
+
+// SetAction sets the "action" field.
+func (u *ApprovalUpsertOne) SetAction(v string) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetAction(v)
+	})
+}
+
+// UpdateAction sets the "action" field to the value that was provided on create.
+func (u *ApprovalUpsertOne) UpdateAction() *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateAction()
+	})
+}
+
+// SetOperatorOpenID sets the "operator_open_id" field.
+func (u *ApprovalUpsertOne) SetOperatorOpenID(v string) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetOperatorOpenID(v)
+	})
+}
+
+// UpdateOperatorOpenID sets the "operator_open_id" field to the value that was provided on create.
+func (u *ApprovalUpsertOne) UpdateOperatorOpenID() *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateOperatorOpenID()
+	})
+}
+
+// SetTaskRev sets the "task_rev" field.
+func (u *ApprovalUpsertOne) SetTaskRev(v int) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetTaskRev(v)
+	})
+}
+
+// AddTaskRev adds v to the "task_rev" field.
+func (u *ApprovalUpsertOne) AddTaskRev(v int) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.AddTaskRev(v)
+	})
+}
+
+// UpdateTaskRev sets the "task_rev" field to the value that was provided on create.
+func (u *ApprovalUpsertOne) UpdateTaskRev() *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateTaskRev()
+	})
+}
+
+// SetReqVersion sets the "req_version" field.
+func (u *ApprovalUpsertOne) SetReqVersion(v int) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetReqVersion(v)
+	})
+}
+
+// AddReqVersion adds v to the "req_version" field.
+func (u *ApprovalUpsertOne) AddReqVersion(v int) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.AddReqVersion(v)
+	})
+}
+
+// UpdateReqVersion sets the "req_version" field to the value that was provided on create.
+func (u *ApprovalUpsertOne) UpdateReqVersion() *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateReqVersion()
+	})
+}
+
+// ClearReqVersion clears the value of the "req_version" field.
+func (u *ApprovalUpsertOne) ClearReqVersion() *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.ClearReqVersion()
+	})
+}
+
+// SetHeadSha sets the "head_sha" field.
+func (u *ApprovalUpsertOne) SetHeadSha(v string) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetHeadSha(v)
+	})
+}
+
+// UpdateHeadSha sets the "head_sha" field to the value that was provided on create.
+func (u *ApprovalUpsertOne) UpdateHeadSha() *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateHeadSha()
+	})
+}
+
+// SetInput sets the "input" field.
+func (u *ApprovalUpsertOne) SetInput(v string) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetInput(v)
+	})
+}
+
+// UpdateInput sets the "input" field to the value that was provided on create.
+func (u *ApprovalUpsertOne) UpdateInput() *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateInput()
+	})
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *ApprovalUpsertOne) SetCreatedAt(v time.Time) *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetCreatedAt(v)
+	})
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *ApprovalUpsertOne) UpdateCreatedAt() *ApprovalUpsertOne {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateCreatedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *ApprovalUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for ApprovalCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *ApprovalUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *ApprovalUpsertOne) ID(ctx context.Context) (id int, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *ApprovalUpsertOne) IDX(ctx context.Context) int {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // ApprovalCreateBulk is the builder for creating many Approval entities in bulk.
 type ApprovalCreateBulk struct {
 	config
 	err      error
 	builders []*ApprovalCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the Approval entities in the database.
@@ -255,6 +641,7 @@ func (_c *ApprovalCreateBulk) Save(ctx context.Context) ([]*Approval, error) {
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -305,6 +692,250 @@ func (_c *ApprovalCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *ApprovalCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Approval.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.ApprovalUpsert) {
+//			SetTaskID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *ApprovalCreateBulk) OnConflict(opts ...sql.ConflictOption) *ApprovalUpsertBulk {
+	_c.conflict = opts
+	return &ApprovalUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Approval.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *ApprovalCreateBulk) OnConflictColumns(columns ...string) *ApprovalUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &ApprovalUpsertBulk{
+		create: _c,
+	}
+}
+
+// ApprovalUpsertBulk is the builder for "upsert"-ing
+// a bulk of Approval nodes.
+type ApprovalUpsertBulk struct {
+	create *ApprovalCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.Approval.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *ApprovalUpsertBulk) UpdateNewValues() *ApprovalUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Approval.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *ApprovalUpsertBulk) Ignore() *ApprovalUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *ApprovalUpsertBulk) DoNothing() *ApprovalUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the ApprovalCreateBulk.OnConflict
+// documentation for more info.
+func (u *ApprovalUpsertBulk) Update(set func(*ApprovalUpsert)) *ApprovalUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&ApprovalUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetTaskID sets the "task_id" field.
+func (u *ApprovalUpsertBulk) SetTaskID(v int) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetTaskID(v)
+	})
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *ApprovalUpsertBulk) AddTaskID(v int) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.AddTaskID(v)
+	})
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *ApprovalUpsertBulk) UpdateTaskID() *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateTaskID()
+	})
+}
+
+// SetAction sets the "action" field.
+func (u *ApprovalUpsertBulk) SetAction(v string) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetAction(v)
+	})
+}
+
+// UpdateAction sets the "action" field to the value that was provided on create.
+func (u *ApprovalUpsertBulk) UpdateAction() *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateAction()
+	})
+}
+
+// SetOperatorOpenID sets the "operator_open_id" field.
+func (u *ApprovalUpsertBulk) SetOperatorOpenID(v string) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetOperatorOpenID(v)
+	})
+}
+
+// UpdateOperatorOpenID sets the "operator_open_id" field to the value that was provided on create.
+func (u *ApprovalUpsertBulk) UpdateOperatorOpenID() *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateOperatorOpenID()
+	})
+}
+
+// SetTaskRev sets the "task_rev" field.
+func (u *ApprovalUpsertBulk) SetTaskRev(v int) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetTaskRev(v)
+	})
+}
+
+// AddTaskRev adds v to the "task_rev" field.
+func (u *ApprovalUpsertBulk) AddTaskRev(v int) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.AddTaskRev(v)
+	})
+}
+
+// UpdateTaskRev sets the "task_rev" field to the value that was provided on create.
+func (u *ApprovalUpsertBulk) UpdateTaskRev() *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateTaskRev()
+	})
+}
+
+// SetReqVersion sets the "req_version" field.
+func (u *ApprovalUpsertBulk) SetReqVersion(v int) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetReqVersion(v)
+	})
+}
+
+// AddReqVersion adds v to the "req_version" field.
+func (u *ApprovalUpsertBulk) AddReqVersion(v int) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.AddReqVersion(v)
+	})
+}
+
+// UpdateReqVersion sets the "req_version" field to the value that was provided on create.
+func (u *ApprovalUpsertBulk) UpdateReqVersion() *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateReqVersion()
+	})
+}
+
+// ClearReqVersion clears the value of the "req_version" field.
+func (u *ApprovalUpsertBulk) ClearReqVersion() *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.ClearReqVersion()
+	})
+}
+
+// SetHeadSha sets the "head_sha" field.
+func (u *ApprovalUpsertBulk) SetHeadSha(v string) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetHeadSha(v)
+	})
+}
+
+// UpdateHeadSha sets the "head_sha" field to the value that was provided on create.
+func (u *ApprovalUpsertBulk) UpdateHeadSha() *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateHeadSha()
+	})
+}
+
+// SetInput sets the "input" field.
+func (u *ApprovalUpsertBulk) SetInput(v string) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetInput(v)
+	})
+}
+
+// UpdateInput sets the "input" field to the value that was provided on create.
+func (u *ApprovalUpsertBulk) UpdateInput() *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateInput()
+	})
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *ApprovalUpsertBulk) SetCreatedAt(v time.Time) *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.SetCreatedAt(v)
+	})
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *ApprovalUpsertBulk) UpdateCreatedAt() *ApprovalUpsertBulk {
+	return u.Update(func(s *ApprovalUpsert) {
+		s.UpdateCreatedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *ApprovalUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the ApprovalCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for ApprovalCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *ApprovalUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

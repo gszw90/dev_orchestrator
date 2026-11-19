@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 )
@@ -18,6 +19,7 @@ type SyncCursorCreate struct {
 	config
 	mutation *SyncCursorMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetRepo sets the "repo" field.
@@ -98,6 +100,7 @@ func (_c *SyncCursorCreate) createSpec() (*SyncCursor, *sqlgraph.CreateSpec) {
 		_node = &SyncCursor{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(synccursor.Table, sqlgraph.NewFieldSpec(synccursor.FieldID, field.TypeInt))
 	)
+	_spec.OnConflict = _c.conflict
 	if value, ok := _c.mutation.Repo(); ok {
 		_spec.SetField(synccursor.FieldRepo, field.TypeString, value)
 		_node.Repo = value
@@ -109,11 +112,186 @@ func (_c *SyncCursorCreate) createSpec() (*SyncCursor, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.SyncCursor.Create().
+//		SetRepo(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.SyncCursorUpsert) {
+//			SetRepo(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *SyncCursorCreate) OnConflict(opts ...sql.ConflictOption) *SyncCursorUpsertOne {
+	_c.conflict = opts
+	return &SyncCursorUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.SyncCursor.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *SyncCursorCreate) OnConflictColumns(columns ...string) *SyncCursorUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &SyncCursorUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// SyncCursorUpsertOne is the builder for "upsert"-ing
+	//  one SyncCursor node.
+	SyncCursorUpsertOne struct {
+		create *SyncCursorCreate
+	}
+
+	// SyncCursorUpsert is the "OnConflict" setter.
+	SyncCursorUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetRepo sets the "repo" field.
+func (u *SyncCursorUpsert) SetRepo(v string) *SyncCursorUpsert {
+	u.Set(synccursor.FieldRepo, v)
+	return u
+}
+
+// UpdateRepo sets the "repo" field to the value that was provided on create.
+func (u *SyncCursorUpsert) UpdateRepo() *SyncCursorUpsert {
+	u.SetExcluded(synccursor.FieldRepo)
+	return u
+}
+
+// SetIssuesSince sets the "issues_since" field.
+func (u *SyncCursorUpsert) SetIssuesSince(v time.Time) *SyncCursorUpsert {
+	u.Set(synccursor.FieldIssuesSince, v)
+	return u
+}
+
+// UpdateIssuesSince sets the "issues_since" field to the value that was provided on create.
+func (u *SyncCursorUpsert) UpdateIssuesSince() *SyncCursorUpsert {
+	u.SetExcluded(synccursor.FieldIssuesSince)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// Using this option is equivalent to using:
+//
+//	client.SyncCursor.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *SyncCursorUpsertOne) UpdateNewValues() *SyncCursorUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.SyncCursor.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *SyncCursorUpsertOne) Ignore() *SyncCursorUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *SyncCursorUpsertOne) DoNothing() *SyncCursorUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the SyncCursorCreate.OnConflict
+// documentation for more info.
+func (u *SyncCursorUpsertOne) Update(set func(*SyncCursorUpsert)) *SyncCursorUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&SyncCursorUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetRepo sets the "repo" field.
+func (u *SyncCursorUpsertOne) SetRepo(v string) *SyncCursorUpsertOne {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.SetRepo(v)
+	})
+}
+
+// UpdateRepo sets the "repo" field to the value that was provided on create.
+func (u *SyncCursorUpsertOne) UpdateRepo() *SyncCursorUpsertOne {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.UpdateRepo()
+	})
+}
+
+// SetIssuesSince sets the "issues_since" field.
+func (u *SyncCursorUpsertOne) SetIssuesSince(v time.Time) *SyncCursorUpsertOne {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.SetIssuesSince(v)
+	})
+}
+
+// UpdateIssuesSince sets the "issues_since" field to the value that was provided on create.
+func (u *SyncCursorUpsertOne) UpdateIssuesSince() *SyncCursorUpsertOne {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.UpdateIssuesSince()
+	})
+}
+
+// Exec executes the query.
+func (u *SyncCursorUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for SyncCursorCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *SyncCursorUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *SyncCursorUpsertOne) ID(ctx context.Context) (id int, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *SyncCursorUpsertOne) IDX(ctx context.Context) int {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // SyncCursorCreateBulk is the builder for creating many SyncCursor entities in bulk.
 type SyncCursorCreateBulk struct {
 	config
 	err      error
 	builders []*SyncCursorCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the SyncCursor entities in the database.
@@ -142,6 +320,7 @@ func (_c *SyncCursorCreateBulk) Save(ctx context.Context) ([]*SyncCursor, error)
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -192,6 +371,138 @@ func (_c *SyncCursorCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *SyncCursorCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.SyncCursor.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.SyncCursorUpsert) {
+//			SetRepo(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *SyncCursorCreateBulk) OnConflict(opts ...sql.ConflictOption) *SyncCursorUpsertBulk {
+	_c.conflict = opts
+	return &SyncCursorUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.SyncCursor.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *SyncCursorCreateBulk) OnConflictColumns(columns ...string) *SyncCursorUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &SyncCursorUpsertBulk{
+		create: _c,
+	}
+}
+
+// SyncCursorUpsertBulk is the builder for "upsert"-ing
+// a bulk of SyncCursor nodes.
+type SyncCursorUpsertBulk struct {
+	create *SyncCursorCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.SyncCursor.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *SyncCursorUpsertBulk) UpdateNewValues() *SyncCursorUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.SyncCursor.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *SyncCursorUpsertBulk) Ignore() *SyncCursorUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *SyncCursorUpsertBulk) DoNothing() *SyncCursorUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the SyncCursorCreateBulk.OnConflict
+// documentation for more info.
+func (u *SyncCursorUpsertBulk) Update(set func(*SyncCursorUpsert)) *SyncCursorUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&SyncCursorUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetRepo sets the "repo" field.
+func (u *SyncCursorUpsertBulk) SetRepo(v string) *SyncCursorUpsertBulk {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.SetRepo(v)
+	})
+}
+
+// UpdateRepo sets the "repo" field to the value that was provided on create.
+func (u *SyncCursorUpsertBulk) UpdateRepo() *SyncCursorUpsertBulk {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.UpdateRepo()
+	})
+}
+
+// SetIssuesSince sets the "issues_since" field.
+func (u *SyncCursorUpsertBulk) SetIssuesSince(v time.Time) *SyncCursorUpsertBulk {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.SetIssuesSince(v)
+	})
+}
+
+// UpdateIssuesSince sets the "issues_since" field to the value that was provided on create.
+func (u *SyncCursorUpsertBulk) UpdateIssuesSince() *SyncCursorUpsertBulk {
+	return u.Update(func(s *SyncCursorUpsert) {
+		s.UpdateIssuesSince()
+	})
+}
+
+// Exec executes the query.
+func (u *SyncCursorUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the SyncCursorCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for SyncCursorCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *SyncCursorUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

@@ -66,6 +66,17 @@ func TestWorktreePublishFlow(t *testing.T) {
 	if got := git(t, remote, "rev-parse", "ai/issue-7"); got != head {
 		t.Fatalf("remote = %s, want %s", got, head)
 	}
+	other := filepath.Join(t.TempDir(), "other")
+	git(t, local, "worktree", "add", "-q", "--detach", other, "origin/main")
+	git(t, other, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "foreign")
+	git(t, other, "push", "-q", remote, "HEAD:refs/heads/foreign")
+	foreign := git(t, other, "rev-parse", "HEAD")
+	if ok, err := Contains(ctx, wt, "ai/issue-7", head); !ok || err != nil {
+		t.Fatalf("own pushed head must be contained: %v %v", ok, err)
+	}
+	if ok, _ := Contains(ctx, wt, "foreign", foreign); ok {
+		t.Fatal("foreign commit reported as contained")
+	}
 	os.WriteFile(filepath.Join(wt, "c.txt"), []byte("c\n"), 0o644)
 	if err := CommitAll(ctx, wt, "feat: c"); err != nil {
 		t.Fatal(err)

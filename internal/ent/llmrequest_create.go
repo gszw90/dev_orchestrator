@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 )
@@ -18,6 +19,7 @@ type LLMRequestCreate struct {
 	config
 	mutation *LLMRequestMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetTaskID sets the "task_id" field.
@@ -202,6 +204,7 @@ func (_c *LLMRequestCreate) createSpec() (*LLMRequest, *sqlgraph.CreateSpec) {
 		_node = &LLMRequest{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(llmrequest.Table, sqlgraph.NewFieldSpec(llmrequest.FieldID, field.TypeInt))
 	)
+	_spec.OnConflict = _c.conflict
 	if value, ok := _c.mutation.TaskID(); ok {
 		_spec.SetField(llmrequest.FieldTaskID, field.TypeInt, value)
 		_node.TaskID = &value
@@ -245,11 +248,485 @@ func (_c *LLMRequestCreate) createSpec() (*LLMRequest, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.LLMRequest.Create().
+//		SetTaskID(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.LLMRequestUpsert) {
+//			SetTaskID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *LLMRequestCreate) OnConflict(opts ...sql.ConflictOption) *LLMRequestUpsertOne {
+	_c.conflict = opts
+	return &LLMRequestUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.LLMRequest.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *LLMRequestCreate) OnConflictColumns(columns ...string) *LLMRequestUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &LLMRequestUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// LLMRequestUpsertOne is the builder for "upsert"-ing
+	//  one LLMRequest node.
+	LLMRequestUpsertOne struct {
+		create *LLMRequestCreate
+	}
+
+	// LLMRequestUpsert is the "OnConflict" setter.
+	LLMRequestUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetTaskID sets the "task_id" field.
+func (u *LLMRequestUpsert) SetTaskID(v int) *LLMRequestUpsert {
+	u.Set(llmrequest.FieldTaskID, v)
+	return u
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *LLMRequestUpsert) UpdateTaskID() *LLMRequestUpsert {
+	u.SetExcluded(llmrequest.FieldTaskID)
+	return u
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *LLMRequestUpsert) AddTaskID(v int) *LLMRequestUpsert {
+	u.Add(llmrequest.FieldTaskID, v)
+	return u
+}
+
+// ClearTaskID clears the value of the "task_id" field.
+func (u *LLMRequestUpsert) ClearTaskID() *LLMRequestUpsert {
+	u.SetNull(llmrequest.FieldTaskID)
+	return u
+}
+
+// SetPurpose sets the "purpose" field.
+func (u *LLMRequestUpsert) SetPurpose(v string) *LLMRequestUpsert {
+	u.Set(llmrequest.FieldPurpose, v)
+	return u
+}
+
+// UpdatePurpose sets the "purpose" field to the value that was provided on create.
+func (u *LLMRequestUpsert) UpdatePurpose() *LLMRequestUpsert {
+	u.SetExcluded(llmrequest.FieldPurpose)
+	return u
+}
+
+// SetProvider sets the "provider" field.
+func (u *LLMRequestUpsert) SetProvider(v string) *LLMRequestUpsert {
+	u.Set(llmrequest.FieldProvider, v)
+	return u
+}
+
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *LLMRequestUpsert) UpdateProvider() *LLMRequestUpsert {
+	u.SetExcluded(llmrequest.FieldProvider)
+	return u
+}
+
+// SetModel sets the "model" field.
+func (u *LLMRequestUpsert) SetModel(v string) *LLMRequestUpsert {
+	u.Set(llmrequest.FieldModel, v)
+	return u
+}
+
+// UpdateModel sets the "model" field to the value that was provided on create.
+func (u *LLMRequestUpsert) UpdateModel() *LLMRequestUpsert {
+	u.SetExcluded(llmrequest.FieldModel)
+	return u
+}
+
+// SetInputTokens sets the "input_tokens" field.
+func (u *LLMRequestUpsert) SetInputTokens(v int) *LLMRequestUpsert {
+	u.Set(llmrequest.FieldInputTokens, v)
+	return u
+}
+
+// UpdateInputTokens sets the "input_tokens" field to the value that was provided on create.
+func (u *LLMRequestUpsert) UpdateInputTokens() *LLMRequestUpsert {
+	u.SetExcluded(llmrequest.FieldInputTokens)
+	return u
+}
+
+// AddInputTokens adds v to the "input_tokens" field.
+func (u *LLMRequestUpsert) AddInputTokens(v int) *LLMRequestUpsert {
+	u.Add(llmrequest.FieldInputTokens, v)
+	return u
+}
+
+// ClearInputTokens clears the value of the "input_tokens" field.
+func (u *LLMRequestUpsert) ClearInputTokens() *LLMRequestUpsert {
+	u.SetNull(llmrequest.FieldInputTokens)
+	return u
+}
+
+// SetOutputTokens sets the "output_tokens" field.
+func (u *LLMRequestUpsert) SetOutputTokens(v int) *LLMRequestUpsert {
+	u.Set(llmrequest.FieldOutputTokens, v)
+	return u
+}
+
+// UpdateOutputTokens sets the "output_tokens" field to the value that was provided on create.
+func (u *LLMRequestUpsert) UpdateOutputTokens() *LLMRequestUpsert {
+	u.SetExcluded(llmrequest.FieldOutputTokens)
+	return u
+}
+
+// AddOutputTokens adds v to the "output_tokens" field.
+func (u *LLMRequestUpsert) AddOutputTokens(v int) *LLMRequestUpsert {
+	u.Add(llmrequest.FieldOutputTokens, v)
+	return u
+}
+
+// ClearOutputTokens clears the value of the "output_tokens" field.
+func (u *LLMRequestUpsert) ClearOutputTokens() *LLMRequestUpsert {
+	u.SetNull(llmrequest.FieldOutputTokens)
+	return u
+}
+
+// SetLatencyMs sets the "latency_ms" field.
+func (u *LLMRequestUpsert) SetLatencyMs(v int64) *LLMRequestUpsert {
+	u.Set(llmrequest.FieldLatencyMs, v)
+	return u
+}
+
+// UpdateLatencyMs sets the "latency_ms" field to the value that was provided on create.
+func (u *LLMRequestUpsert) UpdateLatencyMs() *LLMRequestUpsert {
+	u.SetExcluded(llmrequest.FieldLatencyMs)
+	return u
+}
+
+// AddLatencyMs adds v to the "latency_ms" field.
+func (u *LLMRequestUpsert) AddLatencyMs(v int64) *LLMRequestUpsert {
+	u.Add(llmrequest.FieldLatencyMs, v)
+	return u
+}
+
+// SetStatus sets the "status" field.
+func (u *LLMRequestUpsert) SetStatus(v string) *LLMRequestUpsert {
+	u.Set(llmrequest.FieldStatus, v)
+	return u
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *LLMRequestUpsert) UpdateStatus() *LLMRequestUpsert {
+	u.SetExcluded(llmrequest.FieldStatus)
+	return u
+}
+
+// SetError sets the "error" field.
+func (u *LLMRequestUpsert) SetError(v string) *LLMRequestUpsert {
+	u.Set(llmrequest.FieldError, v)
+	return u
+}
+
+// UpdateError sets the "error" field to the value that was provided on create.
+func (u *LLMRequestUpsert) UpdateError() *LLMRequestUpsert {
+	u.SetExcluded(llmrequest.FieldError)
+	return u
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *LLMRequestUpsert) SetCreatedAt(v time.Time) *LLMRequestUpsert {
+	u.Set(llmrequest.FieldCreatedAt, v)
+	return u
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *LLMRequestUpsert) UpdateCreatedAt() *LLMRequestUpsert {
+	u.SetExcluded(llmrequest.FieldCreatedAt)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// Using this option is equivalent to using:
+//
+//	client.LLMRequest.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *LLMRequestUpsertOne) UpdateNewValues() *LLMRequestUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.LLMRequest.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *LLMRequestUpsertOne) Ignore() *LLMRequestUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *LLMRequestUpsertOne) DoNothing() *LLMRequestUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the LLMRequestCreate.OnConflict
+// documentation for more info.
+func (u *LLMRequestUpsertOne) Update(set func(*LLMRequestUpsert)) *LLMRequestUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&LLMRequestUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetTaskID sets the "task_id" field.
+func (u *LLMRequestUpsertOne) SetTaskID(v int) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetTaskID(v)
+	})
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *LLMRequestUpsertOne) AddTaskID(v int) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.AddTaskID(v)
+	})
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *LLMRequestUpsertOne) UpdateTaskID() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateTaskID()
+	})
+}
+
+// ClearTaskID clears the value of the "task_id" field.
+func (u *LLMRequestUpsertOne) ClearTaskID() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.ClearTaskID()
+	})
+}
+
+// SetPurpose sets the "purpose" field.
+func (u *LLMRequestUpsertOne) SetPurpose(v string) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetPurpose(v)
+	})
+}
+
+// UpdatePurpose sets the "purpose" field to the value that was provided on create.
+func (u *LLMRequestUpsertOne) UpdatePurpose() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdatePurpose()
+	})
+}
+
+// SetProvider sets the "provider" field.
+func (u *LLMRequestUpsertOne) SetProvider(v string) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetProvider(v)
+	})
+}
+
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *LLMRequestUpsertOne) UpdateProvider() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateProvider()
+	})
+}
+
+// SetModel sets the "model" field.
+func (u *LLMRequestUpsertOne) SetModel(v string) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetModel(v)
+	})
+}
+
+// UpdateModel sets the "model" field to the value that was provided on create.
+func (u *LLMRequestUpsertOne) UpdateModel() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateModel()
+	})
+}
+
+// SetInputTokens sets the "input_tokens" field.
+func (u *LLMRequestUpsertOne) SetInputTokens(v int) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetInputTokens(v)
+	})
+}
+
+// AddInputTokens adds v to the "input_tokens" field.
+func (u *LLMRequestUpsertOne) AddInputTokens(v int) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.AddInputTokens(v)
+	})
+}
+
+// UpdateInputTokens sets the "input_tokens" field to the value that was provided on create.
+func (u *LLMRequestUpsertOne) UpdateInputTokens() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateInputTokens()
+	})
+}
+
+// ClearInputTokens clears the value of the "input_tokens" field.
+func (u *LLMRequestUpsertOne) ClearInputTokens() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.ClearInputTokens()
+	})
+}
+
+// SetOutputTokens sets the "output_tokens" field.
+func (u *LLMRequestUpsertOne) SetOutputTokens(v int) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetOutputTokens(v)
+	})
+}
+
+// AddOutputTokens adds v to the "output_tokens" field.
+func (u *LLMRequestUpsertOne) AddOutputTokens(v int) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.AddOutputTokens(v)
+	})
+}
+
+// UpdateOutputTokens sets the "output_tokens" field to the value that was provided on create.
+func (u *LLMRequestUpsertOne) UpdateOutputTokens() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateOutputTokens()
+	})
+}
+
+// ClearOutputTokens clears the value of the "output_tokens" field.
+func (u *LLMRequestUpsertOne) ClearOutputTokens() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.ClearOutputTokens()
+	})
+}
+
+// SetLatencyMs sets the "latency_ms" field.
+func (u *LLMRequestUpsertOne) SetLatencyMs(v int64) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetLatencyMs(v)
+	})
+}
+
+// AddLatencyMs adds v to the "latency_ms" field.
+func (u *LLMRequestUpsertOne) AddLatencyMs(v int64) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.AddLatencyMs(v)
+	})
+}
+
+// UpdateLatencyMs sets the "latency_ms" field to the value that was provided on create.
+func (u *LLMRequestUpsertOne) UpdateLatencyMs() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateLatencyMs()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *LLMRequestUpsertOne) SetStatus(v string) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *LLMRequestUpsertOne) UpdateStatus() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// SetError sets the "error" field.
+func (u *LLMRequestUpsertOne) SetError(v string) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetError(v)
+	})
+}
+
+// UpdateError sets the "error" field to the value that was provided on create.
+func (u *LLMRequestUpsertOne) UpdateError() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateError()
+	})
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *LLMRequestUpsertOne) SetCreatedAt(v time.Time) *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetCreatedAt(v)
+	})
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *LLMRequestUpsertOne) UpdateCreatedAt() *LLMRequestUpsertOne {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateCreatedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *LLMRequestUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for LLMRequestCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *LLMRequestUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *LLMRequestUpsertOne) ID(ctx context.Context) (id int, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *LLMRequestUpsertOne) IDX(ctx context.Context) int {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // LLMRequestCreateBulk is the builder for creating many LLMRequest entities in bulk.
 type LLMRequestCreateBulk struct {
 	config
 	err      error
 	builders []*LLMRequestCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the LLMRequest entities in the database.
@@ -279,6 +756,7 @@ func (_c *LLMRequestCreateBulk) Save(ctx context.Context) ([]*LLMRequest, error)
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -329,6 +807,299 @@ func (_c *LLMRequestCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *LLMRequestCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.LLMRequest.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.LLMRequestUpsert) {
+//			SetTaskID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *LLMRequestCreateBulk) OnConflict(opts ...sql.ConflictOption) *LLMRequestUpsertBulk {
+	_c.conflict = opts
+	return &LLMRequestUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.LLMRequest.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *LLMRequestCreateBulk) OnConflictColumns(columns ...string) *LLMRequestUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &LLMRequestUpsertBulk{
+		create: _c,
+	}
+}
+
+// LLMRequestUpsertBulk is the builder for "upsert"-ing
+// a bulk of LLMRequest nodes.
+type LLMRequestUpsertBulk struct {
+	create *LLMRequestCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.LLMRequest.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *LLMRequestUpsertBulk) UpdateNewValues() *LLMRequestUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.LLMRequest.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *LLMRequestUpsertBulk) Ignore() *LLMRequestUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *LLMRequestUpsertBulk) DoNothing() *LLMRequestUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the LLMRequestCreateBulk.OnConflict
+// documentation for more info.
+func (u *LLMRequestUpsertBulk) Update(set func(*LLMRequestUpsert)) *LLMRequestUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&LLMRequestUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetTaskID sets the "task_id" field.
+func (u *LLMRequestUpsertBulk) SetTaskID(v int) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetTaskID(v)
+	})
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *LLMRequestUpsertBulk) AddTaskID(v int) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.AddTaskID(v)
+	})
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *LLMRequestUpsertBulk) UpdateTaskID() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateTaskID()
+	})
+}
+
+// ClearTaskID clears the value of the "task_id" field.
+func (u *LLMRequestUpsertBulk) ClearTaskID() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.ClearTaskID()
+	})
+}
+
+// SetPurpose sets the "purpose" field.
+func (u *LLMRequestUpsertBulk) SetPurpose(v string) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetPurpose(v)
+	})
+}
+
+// UpdatePurpose sets the "purpose" field to the value that was provided on create.
+func (u *LLMRequestUpsertBulk) UpdatePurpose() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdatePurpose()
+	})
+}
+
+// SetProvider sets the "provider" field.
+func (u *LLMRequestUpsertBulk) SetProvider(v string) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetProvider(v)
+	})
+}
+
+// UpdateProvider sets the "provider" field to the value that was provided on create.
+func (u *LLMRequestUpsertBulk) UpdateProvider() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateProvider()
+	})
+}
+
+// SetModel sets the "model" field.
+func (u *LLMRequestUpsertBulk) SetModel(v string) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetModel(v)
+	})
+}
+
+// UpdateModel sets the "model" field to the value that was provided on create.
+func (u *LLMRequestUpsertBulk) UpdateModel() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateModel()
+	})
+}
+
+// SetInputTokens sets the "input_tokens" field.
+func (u *LLMRequestUpsertBulk) SetInputTokens(v int) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetInputTokens(v)
+	})
+}
+
+// AddInputTokens adds v to the "input_tokens" field.
+func (u *LLMRequestUpsertBulk) AddInputTokens(v int) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.AddInputTokens(v)
+	})
+}
+
+// UpdateInputTokens sets the "input_tokens" field to the value that was provided on create.
+func (u *LLMRequestUpsertBulk) UpdateInputTokens() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateInputTokens()
+	})
+}
+
+// ClearInputTokens clears the value of the "input_tokens" field.
+func (u *LLMRequestUpsertBulk) ClearInputTokens() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.ClearInputTokens()
+	})
+}
+
+// SetOutputTokens sets the "output_tokens" field.
+func (u *LLMRequestUpsertBulk) SetOutputTokens(v int) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetOutputTokens(v)
+	})
+}
+
+// AddOutputTokens adds v to the "output_tokens" field.
+func (u *LLMRequestUpsertBulk) AddOutputTokens(v int) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.AddOutputTokens(v)
+	})
+}
+
+// UpdateOutputTokens sets the "output_tokens" field to the value that was provided on create.
+func (u *LLMRequestUpsertBulk) UpdateOutputTokens() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateOutputTokens()
+	})
+}
+
+// ClearOutputTokens clears the value of the "output_tokens" field.
+func (u *LLMRequestUpsertBulk) ClearOutputTokens() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.ClearOutputTokens()
+	})
+}
+
+// SetLatencyMs sets the "latency_ms" field.
+func (u *LLMRequestUpsertBulk) SetLatencyMs(v int64) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetLatencyMs(v)
+	})
+}
+
+// AddLatencyMs adds v to the "latency_ms" field.
+func (u *LLMRequestUpsertBulk) AddLatencyMs(v int64) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.AddLatencyMs(v)
+	})
+}
+
+// UpdateLatencyMs sets the "latency_ms" field to the value that was provided on create.
+func (u *LLMRequestUpsertBulk) UpdateLatencyMs() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateLatencyMs()
+	})
+}
+
+// SetStatus sets the "status" field.
+func (u *LLMRequestUpsertBulk) SetStatus(v string) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetStatus(v)
+	})
+}
+
+// UpdateStatus sets the "status" field to the value that was provided on create.
+func (u *LLMRequestUpsertBulk) UpdateStatus() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateStatus()
+	})
+}
+
+// SetError sets the "error" field.
+func (u *LLMRequestUpsertBulk) SetError(v string) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetError(v)
+	})
+}
+
+// UpdateError sets the "error" field to the value that was provided on create.
+func (u *LLMRequestUpsertBulk) UpdateError() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateError()
+	})
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *LLMRequestUpsertBulk) SetCreatedAt(v time.Time) *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.SetCreatedAt(v)
+	})
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *LLMRequestUpsertBulk) UpdateCreatedAt() *LLMRequestUpsertBulk {
+	return u.Update(func(s *LLMRequestUpsert) {
+		s.UpdateCreatedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *LLMRequestUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the LLMRequestCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for LLMRequestCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *LLMRequestUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"time"
 
+	"entgo.io/ent/dialect/sql"
 	"entgo.io/ent/dialect/sql/sqlgraph"
 	"entgo.io/ent/schema/field"
 )
@@ -19,6 +20,7 @@ type ReviewCreate struct {
 	config
 	mutation *ReviewMutation
 	hooks    []Hook
+	conflict []sql.ConflictOption
 }
 
 // SetTaskID sets the "task_id" field.
@@ -171,6 +173,7 @@ func (_c *ReviewCreate) createSpec() (*Review, *sqlgraph.CreateSpec) {
 		_node = &Review{config: _c.config}
 		_spec = sqlgraph.NewCreateSpec(review.Table, sqlgraph.NewFieldSpec(review.FieldID, field.TypeInt))
 	)
+	_spec.OnConflict = _c.conflict
 	if value, ok := _c.mutation.TaskID(); ok {
 		_spec.SetField(review.FieldTaskID, field.TypeInt, value)
 		_node.TaskID = value
@@ -214,11 +217,459 @@ func (_c *ReviewCreate) createSpec() (*Review, *sqlgraph.CreateSpec) {
 	return _node, _spec
 }
 
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Review.Create().
+//		SetTaskID(v).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.ReviewUpsert) {
+//			SetTaskID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *ReviewCreate) OnConflict(opts ...sql.ConflictOption) *ReviewUpsertOne {
+	_c.conflict = opts
+	return &ReviewUpsertOne{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Review.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *ReviewCreate) OnConflictColumns(columns ...string) *ReviewUpsertOne {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &ReviewUpsertOne{
+		create: _c,
+	}
+}
+
+type (
+	// ReviewUpsertOne is the builder for "upsert"-ing
+	//  one Review node.
+	ReviewUpsertOne struct {
+		create *ReviewCreate
+	}
+
+	// ReviewUpsert is the "OnConflict" setter.
+	ReviewUpsert struct {
+		*sql.UpdateSet
+	}
+)
+
+// SetTaskID sets the "task_id" field.
+func (u *ReviewUpsert) SetTaskID(v int) *ReviewUpsert {
+	u.Set(review.FieldTaskID, v)
+	return u
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *ReviewUpsert) UpdateTaskID() *ReviewUpsert {
+	u.SetExcluded(review.FieldTaskID)
+	return u
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *ReviewUpsert) AddTaskID(v int) *ReviewUpsert {
+	u.Add(review.FieldTaskID, v)
+	return u
+}
+
+// SetRound sets the "round" field.
+func (u *ReviewUpsert) SetRound(v int) *ReviewUpsert {
+	u.Set(review.FieldRound, v)
+	return u
+}
+
+// UpdateRound sets the "round" field to the value that was provided on create.
+func (u *ReviewUpsert) UpdateRound() *ReviewUpsert {
+	u.SetExcluded(review.FieldRound)
+	return u
+}
+
+// AddRound adds v to the "round" field.
+func (u *ReviewUpsert) AddRound(v int) *ReviewUpsert {
+	u.Add(review.FieldRound, v)
+	return u
+}
+
+// SetHeadSha sets the "head_sha" field.
+func (u *ReviewUpsert) SetHeadSha(v string) *ReviewUpsert {
+	u.Set(review.FieldHeadSha, v)
+	return u
+}
+
+// UpdateHeadSha sets the "head_sha" field to the value that was provided on create.
+func (u *ReviewUpsert) UpdateHeadSha() *ReviewUpsert {
+	u.SetExcluded(review.FieldHeadSha)
+	return u
+}
+
+// SetReqVersion sets the "req_version" field.
+func (u *ReviewUpsert) SetReqVersion(v int) *ReviewUpsert {
+	u.Set(review.FieldReqVersion, v)
+	return u
+}
+
+// UpdateReqVersion sets the "req_version" field to the value that was provided on create.
+func (u *ReviewUpsert) UpdateReqVersion() *ReviewUpsert {
+	u.SetExcluded(review.FieldReqVersion)
+	return u
+}
+
+// AddReqVersion adds v to the "req_version" field.
+func (u *ReviewUpsert) AddReqVersion(v int) *ReviewUpsert {
+	u.Add(review.FieldReqVersion, v)
+	return u
+}
+
+// SetCiState sets the "ci_state" field.
+func (u *ReviewUpsert) SetCiState(v string) *ReviewUpsert {
+	u.Set(review.FieldCiState, v)
+	return u
+}
+
+// UpdateCiState sets the "ci_state" field to the value that was provided on create.
+func (u *ReviewUpsert) UpdateCiState() *ReviewUpsert {
+	u.SetExcluded(review.FieldCiState)
+	return u
+}
+
+// SetVerdict sets the "verdict" field.
+func (u *ReviewUpsert) SetVerdict(v string) *ReviewUpsert {
+	u.Set(review.FieldVerdict, v)
+	return u
+}
+
+// UpdateVerdict sets the "verdict" field to the value that was provided on create.
+func (u *ReviewUpsert) UpdateVerdict() *ReviewUpsert {
+	u.SetExcluded(review.FieldVerdict)
+	return u
+}
+
+// SetBlockingCount sets the "blocking_count" field.
+func (u *ReviewUpsert) SetBlockingCount(v int) *ReviewUpsert {
+	u.Set(review.FieldBlockingCount, v)
+	return u
+}
+
+// UpdateBlockingCount sets the "blocking_count" field to the value that was provided on create.
+func (u *ReviewUpsert) UpdateBlockingCount() *ReviewUpsert {
+	u.SetExcluded(review.FieldBlockingCount)
+	return u
+}
+
+// AddBlockingCount adds v to the "blocking_count" field.
+func (u *ReviewUpsert) AddBlockingCount(v int) *ReviewUpsert {
+	u.Add(review.FieldBlockingCount, v)
+	return u
+}
+
+// SetResult sets the "result" field.
+func (u *ReviewUpsert) SetResult(v types.ReviewResult) *ReviewUpsert {
+	u.Set(review.FieldResult, v)
+	return u
+}
+
+// UpdateResult sets the "result" field to the value that was provided on create.
+func (u *ReviewUpsert) UpdateResult() *ReviewUpsert {
+	u.SetExcluded(review.FieldResult)
+	return u
+}
+
+// SetAgentRunID sets the "agent_run_id" field.
+func (u *ReviewUpsert) SetAgentRunID(v int) *ReviewUpsert {
+	u.Set(review.FieldAgentRunID, v)
+	return u
+}
+
+// UpdateAgentRunID sets the "agent_run_id" field to the value that was provided on create.
+func (u *ReviewUpsert) UpdateAgentRunID() *ReviewUpsert {
+	u.SetExcluded(review.FieldAgentRunID)
+	return u
+}
+
+// AddAgentRunID adds v to the "agent_run_id" field.
+func (u *ReviewUpsert) AddAgentRunID(v int) *ReviewUpsert {
+	u.Add(review.FieldAgentRunID, v)
+	return u
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *ReviewUpsert) SetCreatedAt(v time.Time) *ReviewUpsert {
+	u.Set(review.FieldCreatedAt, v)
+	return u
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *ReviewUpsert) UpdateCreatedAt() *ReviewUpsert {
+	u.SetExcluded(review.FieldCreatedAt)
+	return u
+}
+
+// UpdateNewValues updates the mutable fields using the new values that were set on create.
+// Using this option is equivalent to using:
+//
+//	client.Review.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *ReviewUpsertOne) UpdateNewValues() *ReviewUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Review.Create().
+//	    OnConflict(sql.ResolveWithIgnore()).
+//	    Exec(ctx)
+func (u *ReviewUpsertOne) Ignore() *ReviewUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *ReviewUpsertOne) DoNothing() *ReviewUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the ReviewCreate.OnConflict
+// documentation for more info.
+func (u *ReviewUpsertOne) Update(set func(*ReviewUpsert)) *ReviewUpsertOne {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&ReviewUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetTaskID sets the "task_id" field.
+func (u *ReviewUpsertOne) SetTaskID(v int) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetTaskID(v)
+	})
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *ReviewUpsertOne) AddTaskID(v int) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.AddTaskID(v)
+	})
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *ReviewUpsertOne) UpdateTaskID() *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateTaskID()
+	})
+}
+
+// SetRound sets the "round" field.
+func (u *ReviewUpsertOne) SetRound(v int) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetRound(v)
+	})
+}
+
+// AddRound adds v to the "round" field.
+func (u *ReviewUpsertOne) AddRound(v int) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.AddRound(v)
+	})
+}
+
+// UpdateRound sets the "round" field to the value that was provided on create.
+func (u *ReviewUpsertOne) UpdateRound() *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateRound()
+	})
+}
+
+// SetHeadSha sets the "head_sha" field.
+func (u *ReviewUpsertOne) SetHeadSha(v string) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetHeadSha(v)
+	})
+}
+
+// UpdateHeadSha sets the "head_sha" field to the value that was provided on create.
+func (u *ReviewUpsertOne) UpdateHeadSha() *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateHeadSha()
+	})
+}
+
+// SetReqVersion sets the "req_version" field.
+func (u *ReviewUpsertOne) SetReqVersion(v int) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetReqVersion(v)
+	})
+}
+
+// AddReqVersion adds v to the "req_version" field.
+func (u *ReviewUpsertOne) AddReqVersion(v int) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.AddReqVersion(v)
+	})
+}
+
+// UpdateReqVersion sets the "req_version" field to the value that was provided on create.
+func (u *ReviewUpsertOne) UpdateReqVersion() *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateReqVersion()
+	})
+}
+
+// SetCiState sets the "ci_state" field.
+func (u *ReviewUpsertOne) SetCiState(v string) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetCiState(v)
+	})
+}
+
+// UpdateCiState sets the "ci_state" field to the value that was provided on create.
+func (u *ReviewUpsertOne) UpdateCiState() *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateCiState()
+	})
+}
+
+// SetVerdict sets the "verdict" field.
+func (u *ReviewUpsertOne) SetVerdict(v string) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetVerdict(v)
+	})
+}
+
+// UpdateVerdict sets the "verdict" field to the value that was provided on create.
+func (u *ReviewUpsertOne) UpdateVerdict() *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateVerdict()
+	})
+}
+
+// SetBlockingCount sets the "blocking_count" field.
+func (u *ReviewUpsertOne) SetBlockingCount(v int) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetBlockingCount(v)
+	})
+}
+
+// AddBlockingCount adds v to the "blocking_count" field.
+func (u *ReviewUpsertOne) AddBlockingCount(v int) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.AddBlockingCount(v)
+	})
+}
+
+// UpdateBlockingCount sets the "blocking_count" field to the value that was provided on create.
+func (u *ReviewUpsertOne) UpdateBlockingCount() *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateBlockingCount()
+	})
+}
+
+// SetResult sets the "result" field.
+func (u *ReviewUpsertOne) SetResult(v types.ReviewResult) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetResult(v)
+	})
+}
+
+// UpdateResult sets the "result" field to the value that was provided on create.
+func (u *ReviewUpsertOne) UpdateResult() *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateResult()
+	})
+}
+
+// SetAgentRunID sets the "agent_run_id" field.
+func (u *ReviewUpsertOne) SetAgentRunID(v int) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetAgentRunID(v)
+	})
+}
+
+// AddAgentRunID adds v to the "agent_run_id" field.
+func (u *ReviewUpsertOne) AddAgentRunID(v int) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.AddAgentRunID(v)
+	})
+}
+
+// UpdateAgentRunID sets the "agent_run_id" field to the value that was provided on create.
+func (u *ReviewUpsertOne) UpdateAgentRunID() *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateAgentRunID()
+	})
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *ReviewUpsertOne) SetCreatedAt(v time.Time) *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetCreatedAt(v)
+	})
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *ReviewUpsertOne) UpdateCreatedAt() *ReviewUpsertOne {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateCreatedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *ReviewUpsertOne) Exec(ctx context.Context) error {
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for ReviewCreate.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *ReviewUpsertOne) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// Exec executes the UPSERT query and returns the inserted/updated ID.
+func (u *ReviewUpsertOne) ID(ctx context.Context) (id int, err error) {
+	node, err := u.create.Save(ctx)
+	if err != nil {
+		return id, err
+	}
+	return node.ID, nil
+}
+
+// IDX is like ID, but panics if an error occurs.
+func (u *ReviewUpsertOne) IDX(ctx context.Context) int {
+	id, err := u.ID(ctx)
+	if err != nil {
+		panic(err)
+	}
+	return id
+}
+
 // ReviewCreateBulk is the builder for creating many Review entities in bulk.
 type ReviewCreateBulk struct {
 	config
 	err      error
 	builders []*ReviewCreate
+	conflict []sql.ConflictOption
 }
 
 // Save creates the Review entities in the database.
@@ -247,6 +698,7 @@ func (_c *ReviewCreateBulk) Save(ctx context.Context) ([]*Review, error) {
 					_, err = mutators[i+1].Mutate(root, _c.builders[i+1].mutation)
 				} else {
 					spec := &sqlgraph.BatchCreateSpec{Nodes: specs}
+					spec.OnConflict = _c.conflict
 					// Invoke the actual operation on the latest mutation in the chain.
 					if err = sqlgraph.BatchCreate(ctx, _c.driver, spec); err != nil {
 						if sqlgraph.IsConstraintError(err) {
@@ -297,6 +749,285 @@ func (_c *ReviewCreateBulk) Exec(ctx context.Context) error {
 // ExecX is like Exec, but panics if an error occurs.
 func (_c *ReviewCreateBulk) ExecX(ctx context.Context) {
 	if err := _c.Exec(ctx); err != nil {
+		panic(err)
+	}
+}
+
+// OnConflict allows configuring the `ON CONFLICT` / `ON DUPLICATE KEY` clause
+// of the `INSERT` statement. For example:
+//
+//	client.Review.CreateBulk(builders...).
+//		OnConflict(
+//			// Update the row with the new values
+//			// the was proposed for insertion.
+//			sql.ResolveWithNewValues(),
+//		).
+//		// Override some of the fields with custom
+//		// update values.
+//		Update(func(u *ent.ReviewUpsert) {
+//			SetTaskID(v+v).
+//		}).
+//		Exec(ctx)
+func (_c *ReviewCreateBulk) OnConflict(opts ...sql.ConflictOption) *ReviewUpsertBulk {
+	_c.conflict = opts
+	return &ReviewUpsertBulk{
+		create: _c,
+	}
+}
+
+// OnConflictColumns calls `OnConflict` and configures the columns
+// as conflict target. Using this option is equivalent to using:
+//
+//	client.Review.Create().
+//		OnConflict(sql.ConflictColumns(columns...)).
+//		Exec(ctx)
+func (_c *ReviewCreateBulk) OnConflictColumns(columns ...string) *ReviewUpsertBulk {
+	_c.conflict = append(_c.conflict, sql.ConflictColumns(columns...))
+	return &ReviewUpsertBulk{
+		create: _c,
+	}
+}
+
+// ReviewUpsertBulk is the builder for "upsert"-ing
+// a bulk of Review nodes.
+type ReviewUpsertBulk struct {
+	create *ReviewCreateBulk
+}
+
+// UpdateNewValues updates the mutable fields using the new values that
+// were set on create. Using this option is equivalent to using:
+//
+//	client.Review.Create().
+//		OnConflict(
+//			sql.ResolveWithNewValues(),
+//		).
+//		Exec(ctx)
+func (u *ReviewUpsertBulk) UpdateNewValues() *ReviewUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithNewValues())
+	return u
+}
+
+// Ignore sets each column to itself in case of conflict.
+// Using this option is equivalent to using:
+//
+//	client.Review.Create().
+//		OnConflict(sql.ResolveWithIgnore()).
+//		Exec(ctx)
+func (u *ReviewUpsertBulk) Ignore() *ReviewUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWithIgnore())
+	return u
+}
+
+// DoNothing configures the conflict_action to `DO NOTHING`.
+// Supported only by SQLite and PostgreSQL.
+func (u *ReviewUpsertBulk) DoNothing() *ReviewUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.DoNothing())
+	return u
+}
+
+// Update allows overriding fields `UPDATE` values. See the ReviewCreateBulk.OnConflict
+// documentation for more info.
+func (u *ReviewUpsertBulk) Update(set func(*ReviewUpsert)) *ReviewUpsertBulk {
+	u.create.conflict = append(u.create.conflict, sql.ResolveWith(func(update *sql.UpdateSet) {
+		set(&ReviewUpsert{UpdateSet: update})
+	}))
+	return u
+}
+
+// SetTaskID sets the "task_id" field.
+func (u *ReviewUpsertBulk) SetTaskID(v int) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetTaskID(v)
+	})
+}
+
+// AddTaskID adds v to the "task_id" field.
+func (u *ReviewUpsertBulk) AddTaskID(v int) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.AddTaskID(v)
+	})
+}
+
+// UpdateTaskID sets the "task_id" field to the value that was provided on create.
+func (u *ReviewUpsertBulk) UpdateTaskID() *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateTaskID()
+	})
+}
+
+// SetRound sets the "round" field.
+func (u *ReviewUpsertBulk) SetRound(v int) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetRound(v)
+	})
+}
+
+// AddRound adds v to the "round" field.
+func (u *ReviewUpsertBulk) AddRound(v int) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.AddRound(v)
+	})
+}
+
+// UpdateRound sets the "round" field to the value that was provided on create.
+func (u *ReviewUpsertBulk) UpdateRound() *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateRound()
+	})
+}
+
+// SetHeadSha sets the "head_sha" field.
+func (u *ReviewUpsertBulk) SetHeadSha(v string) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetHeadSha(v)
+	})
+}
+
+// UpdateHeadSha sets the "head_sha" field to the value that was provided on create.
+func (u *ReviewUpsertBulk) UpdateHeadSha() *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateHeadSha()
+	})
+}
+
+// SetReqVersion sets the "req_version" field.
+func (u *ReviewUpsertBulk) SetReqVersion(v int) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetReqVersion(v)
+	})
+}
+
+// AddReqVersion adds v to the "req_version" field.
+func (u *ReviewUpsertBulk) AddReqVersion(v int) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.AddReqVersion(v)
+	})
+}
+
+// UpdateReqVersion sets the "req_version" field to the value that was provided on create.
+func (u *ReviewUpsertBulk) UpdateReqVersion() *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateReqVersion()
+	})
+}
+
+// SetCiState sets the "ci_state" field.
+func (u *ReviewUpsertBulk) SetCiState(v string) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetCiState(v)
+	})
+}
+
+// UpdateCiState sets the "ci_state" field to the value that was provided on create.
+func (u *ReviewUpsertBulk) UpdateCiState() *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateCiState()
+	})
+}
+
+// SetVerdict sets the "verdict" field.
+func (u *ReviewUpsertBulk) SetVerdict(v string) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetVerdict(v)
+	})
+}
+
+// UpdateVerdict sets the "verdict" field to the value that was provided on create.
+func (u *ReviewUpsertBulk) UpdateVerdict() *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateVerdict()
+	})
+}
+
+// SetBlockingCount sets the "blocking_count" field.
+func (u *ReviewUpsertBulk) SetBlockingCount(v int) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetBlockingCount(v)
+	})
+}
+
+// AddBlockingCount adds v to the "blocking_count" field.
+func (u *ReviewUpsertBulk) AddBlockingCount(v int) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.AddBlockingCount(v)
+	})
+}
+
+// UpdateBlockingCount sets the "blocking_count" field to the value that was provided on create.
+func (u *ReviewUpsertBulk) UpdateBlockingCount() *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateBlockingCount()
+	})
+}
+
+// SetResult sets the "result" field.
+func (u *ReviewUpsertBulk) SetResult(v types.ReviewResult) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetResult(v)
+	})
+}
+
+// UpdateResult sets the "result" field to the value that was provided on create.
+func (u *ReviewUpsertBulk) UpdateResult() *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateResult()
+	})
+}
+
+// SetAgentRunID sets the "agent_run_id" field.
+func (u *ReviewUpsertBulk) SetAgentRunID(v int) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetAgentRunID(v)
+	})
+}
+
+// AddAgentRunID adds v to the "agent_run_id" field.
+func (u *ReviewUpsertBulk) AddAgentRunID(v int) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.AddAgentRunID(v)
+	})
+}
+
+// UpdateAgentRunID sets the "agent_run_id" field to the value that was provided on create.
+func (u *ReviewUpsertBulk) UpdateAgentRunID() *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateAgentRunID()
+	})
+}
+
+// SetCreatedAt sets the "created_at" field.
+func (u *ReviewUpsertBulk) SetCreatedAt(v time.Time) *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.SetCreatedAt(v)
+	})
+}
+
+// UpdateCreatedAt sets the "created_at" field to the value that was provided on create.
+func (u *ReviewUpsertBulk) UpdateCreatedAt() *ReviewUpsertBulk {
+	return u.Update(func(s *ReviewUpsert) {
+		s.UpdateCreatedAt()
+	})
+}
+
+// Exec executes the query.
+func (u *ReviewUpsertBulk) Exec(ctx context.Context) error {
+	if u.create.err != nil {
+		return u.create.err
+	}
+	for i, b := range u.create.builders {
+		if len(b.conflict) != 0 {
+			return fmt.Errorf("ent: OnConflict was set for builder %d. Set it on the ReviewCreateBulk instead", i)
+		}
+	}
+	if len(u.create.conflict) == 0 {
+		return errors.New("ent: missing options for ReviewCreateBulk.OnConflict")
+	}
+	return u.create.Exec(ctx)
+}
+
+// ExecX is like Exec, but panics if an error occurs.
+func (u *ReviewUpsertBulk) ExecX(ctx context.Context) {
+	if err := u.create.Exec(ctx); err != nil {
 		panic(err)
 	}
 }

@@ -127,6 +127,15 @@ func Push(ctx context.Context, local, wt, branch, lease string) error {
 	return err
 }
 
+// Contains fetches branch and reports whether sha is already in HEAD, so a push cannot drop others' commits.
+func Contains(ctx context.Context, wt, branch, sha string) (bool, error) {
+	if _, err := run(ctx, wt, "fetch", "-q", "origin", "refs/heads/"+branch); err != nil {
+		return false, err
+	}
+	_, err := run(ctx, wt, "merge-base", "--is-ancestor", sha, "HEAD")
+	return err == nil, nil
+}
+
 // RemoveWorktree deletes the worktree and its local branch; missing ones are ignored.
 func RemoveWorktree(ctx context.Context, local, wt, branch string) error {
 	if _, err := os.Stat(wt); err == nil {
