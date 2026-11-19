@@ -113,3 +113,15 @@ func TestDeleteIsSoft(t *testing.T) {
 		t.Fatalf("row must remain with is_del=true: %+v", all)
 	}
 }
+
+func TestDeleteNeverRemovesRows(t *testing.T) {
+	ctx, db := context.Background(), open(t)
+	db.SyncCursor.Create().SetRepo("o/r").SetIssuesSince(time.Now()).ExecX(ctx)
+	if _, err := db.SyncCursor.Delete().Exec(schema.IncludeDeleted(ctx)); err != nil {
+		t.Fatal(err)
+	}
+	all := db.SyncCursor.Query().AllX(schema.IncludeDeleted(ctx))
+	if len(all) != 1 || !all[0].IsDel {
+		t.Fatalf("delete must only set is_del: %+v", all)
+	}
+}

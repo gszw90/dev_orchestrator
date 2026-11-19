@@ -16,7 +16,7 @@ import (
 )
 
 // Base gives every table created_at / updated_at maintained by ent and a soft-delete flag:
-// queries skip rows with is_del = true and Delete only sets the flag.
+// queries skip rows with is_del = true and Delete always only sets the flag; rows are never removed.
 type Base struct{ mixin.Schema }
 
 func (Base) Fields() []ent.Field {
@@ -29,8 +29,7 @@ func (Base) Fields() []ent.Field {
 
 type includeDeletedKey struct{}
 
-// IncludeDeleted returns a context whose queries also see soft-deleted rows
-// and whose deletes remove rows physically.
+// IncludeDeleted returns a context whose queries also see soft-deleted rows.
 func IncludeDeleted(ctx context.Context) context.Context {
 	return context.WithValue(ctx, includeDeletedKey{}, true)
 }
@@ -55,9 +54,6 @@ func (b Base) Hooks() []ent.Hook {
 	return []ent.Hook{
 		hook.On(func(next ent.Mutator) ent.Mutator {
 			return ent.MutateFunc(func(ctx context.Context, m ent.Mutation) (ent.Value, error) {
-				if includeDeleted(ctx) {
-					return next.Mutate(ctx, m)
-				}
 				mx, ok := m.(interface {
 					SetOp(ent.Op)
 					Client() *gen.Client

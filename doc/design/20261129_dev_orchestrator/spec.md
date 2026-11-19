@@ -615,7 +615,7 @@ type Finding struct {
 
 表结构定义在 `internal/ent/schema/*.go`，`go generate ./internal/ent` 生成代码；启动时 `client.Schema.Create` 自动迁移（只加表、加列、加索引，不删）。下列 DDL 为等价结构，供审阅，与 ent 实际生成的差异：
 - 每张表都有公共字段（`schema/base.go` 的 `Base` mixin）：自增主键 `id`；`created_at`（创建时自动写入，不可改）；`updated_at`（创建与每次更新自动写入）；`is_del`（软删除标记，默认 false）。业务代码不显式设置这三个字段。
-- 软删除：查询自动过滤 `is_del = true`；`Delete` 被改写为把 `is_del` 置为 true。需要看到已删除数据或物理删除时，用 `schema.IncludeDeleted(ctx)`。
+- 软删除：查询自动过滤 `is_del = true`；`Delete` 一律改写为把 `is_del` 置为 true，任何情况下都不物理删除。需要查到已删除数据时用 `schema.IncludeDeleted(ctx)`（只影响查询）。
 - `tasks_active_issue` 部分唯一索引条件加上 `is_del = false`，已删除任务不占位；其他唯一索引（如 `issues(repo, number)`）仍包含已删除行。
 - 原复合主键改为唯一索引；时间字段为 `datetime`；JSON 字段为 `json`；不建外键、不用 STRICT。
 - 修改 `internal/ent/schema` 后执行 `make generate` 重新生成。
