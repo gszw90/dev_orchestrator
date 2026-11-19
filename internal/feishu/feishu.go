@@ -47,7 +47,7 @@ func (c *Client) Send(ctx context.Context, msgType, content, uuid string) error 
 	req := larkim.NewCreateMessageReqBuilder().ReceiveIdType("chat_id").
 		Body(larkim.NewCreateMessageReqBodyBuilder().ReceiveId(c.cfg.ChatID).MsgType(msgType).Content(content).Uuid(uuid).Build()).
 		Build()
-	resp, err := c.api.Im.V1.Message.Create(ctx, req)
+	resp, err := c.api.Im.Message.Create(ctx, req)
 	if err != nil {
 		return fmt.Errorf("feishu send: %w", err)
 	}

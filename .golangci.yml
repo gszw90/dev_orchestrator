@@ -1,0 +1,16 @@
+version: "2"
+linters:
+  settings:
+    errcheck:
+      # Best-effort cleanup on paths that already return or log the real error.
+      exclude-functions:
+        - (io.Closer).Close
+        - (*os.File).Close
+        - os.RemoveAll
+        - syscall.Kill
+        - (*dev_orchestrator/internal/ent.Client).Close
+        - (*dev_orchestrator/internal/ent.Tx).Rollback
+  exclusions:
+    rules:
+      - path: _test\.go
+        linters: [errcheck]
