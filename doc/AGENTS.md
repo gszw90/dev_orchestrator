@@ -4,7 +4,7 @@
 
 ## 规范来源
 
-- 代码风格、命名、Git、错误处理：[doc/CONSTITUTION.md](doc/CONSTITUTION.md)，必须遵守。
+- 代码风格、命名、Git、错误处理：[CONSTITUTION.md](CONSTITUTION.md)，必须遵守。
 - 开发方法：`ub-mode` 与 `ponytail` skill；没有这些 skill 的 agent 按本文第 2 节执行。
 - 设计文档：`doc/design/<日期>_<主题>/` 下的 prd / tech / spec。改代码前读对应 spec，改完同步更新。
 
