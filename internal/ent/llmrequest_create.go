@@ -5,6 +5,7 @@ package ent
 import (
 	"context"
 	"dev_orchestrator/internal/ent/llmrequest"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -131,7 +132,7 @@ func (_c *LLMRequestCreate) SetLatencyMs(v int64) *LLMRequestCreate {
 }
 
 // SetStatus sets the "status" field.
-func (_c *LLMRequestCreate) SetStatus(v string) *LLMRequestCreate {
+func (_c *LLMRequestCreate) SetStatus(v enum.LLMStatus) *LLMRequestCreate {
 	_c.mutation.SetStatus(v)
 	return _c
 }
@@ -519,7 +520,7 @@ func (u *LLMRequestUpsert) AddLatencyMs(v int64) *LLMRequestUpsert {
 }
 
 // SetStatus sets the "status" field.
-func (u *LLMRequestUpsert) SetStatus(v string) *LLMRequestUpsert {
+func (u *LLMRequestUpsert) SetStatus(v enum.LLMStatus) *LLMRequestUpsert {
 	u.Set(llmrequest.FieldStatus, v)
 	return u
 }
@@ -763,7 +764,7 @@ func (u *LLMRequestUpsertOne) UpdateLatencyMs() *LLMRequestUpsertOne {
 }
 
 // SetStatus sets the "status" field.
-func (u *LLMRequestUpsertOne) SetStatus(v string) *LLMRequestUpsertOne {
+func (u *LLMRequestUpsertOne) SetStatus(v enum.LLMStatus) *LLMRequestUpsertOne {
 	return u.Update(func(s *LLMRequestUpsert) {
 		s.SetStatus(v)
 	})
@@ -1177,7 +1178,7 @@ func (u *LLMRequestUpsertBulk) UpdateLatencyMs() *LLMRequestUpsertBulk {
 }
 
 // SetStatus sets the "status" field.
-func (u *LLMRequestUpsertBulk) SetStatus(v string) *LLMRequestUpsertBulk {
+func (u *LLMRequestUpsertBulk) SetStatus(v enum.LLMStatus) *LLMRequestUpsertBulk {
 	return u.Update(func(s *LLMRequestUpsert) {
 		s.SetStatus(v)
 	})

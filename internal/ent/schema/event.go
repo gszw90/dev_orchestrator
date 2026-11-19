@@ -1,6 +1,7 @@
 package schema
 
 import (
+	"dev_orchestrator/internal/enum"
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -14,10 +15,10 @@ func (Event) Mixin() []ent.Mixin { return []ent.Mixin{Base{}} }
 func (Event) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("task_id").Optional().Nillable(),
-		field.String("kind"),
+		field.String("kind").GoType(enum.EventKind("")),
 		field.String("source_id").Optional().Nillable().Unique(),
-		field.String("from_state").Default(""),
-		field.String("to_state").Default(""),
+		field.String("from_state").GoType(enum.TaskState("")).Default(""),
+		field.String("to_state").GoType(enum.TaskState("")).Default(""),
 		field.JSON("detail", map[string]any{}).Default(map[string]any{}),
 	}
 }

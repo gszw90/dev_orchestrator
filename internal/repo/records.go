@@ -13,6 +13,7 @@ import (
 	"dev_orchestrator/internal/ent/requirement"
 	"dev_orchestrator/internal/ent/review"
 	"dev_orchestrator/internal/ent/synccursor"
+	"dev_orchestrator/internal/enum"
 )
 
 // nilIfZero maps the dto "none" value onto NULL.
@@ -30,14 +31,14 @@ func (r *Repo) Issue(ctx context.Context, repo string, number int) (*dto.Issue, 
 	if err != nil {
 		return nil, wrap(err)
 	}
-	return to[dto.Issue](is), nil
+	return to[dto.Issue](is)
 }
 
 // OtherIssues lists up to limit issues of repo except number, newest first.
 func (r *Repo) OtherIssues(ctx context.Context, repo string, number, limit int) ([]*dto.Issue, error) {
 	list, err := r.client(ctx).Issue.Query().Where(issue.Repo(repo), issue.NumberNEQ(number)).
 		Order(ent.Desc(issue.FieldNumber)).Limit(limit).All(ctx)
-	return toAll[dto.Issue](list), err
+	return toAll[dto.Issue](list, err)
 }
 
 // SaveIssue inserts or refreshes the local copy of an issue.
@@ -73,7 +74,7 @@ func (r *Repo) LatestRequirement(ctx context.Context, taskID int) (*dto.Requirem
 	if err != nil {
 		return nil, wrap(err)
 	}
-	return to[dto.Requirement](q), nil
+	return to[dto.Requirement](q)
 }
 
 // Requirement loads one requirement version of a task.
@@ -83,7 +84,7 @@ func (r *Repo) Requirement(ctx context.Context, taskID, version int) (*dto.Requi
 	if err != nil {
 		return nil, wrap(err)
 	}
-	return to[dto.Requirement](q), nil
+	return to[dto.Requirement](q)
 }
 
 // CreateRequirement stores a new requirement version.
@@ -93,13 +94,13 @@ func (r *Repo) CreateRequirement(ctx context.Context, q dto.Requirement) error {
 }
 
 // LatestApproval loads the newest approval of action on a task.
-func (r *Repo) LatestApproval(ctx context.Context, taskID int, action string) (*dto.Approval, error) {
+func (r *Repo) LatestApproval(ctx context.Context, taskID int, action enum.Action) (*dto.Approval, error) {
 	a, err := r.client(ctx).Approval.Query().Where(approval.TaskID(taskID), approval.Action(action)).
 		Order(ent.Desc(approval.FieldID)).First(ctx)
 	if err != nil {
 		return nil, wrap(err)
 	}
-	return to[dto.Approval](a), nil
+	return to[dto.Approval](a)
 }
 
 // CreateApproval records an accepted card action.
@@ -119,7 +120,7 @@ func (r *Repo) LatestReview(ctx context.Context, taskID int, headSHA string) (*d
 	if err != nil {
 		return nil, wrap(err)
 	}
-	return to[dto.Review](rv), nil
+	return to[dto.Review](rv)
 }
 
 // CreateReview stores one review round.
@@ -146,7 +147,7 @@ func (r *Repo) FinishAgentRun(ctx context.Context, a dto.AgentRun) error {
 }
 
 // LatestAgentRun loads the newest run of a task in roles, with status when it is not "".
-func (r *Repo) LatestAgentRun(ctx context.Context, taskID int, status string, roles ...string) (*dto.AgentRun, error) {
+func (r *Repo) LatestAgentRun(ctx context.Context, taskID int, status enum.RunStatus, roles ...enum.AgentRole) (*dto.AgentRun, error) {
 	q := r.client(ctx).AgentRun.Query().Where(agentrun.TaskID(taskID), agentrun.RoleIn(roles...))
 	if status != "" {
 		q.Where(agentrun.Status(status))
@@ -155,7 +156,7 @@ func (r *Repo) LatestAgentRun(ctx context.Context, taskID int, status string, ro
 	if err != nil {
 		return nil, wrap(err)
 	}
-	return to[dto.AgentRun](a), nil
+	return to[dto.AgentRun](a)
 }
 
 // CreateLLMRequest records one LLM call.
@@ -183,9 +184,9 @@ func (r *Repo) EnqueueOutbox(ctx context.Context, m dto.Outbox) error {
 
 // DueOutbox lists pending messages due by now, oldest first.
 func (r *Repo) DueOutbox(ctx context.Context, now time.Time, limit int) ([]*dto.Outbox, error) {
-	list, err := r.client(ctx).Outbox.Query().Where(outbox.Status("pending"), outbox.NextAttemptAtLTE(now)).
+	list, err := r.client(ctx).Outbox.Query().Where(outbox.Status(enum.OutboxPending), outbox.NextAttemptAtLTE(now)).
 		Order(ent.Asc(outbox.FieldID)).Limit(limit).All(ctx)
-	return toAll[dto.Outbox](list), err
+	return toAll[dto.Outbox](list, err)
 }
 
 // UpdateOutbox stores the delivery state of message m.ID.

@@ -7,6 +7,8 @@ import (
 	"regexp"
 	"slices"
 	"time"
+
+	"dev_orchestrator/internal/enum"
 )
 
 // Comment is one GitHub issue comment kept in the local issue copy.
@@ -107,7 +109,7 @@ func (r *AgentResult) Validate() error {
 
 // ReviewResult is the review agent output (spec §6.4).
 type ReviewResult struct {
-	Verdict  string          `json:"verdict"`
+	Verdict  enum.Verdict    `json:"verdict"`
 	Summary  string          `json:"summary"`
 	Coverage []CriterionNote `json:"coverage"`
 	Findings []Finding       `json:"findings"`
@@ -133,7 +135,7 @@ type Finding struct {
 
 // Validate checks enums and that every acceptance criterion is covered.
 func (r *ReviewResult) Validate(criteria int) error {
-	if !slices.Contains([]string{"pass", "fail", "uncertain"}, r.Verdict) {
+	if !slices.Contains([]enum.Verdict{enum.VerdictPass, enum.VerdictFail, enum.VerdictUncertain}, r.Verdict) {
 		return fmt.Errorf("invalid verdict %q", r.Verdict)
 	}
 	if len(r.Coverage) != criteria {

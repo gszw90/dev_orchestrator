@@ -14,40 +14,16 @@ import (
 	"dev_orchestrator/internal/ai/llm"
 	"dev_orchestrator/internal/config"
 	"dev_orchestrator/internal/dto"
+	"dev_orchestrator/internal/enum"
 	"dev_orchestrator/internal/platform/feishu"
 	"dev_orchestrator/internal/platform/github"
 	"dev_orchestrator/internal/repo"
 )
 
-// Task states (spec §4.1).
-const (
-	Analyzing           = "analyzing"
-	AwaitingRequirement = "awaiting_requirement"
-	Paused              = "paused"
-	Developing          = "developing"
-	Verifying           = "verifying"
-	Publishing          = "publishing"
-	CIPending           = "ci_pending"
-	Reviewing           = "reviewing"
-	Fixing              = "fixing"
-	AwaitingDecision    = "awaiting_decision"
-	Blocked             = "blocked"
-	AwaitingMerge       = "awaiting_merge"
-	Merging             = "merging"
-	Closing             = "closing"
-	Manual              = "manual"
-	QuotaPaused         = "quota_paused"
-	Failed              = "failed"
-	Completed           = "completed"
-	Rejected            = "rejected"
-	Skipped             = "skipped"
-	Cancelled           = "cancelled"
-)
-
-var terminal = []string{Completed, Rejected, Skipped, Cancelled}
+var terminal = []enum.TaskState{enum.TaskCompleted, enum.TaskRejected, enum.TaskSkipped, enum.TaskCancelled}
 
 // agentStates need an agent slot before their step runs.
-var agentStates = []string{Developing, Reviewing, Fixing}
+var agentStates = []enum.TaskState{enum.TaskDeveloping, enum.TaskReviewing, enum.TaskFixing}
 
 const (
 	tick        = 2 * time.Second
@@ -165,7 +141,7 @@ func (e *Engine) runStep(ctx context.Context, t *dto.Task) {
 	}
 	slog.Warn("step failed", "task", t.ID, "state", t.State, "attempt", t.Attempts+1, "err", err)
 	if t.Attempts+1 > maxAttempts {
-		err = e.move(ctx, t, Failed, func(p *dto.TaskPatch) {
+		err = e.move(ctx, t, enum.TaskFailed, func(p *dto.TaskPatch) {
 			p.ResumeState = new(t.State)
 			p.LastError = new(err.Error())
 		})
@@ -181,18 +157,18 @@ func (e *Engine) runStep(ctx context.Context, t *dto.Task) {
 }
 
 func (e *Engine) step(ctx context.Context, t *dto.Task) error {
-	steps := map[string]func(context.Context, *dto.Task) error{
-		Analyzing:     e.analyze,
-		Developing:    e.develop,
-		Verifying:     e.verify,
-		Publishing:    e.publish,
-		CIPending:     e.checkCI,
-		Reviewing:     e.review,
-		Fixing:        e.fix,
-		AwaitingMerge: e.watchHead,
-		Merging:       e.merge,
-		Closing:       e.close,
-		Manual:        e.watchManual,
+	steps := map[enum.TaskState]func(context.Context, *dto.Task) error{
+		enum.TaskAnalyzing:     e.analyze,
+		enum.TaskDeveloping:    e.develop,
+		enum.TaskVerifying:     e.verify,
+		enum.TaskPublishing:    e.publish,
+		enum.TaskCIPending:     e.checkCI,
+		enum.TaskReviewing:     e.review,
+		enum.TaskFixing:        e.fix,
+		enum.TaskAwaitingMerge: e.watchHead,
+		enum.TaskMerging:       e.merge,
+		enum.TaskClosing:       e.close,
+		enum.TaskManual:        e.watchManual,
 	}
 	fn, ok := steps[t.State]
 	if !ok {
@@ -214,21 +190,21 @@ func (e *Engine) cancelRun(id int) {
 }
 
 // schedulable states have a step and are picked up by the scheduler.
-func schedulable(state string) bool {
-	return slices.Contains([]string{Analyzing, Developing, Verifying, Publishing, CIPending, Reviewing,
-		Fixing, AwaitingMerge, Merging, Closing, Manual}, state)
+func schedulable(state enum.TaskState) bool {
+	return slices.Contains([]enum.TaskState{enum.TaskAnalyzing, enum.TaskDeveloping, enum.TaskVerifying, enum.TaskPublishing, enum.TaskCIPending, enum.TaskReviewing,
+		enum.TaskFixing, enum.TaskAwaitingMerge, enum.TaskMerging, enum.TaskClosing, enum.TaskManual}, state)
 }
 
 // move is the only way to change a task's state: in one transaction it checks state+rev,
 // bumps rev, records the transition and enqueues the notification for the new state.
-func (e *Engine) move(ctx context.Context, t *dto.Task, to string, mut func(*dto.TaskPatch)) error {
+func (e *Engine) move(ctx context.Context, t *dto.Task, to enum.TaskState, mut func(*dto.TaskPatch)) error {
 	return e.db.Tx(ctx, func(ctx context.Context) error {
 		now := e.now()
-		p := dto.TaskPatch{State: new(to), AddRev: 1, Attempts: new(0), WaitReason: new(""), ClearNextRunAt: true}
+		p := dto.TaskPatch{State: new(to), AddRev: 1, Attempts: new(0), WaitReason: new(enum.WaitReason("")), ClearNextRunAt: true}
 		if schedulable(to) {
 			p.NextRunAt = new(now)
 		}
-		if slices.Contains(terminal, to) || to == Failed {
+		if slices.Contains(terminal, to) || to == enum.TaskFailed {
 			p.FinishedAt = new(now)
 		}
 		if mut != nil {
@@ -241,7 +217,7 @@ func (e *Engine) move(ctx context.Context, t *dto.Task, to string, mut func(*dto
 		if !ok {
 			return errStale
 		}
-		err = e.db.CreateEvent(ctx, dto.Event{TaskID: t.ID, Kind: "transition", FromState: t.State, ToState: to})
+		err = e.db.CreateEvent(ctx, dto.Event{TaskID: t.ID, Kind: enum.EventTransition, FromState: t.State, ToState: to})
 		if err != nil {
 			return fmt.Errorf("record transition: %w", err)
 		}

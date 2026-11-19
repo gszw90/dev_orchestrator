@@ -6,6 +6,7 @@ import (
 	"context"
 	"dev_orchestrator/internal/ent/predicate"
 	"dev_orchestrator/internal/ent/task"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -84,13 +85,13 @@ func (_u *TaskUpdate) AddIssueNumber(v int) *TaskUpdate {
 }
 
 // SetState sets the "state" field.
-func (_u *TaskUpdate) SetState(v string) *TaskUpdate {
+func (_u *TaskUpdate) SetState(v enum.TaskState) *TaskUpdate {
 	_u.mutation.SetState(v)
 	return _u
 }
 
 // SetNillableState sets the "state" field if the given value is not nil.
-func (_u *TaskUpdate) SetNillableState(v *string) *TaskUpdate {
+func (_u *TaskUpdate) SetNillableState(v *enum.TaskState) *TaskUpdate {
 	if v != nil {
 		_u.SetState(*v)
 	}
@@ -174,13 +175,13 @@ func (_u *TaskUpdate) SetNillableLastError(v *string) *TaskUpdate {
 }
 
 // SetResumeState sets the "resume_state" field.
-func (_u *TaskUpdate) SetResumeState(v string) *TaskUpdate {
+func (_u *TaskUpdate) SetResumeState(v enum.TaskState) *TaskUpdate {
 	_u.mutation.SetResumeState(v)
 	return _u
 }
 
 // SetNillableResumeState sets the "resume_state" field if the given value is not nil.
-func (_u *TaskUpdate) SetNillableResumeState(v *string) *TaskUpdate {
+func (_u *TaskUpdate) SetNillableResumeState(v *enum.TaskState) *TaskUpdate {
 	if v != nil {
 		_u.SetResumeState(*v)
 	}
@@ -188,13 +189,13 @@ func (_u *TaskUpdate) SetNillableResumeState(v *string) *TaskUpdate {
 }
 
 // SetWaitReason sets the "wait_reason" field.
-func (_u *TaskUpdate) SetWaitReason(v string) *TaskUpdate {
+func (_u *TaskUpdate) SetWaitReason(v enum.WaitReason) *TaskUpdate {
 	_u.mutation.SetWaitReason(v)
 	return _u
 }
 
 // SetNillableWaitReason sets the "wait_reason" field if the given value is not nil.
-func (_u *TaskUpdate) SetNillableWaitReason(v *string) *TaskUpdate {
+func (_u *TaskUpdate) SetNillableWaitReason(v *enum.WaitReason) *TaskUpdate {
 	if v != nil {
 		_u.SetWaitReason(*v)
 	}
@@ -257,13 +258,13 @@ func (_u *TaskUpdate) SetNillableWorktreePath(v *string) *TaskUpdate {
 }
 
 // SetLastWriter sets the "last_writer" field.
-func (_u *TaskUpdate) SetLastWriter(v string) *TaskUpdate {
+func (_u *TaskUpdate) SetLastWriter(v enum.AgentRole) *TaskUpdate {
 	_u.mutation.SetLastWriter(v)
 	return _u
 }
 
 // SetNillableLastWriter sets the "last_writer" field if the given value is not nil.
-func (_u *TaskUpdate) SetNillableLastWriter(v *string) *TaskUpdate {
+func (_u *TaskUpdate) SetNillableLastWriter(v *enum.AgentRole) *TaskUpdate {
 	if v != nil {
 		_u.SetLastWriter(*v)
 	}
@@ -694,13 +695,13 @@ func (_u *TaskUpdateOne) AddIssueNumber(v int) *TaskUpdateOne {
 }
 
 // SetState sets the "state" field.
-func (_u *TaskUpdateOne) SetState(v string) *TaskUpdateOne {
+func (_u *TaskUpdateOne) SetState(v enum.TaskState) *TaskUpdateOne {
 	_u.mutation.SetState(v)
 	return _u
 }
 
 // SetNillableState sets the "state" field if the given value is not nil.
-func (_u *TaskUpdateOne) SetNillableState(v *string) *TaskUpdateOne {
+func (_u *TaskUpdateOne) SetNillableState(v *enum.TaskState) *TaskUpdateOne {
 	if v != nil {
 		_u.SetState(*v)
 	}
@@ -784,13 +785,13 @@ func (_u *TaskUpdateOne) SetNillableLastError(v *string) *TaskUpdateOne {
 }
 
 // SetResumeState sets the "resume_state" field.
-func (_u *TaskUpdateOne) SetResumeState(v string) *TaskUpdateOne {
+func (_u *TaskUpdateOne) SetResumeState(v enum.TaskState) *TaskUpdateOne {
 	_u.mutation.SetResumeState(v)
 	return _u
 }
 
 // SetNillableResumeState sets the "resume_state" field if the given value is not nil.
-func (_u *TaskUpdateOne) SetNillableResumeState(v *string) *TaskUpdateOne {
+func (_u *TaskUpdateOne) SetNillableResumeState(v *enum.TaskState) *TaskUpdateOne {
 	if v != nil {
 		_u.SetResumeState(*v)
 	}
@@ -798,13 +799,13 @@ func (_u *TaskUpdateOne) SetNillableResumeState(v *string) *TaskUpdateOne {
 }
 
 // SetWaitReason sets the "wait_reason" field.
-func (_u *TaskUpdateOne) SetWaitReason(v string) *TaskUpdateOne {
+func (_u *TaskUpdateOne) SetWaitReason(v enum.WaitReason) *TaskUpdateOne {
 	_u.mutation.SetWaitReason(v)
 	return _u
 }
 
 // SetNillableWaitReason sets the "wait_reason" field if the given value is not nil.
-func (_u *TaskUpdateOne) SetNillableWaitReason(v *string) *TaskUpdateOne {
+func (_u *TaskUpdateOne) SetNillableWaitReason(v *enum.WaitReason) *TaskUpdateOne {
 	if v != nil {
 		_u.SetWaitReason(*v)
 	}
@@ -867,13 +868,13 @@ func (_u *TaskUpdateOne) SetNillableWorktreePath(v *string) *TaskUpdateOne {
 }
 
 // SetLastWriter sets the "last_writer" field.
-func (_u *TaskUpdateOne) SetLastWriter(v string) *TaskUpdateOne {
+func (_u *TaskUpdateOne) SetLastWriter(v enum.AgentRole) *TaskUpdateOne {
 	_u.mutation.SetLastWriter(v)
 	return _u
 }
 
 // SetNillableLastWriter sets the "last_writer" field if the given value is not nil.
-func (_u *TaskUpdateOne) SetNillableLastWriter(v *string) *TaskUpdateOne {
+func (_u *TaskUpdateOne) SetNillableLastWriter(v *enum.AgentRole) *TaskUpdateOne {
 	if v != nil {
 		_u.SetLastWriter(*v)
 	}

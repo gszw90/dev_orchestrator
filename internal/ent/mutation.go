@@ -16,6 +16,7 @@ import (
 	"dev_orchestrator/internal/ent/review"
 	"dev_orchestrator/internal/ent/synccursor"
 	"dev_orchestrator/internal/ent/task"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"sync"
@@ -57,9 +58,9 @@ type AgentRunMutation struct {
 	is_del        *bool
 	task_id       *int
 	addtask_id    *int
-	role          *string
+	role          *enum.AgentRole
 	agent         *string
-	status        *string
+	status        *enum.RunStatus
 	exit_code     *int
 	addexit_code  *int
 	result        *string
@@ -336,12 +337,12 @@ func (m *AgentRunMutation) ResetTaskID() {
 }
 
 // SetRole sets the "role" field.
-func (m *AgentRunMutation) SetRole(s string) {
-	m.role = &s
+func (m *AgentRunMutation) SetRole(er enum.AgentRole) {
+	m.role = &er
 }
 
 // Role returns the value of the "role" field in the mutation.
-func (m *AgentRunMutation) Role() (r string, exists bool) {
+func (m *AgentRunMutation) Role() (r enum.AgentRole, exists bool) {
 	v := m.role
 	if v == nil {
 		return
@@ -352,7 +353,7 @@ func (m *AgentRunMutation) Role() (r string, exists bool) {
 // OldRole returns the old "role" field's value of the AgentRun entity.
 // If the AgentRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRunMutation) OldRole(ctx context.Context) (v string, err error) {
+func (m *AgentRunMutation) OldRole(ctx context.Context) (v enum.AgentRole, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldRole is only allowed on UpdateOne operations")
 	}
@@ -408,12 +409,12 @@ func (m *AgentRunMutation) ResetAgent() {
 }
 
 // SetStatus sets the "status" field.
-func (m *AgentRunMutation) SetStatus(s string) {
-	m.status = &s
+func (m *AgentRunMutation) SetStatus(es enum.RunStatus) {
+	m.status = &es
 }
 
 // Status returns the value of the "status" field in the mutation.
-func (m *AgentRunMutation) Status() (r string, exists bool) {
+func (m *AgentRunMutation) Status() (r enum.RunStatus, exists bool) {
 	v := m.status
 	if v == nil {
 		return
@@ -424,7 +425,7 @@ func (m *AgentRunMutation) Status() (r string, exists bool) {
 // OldStatus returns the old "status" field's value of the AgentRun entity.
 // If the AgentRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRunMutation) OldStatus(ctx context.Context) (v string, err error) {
+func (m *AgentRunMutation) OldStatus(ctx context.Context) (v enum.RunStatus, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
 	}
@@ -900,7 +901,7 @@ func (m *AgentRunMutation) SetField(name string, value ent.Value) error {
 		m.SetTaskID(v)
 		return nil
 	case agentrun.FieldRole:
-		v, ok := value.(string)
+		v, ok := value.(enum.AgentRole)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -914,7 +915,7 @@ func (m *AgentRunMutation) SetField(name string, value ent.Value) error {
 		m.SetAgent(v)
 		return nil
 	case agentrun.FieldStatus:
-		v, ok := value.(string)
+		v, ok := value.(enum.RunStatus)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -1161,7 +1162,7 @@ type ApprovalMutation struct {
 	is_del           *bool
 	task_id          *int
 	addtask_id       *int
-	action           *string
+	action           *enum.Action
 	operator_open_id *string
 	task_rev         *int
 	addtask_rev      *int
@@ -1438,12 +1439,12 @@ func (m *ApprovalMutation) ResetTaskID() {
 }
 
 // SetAction sets the "action" field.
-func (m *ApprovalMutation) SetAction(s string) {
-	m.action = &s
+func (m *ApprovalMutation) SetAction(e enum.Action) {
+	m.action = &e
 }
 
 // Action returns the value of the "action" field in the mutation.
-func (m *ApprovalMutation) Action() (r string, exists bool) {
+func (m *ApprovalMutation) Action() (r enum.Action, exists bool) {
 	v := m.action
 	if v == nil {
 		return
@@ -1454,7 +1455,7 @@ func (m *ApprovalMutation) Action() (r string, exists bool) {
 // OldAction returns the old "action" field's value of the Approval entity.
 // If the Approval object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ApprovalMutation) OldAction(ctx context.Context) (v string, err error) {
+func (m *ApprovalMutation) OldAction(ctx context.Context) (v enum.Action, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAction is only allowed on UpdateOne operations")
 	}
@@ -1867,7 +1868,7 @@ func (m *ApprovalMutation) SetField(name string, value ent.Value) error {
 		m.SetTaskID(v)
 		return nil
 	case approval.FieldAction:
-		v, ok := value.(string)
+		v, ok := value.(enum.Action)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -2098,10 +2099,10 @@ type EventMutation struct {
 	is_del        *bool
 	task_id       *int
 	addtask_id    *int
-	kind          *string
+	kind          *enum.EventKind
 	source_id     *string
-	from_state    *string
-	to_state      *string
+	from_state    *enum.TaskState
+	to_state      *enum.TaskState
 	detail        *map[string]interface{}
 	clearedFields map[string]struct{}
 	done          bool
@@ -2386,12 +2387,12 @@ func (m *EventMutation) ResetTaskID() {
 }
 
 // SetKind sets the "kind" field.
-func (m *EventMutation) SetKind(s string) {
-	m.kind = &s
+func (m *EventMutation) SetKind(ek enum.EventKind) {
+	m.kind = &ek
 }
 
 // Kind returns the value of the "kind" field in the mutation.
-func (m *EventMutation) Kind() (r string, exists bool) {
+func (m *EventMutation) Kind() (r enum.EventKind, exists bool) {
 	v := m.kind
 	if v == nil {
 		return
@@ -2402,7 +2403,7 @@ func (m *EventMutation) Kind() (r string, exists bool) {
 // OldKind returns the old "kind" field's value of the Event entity.
 // If the Event object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventMutation) OldKind(ctx context.Context) (v string, err error) {
+func (m *EventMutation) OldKind(ctx context.Context) (v enum.EventKind, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldKind is only allowed on UpdateOne operations")
 	}
@@ -2471,12 +2472,12 @@ func (m *EventMutation) ResetSourceID() {
 }
 
 // SetFromState sets the "from_state" field.
-func (m *EventMutation) SetFromState(s string) {
-	m.from_state = &s
+func (m *EventMutation) SetFromState(es enum.TaskState) {
+	m.from_state = &es
 }
 
 // FromState returns the value of the "from_state" field in the mutation.
-func (m *EventMutation) FromState() (r string, exists bool) {
+func (m *EventMutation) FromState() (r enum.TaskState, exists bool) {
 	v := m.from_state
 	if v == nil {
 		return
@@ -2487,7 +2488,7 @@ func (m *EventMutation) FromState() (r string, exists bool) {
 // OldFromState returns the old "from_state" field's value of the Event entity.
 // If the Event object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventMutation) OldFromState(ctx context.Context) (v string, err error) {
+func (m *EventMutation) OldFromState(ctx context.Context) (v enum.TaskState, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldFromState is only allowed on UpdateOne operations")
 	}
@@ -2507,12 +2508,12 @@ func (m *EventMutation) ResetFromState() {
 }
 
 // SetToState sets the "to_state" field.
-func (m *EventMutation) SetToState(s string) {
-	m.to_state = &s
+func (m *EventMutation) SetToState(es enum.TaskState) {
+	m.to_state = &es
 }
 
 // ToState returns the value of the "to_state" field in the mutation.
-func (m *EventMutation) ToState() (r string, exists bool) {
+func (m *EventMutation) ToState() (r enum.TaskState, exists bool) {
 	v := m.to_state
 	if v == nil {
 		return
@@ -2523,7 +2524,7 @@ func (m *EventMutation) ToState() (r string, exists bool) {
 // OldToState returns the old "to_state" field's value of the Event entity.
 // If the Event object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *EventMutation) OldToState(ctx context.Context) (v string, err error) {
+func (m *EventMutation) OldToState(ctx context.Context) (v enum.TaskState, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldToState is only allowed on UpdateOne operations")
 	}
@@ -2731,7 +2732,7 @@ func (m *EventMutation) SetField(name string, value ent.Value) error {
 		m.SetTaskID(v)
 		return nil
 	case event.FieldKind:
-		v, ok := value.(string)
+		v, ok := value.(enum.EventKind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -2745,14 +2746,14 @@ func (m *EventMutation) SetField(name string, value ent.Value) error {
 		m.SetSourceID(v)
 		return nil
 	case event.FieldFromState:
-		v, ok := value.(string)
+		v, ok := value.(enum.TaskState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetFromState(v)
 		return nil
 	case event.FieldToState:
-		v, ok := value.(string)
+		v, ok := value.(enum.TaskState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -4039,7 +4040,7 @@ type LLMRequestMutation struct {
 	addoutput_tokens *int
 	latency_ms       *int64
 	addlatency_ms    *int64
-	status           *string
+	status           *enum.LLMStatus
 	error            *string
 	clearedFields    map[string]struct{}
 	done             bool
@@ -4628,12 +4629,12 @@ func (m *LLMRequestMutation) ResetLatencyMs() {
 }
 
 // SetStatus sets the "status" field.
-func (m *LLMRequestMutation) SetStatus(s string) {
-	m.status = &s
+func (m *LLMRequestMutation) SetStatus(es enum.LLMStatus) {
+	m.status = &es
 }
 
 // Status returns the value of the "status" field in the mutation.
-func (m *LLMRequestMutation) Status() (r string, exists bool) {
+func (m *LLMRequestMutation) Status() (r enum.LLMStatus, exists bool) {
 	v := m.status
 	if v == nil {
 		return
@@ -4644,7 +4645,7 @@ func (m *LLMRequestMutation) Status() (r string, exists bool) {
 // OldStatus returns the old "status" field's value of the LLMRequest entity.
 // If the LLMRequest object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LLMRequestMutation) OldStatus(ctx context.Context) (v string, err error) {
+func (m *LLMRequestMutation) OldStatus(ctx context.Context) (v enum.LLMStatus, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
 	}
@@ -4915,7 +4916,7 @@ func (m *LLMRequestMutation) SetField(name string, value ent.Value) error {
 		m.SetLatencyMs(v)
 		return nil
 	case llmrequest.FieldStatus:
-		v, ok := value.(string)
+		v, ok := value.(enum.LLMStatus)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -5146,10 +5147,10 @@ type OutboxMutation struct {
 	created_at      *time.Time
 	updated_at      *time.Time
 	is_del          *bool
-	kind            *string
+	kind            *enum.OutboxKind
 	dedupe_key      *string
 	payload         *string
-	status          *string
+	status          *enum.OutboxStatus
 	attempts        *int
 	addattempts     *int
 	next_attempt_at *time.Time
@@ -5368,12 +5369,12 @@ func (m *OutboxMutation) ResetIsDel() {
 }
 
 // SetKind sets the "kind" field.
-func (m *OutboxMutation) SetKind(s string) {
-	m.kind = &s
+func (m *OutboxMutation) SetKind(ek enum.OutboxKind) {
+	m.kind = &ek
 }
 
 // Kind returns the value of the "kind" field in the mutation.
-func (m *OutboxMutation) Kind() (r string, exists bool) {
+func (m *OutboxMutation) Kind() (r enum.OutboxKind, exists bool) {
 	v := m.kind
 	if v == nil {
 		return
@@ -5384,7 +5385,7 @@ func (m *OutboxMutation) Kind() (r string, exists bool) {
 // OldKind returns the old "kind" field's value of the Outbox entity.
 // If the Outbox object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OutboxMutation) OldKind(ctx context.Context) (v string, err error) {
+func (m *OutboxMutation) OldKind(ctx context.Context) (v enum.OutboxKind, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldKind is only allowed on UpdateOne operations")
 	}
@@ -5476,12 +5477,12 @@ func (m *OutboxMutation) ResetPayload() {
 }
 
 // SetStatus sets the "status" field.
-func (m *OutboxMutation) SetStatus(s string) {
-	m.status = &s
+func (m *OutboxMutation) SetStatus(es enum.OutboxStatus) {
+	m.status = &es
 }
 
 // Status returns the value of the "status" field in the mutation.
-func (m *OutboxMutation) Status() (r string, exists bool) {
+func (m *OutboxMutation) Status() (r enum.OutboxStatus, exists bool) {
 	v := m.status
 	if v == nil {
 		return
@@ -5492,7 +5493,7 @@ func (m *OutboxMutation) Status() (r string, exists bool) {
 // OldStatus returns the old "status" field's value of the Outbox entity.
 // If the Outbox object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *OutboxMutation) OldStatus(ctx context.Context) (v string, err error) {
+func (m *OutboxMutation) OldStatus(ctx context.Context) (v enum.OutboxStatus, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldStatus is only allowed on UpdateOne operations")
 	}
@@ -5848,7 +5849,7 @@ func (m *OutboxMutation) SetField(name string, value ent.Value) error {
 		m.SetIsDel(v)
 		return nil
 	case outbox.FieldKind:
-		v, ok := value.(string)
+		v, ok := value.(enum.OutboxKind)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -5869,7 +5870,7 @@ func (m *OutboxMutation) SetField(name string, value ent.Value) error {
 		m.SetPayload(v)
 		return nil
 	case outbox.FieldStatus:
-		v, ok := value.(string)
+		v, ok := value.(enum.OutboxStatus)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -6796,8 +6797,8 @@ type ReviewMutation struct {
 	head_sha          *string
 	req_version       *int
 	addreq_version    *int
-	ci_state          *string
-	verdict           *string
+	ci_state          *enum.CIState
+	verdict           *enum.Verdict
 	blocking_count    *int
 	addblocking_count *int
 	result            *dto.ReviewResult
@@ -7220,12 +7221,12 @@ func (m *ReviewMutation) ResetReqVersion() {
 }
 
 // SetCiState sets the "ci_state" field.
-func (m *ReviewMutation) SetCiState(s string) {
-	m.ci_state = &s
+func (m *ReviewMutation) SetCiState(es enum.CIState) {
+	m.ci_state = &es
 }
 
 // CiState returns the value of the "ci_state" field in the mutation.
-func (m *ReviewMutation) CiState() (r string, exists bool) {
+func (m *ReviewMutation) CiState() (r enum.CIState, exists bool) {
 	v := m.ci_state
 	if v == nil {
 		return
@@ -7236,7 +7237,7 @@ func (m *ReviewMutation) CiState() (r string, exists bool) {
 // OldCiState returns the old "ci_state" field's value of the Review entity.
 // If the Review object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ReviewMutation) OldCiState(ctx context.Context) (v string, err error) {
+func (m *ReviewMutation) OldCiState(ctx context.Context) (v enum.CIState, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldCiState is only allowed on UpdateOne operations")
 	}
@@ -7256,12 +7257,12 @@ func (m *ReviewMutation) ResetCiState() {
 }
 
 // SetVerdict sets the "verdict" field.
-func (m *ReviewMutation) SetVerdict(s string) {
-	m.verdict = &s
+func (m *ReviewMutation) SetVerdict(e enum.Verdict) {
+	m.verdict = &e
 }
 
 // Verdict returns the value of the "verdict" field in the mutation.
-func (m *ReviewMutation) Verdict() (r string, exists bool) {
+func (m *ReviewMutation) Verdict() (r enum.Verdict, exists bool) {
 	v := m.verdict
 	if v == nil {
 		return
@@ -7272,7 +7273,7 @@ func (m *ReviewMutation) Verdict() (r string, exists bool) {
 // OldVerdict returns the old "verdict" field's value of the Review entity.
 // If the Review object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *ReviewMutation) OldVerdict(ctx context.Context) (v string, err error) {
+func (m *ReviewMutation) OldVerdict(ctx context.Context) (v enum.Verdict, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldVerdict is only allowed on UpdateOne operations")
 	}
@@ -7634,14 +7635,14 @@ func (m *ReviewMutation) SetField(name string, value ent.Value) error {
 		m.SetReqVersion(v)
 		return nil
 	case review.FieldCiState:
-		v, ok := value.(string)
+		v, ok := value.(enum.CIState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetCiState(v)
 		return nil
 	case review.FieldVerdict:
-		v, ok := value.(string)
+		v, ok := value.(enum.Verdict)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -8422,20 +8423,20 @@ type TaskMutation struct {
 	repo                    *string
 	issue_number            *int
 	addissue_number         *int
-	state                   *string
+	state                   *enum.TaskState
 	rev                     *int
 	addrev                  *int
 	next_run_at             *time.Time
 	attempts                *int
 	addattempts             *int
 	last_error              *string
-	resume_state            *string
-	wait_reason             *string
+	resume_state            *enum.TaskState
+	wait_reason             *enum.WaitReason
 	approved_req_version    *int
 	addapproved_req_version *int
 	branch                  *string
 	worktree_path           *string
-	last_writer             *string
+	last_writer             *enum.AgentRole
 	pr_number               *int
 	addpr_number            *int
 	head_sha                *string
@@ -8754,12 +8755,12 @@ func (m *TaskMutation) ResetIssueNumber() {
 }
 
 // SetState sets the "state" field.
-func (m *TaskMutation) SetState(s string) {
-	m.state = &s
+func (m *TaskMutation) SetState(es enum.TaskState) {
+	m.state = &es
 }
 
 // State returns the value of the "state" field in the mutation.
-func (m *TaskMutation) State() (r string, exists bool) {
+func (m *TaskMutation) State() (r enum.TaskState, exists bool) {
 	v := m.state
 	if v == nil {
 		return
@@ -8770,7 +8771,7 @@ func (m *TaskMutation) State() (r string, exists bool) {
 // OldState returns the old "state" field's value of the Task entity.
 // If the Task object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TaskMutation) OldState(ctx context.Context) (v string, err error) {
+func (m *TaskMutation) OldState(ctx context.Context) (v enum.TaskState, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldState is only allowed on UpdateOne operations")
 	}
@@ -8987,12 +8988,12 @@ func (m *TaskMutation) ResetLastError() {
 }
 
 // SetResumeState sets the "resume_state" field.
-func (m *TaskMutation) SetResumeState(s string) {
-	m.resume_state = &s
+func (m *TaskMutation) SetResumeState(es enum.TaskState) {
+	m.resume_state = &es
 }
 
 // ResumeState returns the value of the "resume_state" field in the mutation.
-func (m *TaskMutation) ResumeState() (r string, exists bool) {
+func (m *TaskMutation) ResumeState() (r enum.TaskState, exists bool) {
 	v := m.resume_state
 	if v == nil {
 		return
@@ -9003,7 +9004,7 @@ func (m *TaskMutation) ResumeState() (r string, exists bool) {
 // OldResumeState returns the old "resume_state" field's value of the Task entity.
 // If the Task object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TaskMutation) OldResumeState(ctx context.Context) (v string, err error) {
+func (m *TaskMutation) OldResumeState(ctx context.Context) (v enum.TaskState, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldResumeState is only allowed on UpdateOne operations")
 	}
@@ -9023,12 +9024,12 @@ func (m *TaskMutation) ResetResumeState() {
 }
 
 // SetWaitReason sets the "wait_reason" field.
-func (m *TaskMutation) SetWaitReason(s string) {
-	m.wait_reason = &s
+func (m *TaskMutation) SetWaitReason(er enum.WaitReason) {
+	m.wait_reason = &er
 }
 
 // WaitReason returns the value of the "wait_reason" field in the mutation.
-func (m *TaskMutation) WaitReason() (r string, exists bool) {
+func (m *TaskMutation) WaitReason() (r enum.WaitReason, exists bool) {
 	v := m.wait_reason
 	if v == nil {
 		return
@@ -9039,7 +9040,7 @@ func (m *TaskMutation) WaitReason() (r string, exists bool) {
 // OldWaitReason returns the old "wait_reason" field's value of the Task entity.
 // If the Task object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TaskMutation) OldWaitReason(ctx context.Context) (v string, err error) {
+func (m *TaskMutation) OldWaitReason(ctx context.Context) (v enum.WaitReason, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldWaitReason is only allowed on UpdateOne operations")
 	}
@@ -9201,12 +9202,12 @@ func (m *TaskMutation) ResetWorktreePath() {
 }
 
 // SetLastWriter sets the "last_writer" field.
-func (m *TaskMutation) SetLastWriter(s string) {
-	m.last_writer = &s
+func (m *TaskMutation) SetLastWriter(er enum.AgentRole) {
+	m.last_writer = &er
 }
 
 // LastWriter returns the value of the "last_writer" field in the mutation.
-func (m *TaskMutation) LastWriter() (r string, exists bool) {
+func (m *TaskMutation) LastWriter() (r enum.AgentRole, exists bool) {
 	v := m.last_writer
 	if v == nil {
 		return
@@ -9217,7 +9218,7 @@ func (m *TaskMutation) LastWriter() (r string, exists bool) {
 // OldLastWriter returns the old "last_writer" field's value of the Task entity.
 // If the Task object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *TaskMutation) OldLastWriter(ctx context.Context) (v string, err error) {
+func (m *TaskMutation) OldLastWriter(ctx context.Context) (v enum.AgentRole, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldLastWriter is only allowed on UpdateOne operations")
 	}
@@ -9965,7 +9966,7 @@ func (m *TaskMutation) SetField(name string, value ent.Value) error {
 		m.SetIssueNumber(v)
 		return nil
 	case task.FieldState:
-		v, ok := value.(string)
+		v, ok := value.(enum.TaskState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -10000,14 +10001,14 @@ func (m *TaskMutation) SetField(name string, value ent.Value) error {
 		m.SetLastError(v)
 		return nil
 	case task.FieldResumeState:
-		v, ok := value.(string)
+		v, ok := value.(enum.TaskState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
 		m.SetResumeState(v)
 		return nil
 	case task.FieldWaitReason:
-		v, ok := value.(string)
+		v, ok := value.(enum.WaitReason)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -10035,7 +10036,7 @@ func (m *TaskMutation) SetField(name string, value ent.Value) error {
 		m.SetWorktreePath(v)
 		return nil
 	case task.FieldLastWriter:
-		v, ok := value.(string)
+		v, ok := value.(enum.AgentRole)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

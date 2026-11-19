@@ -4,6 +4,7 @@ package approval
 
 import (
 	"dev_orchestrator/internal/ent/predicate"
+	"dev_orchestrator/internal/enum"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -75,8 +76,9 @@ func TaskID(v int) predicate.Approval {
 }
 
 // Action applies equality check predicate on the "action" field. It's identical to ActionEQ.
-func Action(v string) predicate.Approval {
-	return predicate.Approval(sql.FieldEQ(FieldAction, v))
+func Action(v enum.Action) predicate.Approval {
+	vc := string(v)
+	return predicate.Approval(sql.FieldEQ(FieldAction, vc))
 }
 
 // OperatorOpenID applies equality check predicate on the "operator_open_id" field. It's identical to OperatorOpenIDEQ.
@@ -235,68 +237,87 @@ func TaskIDLTE(v int) predicate.Approval {
 }
 
 // ActionEQ applies the EQ predicate on the "action" field.
-func ActionEQ(v string) predicate.Approval {
-	return predicate.Approval(sql.FieldEQ(FieldAction, v))
+func ActionEQ(v enum.Action) predicate.Approval {
+	vc := string(v)
+	return predicate.Approval(sql.FieldEQ(FieldAction, vc))
 }
 
 // ActionNEQ applies the NEQ predicate on the "action" field.
-func ActionNEQ(v string) predicate.Approval {
-	return predicate.Approval(sql.FieldNEQ(FieldAction, v))
+func ActionNEQ(v enum.Action) predicate.Approval {
+	vc := string(v)
+	return predicate.Approval(sql.FieldNEQ(FieldAction, vc))
 }
 
 // ActionIn applies the In predicate on the "action" field.
-func ActionIn(vs ...string) predicate.Approval {
-	return predicate.Approval(sql.FieldIn(FieldAction, vs...))
+func ActionIn(vs ...enum.Action) predicate.Approval {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Approval(sql.FieldIn(FieldAction, v...))
 }
 
 // ActionNotIn applies the NotIn predicate on the "action" field.
-func ActionNotIn(vs ...string) predicate.Approval {
-	return predicate.Approval(sql.FieldNotIn(FieldAction, vs...))
+func ActionNotIn(vs ...enum.Action) predicate.Approval {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Approval(sql.FieldNotIn(FieldAction, v...))
 }
 
 // ActionGT applies the GT predicate on the "action" field.
-func ActionGT(v string) predicate.Approval {
-	return predicate.Approval(sql.FieldGT(FieldAction, v))
+func ActionGT(v enum.Action) predicate.Approval {
+	vc := string(v)
+	return predicate.Approval(sql.FieldGT(FieldAction, vc))
 }
 
 // ActionGTE applies the GTE predicate on the "action" field.
-func ActionGTE(v string) predicate.Approval {
-	return predicate.Approval(sql.FieldGTE(FieldAction, v))
+func ActionGTE(v enum.Action) predicate.Approval {
+	vc := string(v)
+	return predicate.Approval(sql.FieldGTE(FieldAction, vc))
 }
 
 // ActionLT applies the LT predicate on the "action" field.
-func ActionLT(v string) predicate.Approval {
-	return predicate.Approval(sql.FieldLT(FieldAction, v))
+func ActionLT(v enum.Action) predicate.Approval {
+	vc := string(v)
+	return predicate.Approval(sql.FieldLT(FieldAction, vc))
 }
 
 // ActionLTE applies the LTE predicate on the "action" field.
-func ActionLTE(v string) predicate.Approval {
-	return predicate.Approval(sql.FieldLTE(FieldAction, v))
+func ActionLTE(v enum.Action) predicate.Approval {
+	vc := string(v)
+	return predicate.Approval(sql.FieldLTE(FieldAction, vc))
 }
 
 // ActionContains applies the Contains predicate on the "action" field.
-func ActionContains(v string) predicate.Approval {
-	return predicate.Approval(sql.FieldContains(FieldAction, v))
+func ActionContains(v enum.Action) predicate.Approval {
+	vc := string(v)
+	return predicate.Approval(sql.FieldContains(FieldAction, vc))
 }
 
 // ActionHasPrefix applies the HasPrefix predicate on the "action" field.
-func ActionHasPrefix(v string) predicate.Approval {
-	return predicate.Approval(sql.FieldHasPrefix(FieldAction, v))
+func ActionHasPrefix(v enum.Action) predicate.Approval {
+	vc := string(v)
+	return predicate.Approval(sql.FieldHasPrefix(FieldAction, vc))
 }
 
 // ActionHasSuffix applies the HasSuffix predicate on the "action" field.
-func ActionHasSuffix(v string) predicate.Approval {
-	return predicate.Approval(sql.FieldHasSuffix(FieldAction, v))
+func ActionHasSuffix(v enum.Action) predicate.Approval {
+	vc := string(v)
+	return predicate.Approval(sql.FieldHasSuffix(FieldAction, vc))
 }
 
 // ActionEqualFold applies the EqualFold predicate on the "action" field.
-func ActionEqualFold(v string) predicate.Approval {
-	return predicate.Approval(sql.FieldEqualFold(FieldAction, v))
+func ActionEqualFold(v enum.Action) predicate.Approval {
+	vc := string(v)
+	return predicate.Approval(sql.FieldEqualFold(FieldAction, vc))
 }
 
 // ActionContainsFold applies the ContainsFold predicate on the "action" field.
-func ActionContainsFold(v string) predicate.Approval {
-	return predicate.Approval(sql.FieldContainsFold(FieldAction, v))
+func ActionContainsFold(v enum.Action) predicate.Approval {
+	vc := string(v)
+	return predicate.Approval(sql.FieldContainsFold(FieldAction, vc))
 }
 
 // OperatorOpenIDEQ applies the EQ predicate on the "operator_open_id" field.

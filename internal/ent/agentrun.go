@@ -4,6 +4,7 @@ package ent
 
 import (
 	"dev_orchestrator/internal/ent/agentrun"
+	"dev_orchestrator/internal/enum"
 	"fmt"
 	"strings"
 	"time"
@@ -26,11 +27,11 @@ type AgentRun struct {
 	// TaskID holds the value of the "task_id" field.
 	TaskID int `json:"task_id,omitempty"`
 	// Role holds the value of the "role" field.
-	Role string `json:"role,omitempty"`
+	Role enum.AgentRole `json:"role,omitempty"`
 	// Agent holds the value of the "agent" field.
 	Agent string `json:"agent,omitempty"`
 	// Status holds the value of the "status" field.
-	Status string `json:"status,omitempty"`
+	Status enum.RunStatus `json:"status,omitempty"`
 	// ExitCode holds the value of the "exit_code" field.
 	ExitCode *int `json:"exit_code,omitempty"`
 	// Result holds the value of the "result" field.
@@ -108,7 +109,7 @@ func (_m *AgentRun) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field role", values[i])
 			} else if value.Valid {
-				_m.Role = value.String
+				_m.Role = enum.AgentRole(value.String)
 			}
 		case agentrun.FieldAgent:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -120,7 +121,7 @@ func (_m *AgentRun) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
-				_m.Status = value.String
+				_m.Status = enum.RunStatus(value.String)
 			}
 		case agentrun.FieldExitCode:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -210,13 +211,13 @@ func (_m *AgentRun) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.TaskID))
 	builder.WriteString(", ")
 	builder.WriteString("role=")
-	builder.WriteString(_m.Role)
+	builder.WriteString(fmt.Sprintf("%v", _m.Role))
 	builder.WriteString(", ")
 	builder.WriteString("agent=")
 	builder.WriteString(_m.Agent)
 	builder.WriteString(", ")
 	builder.WriteString("status=")
-	builder.WriteString(_m.Status)
+	builder.WriteString(fmt.Sprintf("%v", _m.Status))
 	builder.WriteString(", ")
 	if v := _m.ExitCode; v != nil {
 		builder.WriteString("exit_code=")

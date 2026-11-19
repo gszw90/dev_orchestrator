@@ -7,6 +7,7 @@ import (
 	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/predicate"
 	"dev_orchestrator/internal/ent/review"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -127,13 +128,13 @@ func (_u *ReviewUpdate) AddReqVersion(v int) *ReviewUpdate {
 }
 
 // SetCiState sets the "ci_state" field.
-func (_u *ReviewUpdate) SetCiState(v string) *ReviewUpdate {
+func (_u *ReviewUpdate) SetCiState(v enum.CIState) *ReviewUpdate {
 	_u.mutation.SetCiState(v)
 	return _u
 }
 
 // SetNillableCiState sets the "ci_state" field if the given value is not nil.
-func (_u *ReviewUpdate) SetNillableCiState(v *string) *ReviewUpdate {
+func (_u *ReviewUpdate) SetNillableCiState(v *enum.CIState) *ReviewUpdate {
 	if v != nil {
 		_u.SetCiState(*v)
 	}
@@ -141,13 +142,13 @@ func (_u *ReviewUpdate) SetNillableCiState(v *string) *ReviewUpdate {
 }
 
 // SetVerdict sets the "verdict" field.
-func (_u *ReviewUpdate) SetVerdict(v string) *ReviewUpdate {
+func (_u *ReviewUpdate) SetVerdict(v enum.Verdict) *ReviewUpdate {
 	_u.mutation.SetVerdict(v)
 	return _u
 }
 
 // SetNillableVerdict sets the "verdict" field if the given value is not nil.
-func (_u *ReviewUpdate) SetNillableVerdict(v *string) *ReviewUpdate {
+func (_u *ReviewUpdate) SetNillableVerdict(v *enum.Verdict) *ReviewUpdate {
 	if v != nil {
 		_u.SetVerdict(*v)
 	}
@@ -432,13 +433,13 @@ func (_u *ReviewUpdateOne) AddReqVersion(v int) *ReviewUpdateOne {
 }
 
 // SetCiState sets the "ci_state" field.
-func (_u *ReviewUpdateOne) SetCiState(v string) *ReviewUpdateOne {
+func (_u *ReviewUpdateOne) SetCiState(v enum.CIState) *ReviewUpdateOne {
 	_u.mutation.SetCiState(v)
 	return _u
 }
 
 // SetNillableCiState sets the "ci_state" field if the given value is not nil.
-func (_u *ReviewUpdateOne) SetNillableCiState(v *string) *ReviewUpdateOne {
+func (_u *ReviewUpdateOne) SetNillableCiState(v *enum.CIState) *ReviewUpdateOne {
 	if v != nil {
 		_u.SetCiState(*v)
 	}
@@ -446,13 +447,13 @@ func (_u *ReviewUpdateOne) SetNillableCiState(v *string) *ReviewUpdateOne {
 }
 
 // SetVerdict sets the "verdict" field.
-func (_u *ReviewUpdateOne) SetVerdict(v string) *ReviewUpdateOne {
+func (_u *ReviewUpdateOne) SetVerdict(v enum.Verdict) *ReviewUpdateOne {
 	_u.mutation.SetVerdict(v)
 	return _u
 }
 
 // SetNillableVerdict sets the "verdict" field if the given value is not nil.
-func (_u *ReviewUpdateOne) SetNillableVerdict(v *string) *ReviewUpdateOne {
+func (_u *ReviewUpdateOne) SetNillableVerdict(v *enum.Verdict) *ReviewUpdateOne {
 	if v != nil {
 		_u.SetVerdict(*v)
 	}

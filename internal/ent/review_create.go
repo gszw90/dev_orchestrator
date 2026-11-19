@@ -6,6 +6,7 @@ import (
 	"context"
 	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/review"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -90,13 +91,13 @@ func (_c *ReviewCreate) SetReqVersion(v int) *ReviewCreate {
 }
 
 // SetCiState sets the "ci_state" field.
-func (_c *ReviewCreate) SetCiState(v string) *ReviewCreate {
+func (_c *ReviewCreate) SetCiState(v enum.CIState) *ReviewCreate {
 	_c.mutation.SetCiState(v)
 	return _c
 }
 
 // SetVerdict sets the "verdict" field.
-func (_c *ReviewCreate) SetVerdict(v string) *ReviewCreate {
+func (_c *ReviewCreate) SetVerdict(v enum.Verdict) *ReviewCreate {
 	_c.mutation.SetVerdict(v)
 	return _c
 }
@@ -433,7 +434,7 @@ func (u *ReviewUpsert) AddReqVersion(v int) *ReviewUpsert {
 }
 
 // SetCiState sets the "ci_state" field.
-func (u *ReviewUpsert) SetCiState(v string) *ReviewUpsert {
+func (u *ReviewUpsert) SetCiState(v enum.CIState) *ReviewUpsert {
 	u.Set(review.FieldCiState, v)
 	return u
 }
@@ -445,7 +446,7 @@ func (u *ReviewUpsert) UpdateCiState() *ReviewUpsert {
 }
 
 // SetVerdict sets the "verdict" field.
-func (u *ReviewUpsert) SetVerdict(v string) *ReviewUpsert {
+func (u *ReviewUpsert) SetVerdict(v enum.Verdict) *ReviewUpsert {
 	u.Set(review.FieldVerdict, v)
 	return u
 }
@@ -655,7 +656,7 @@ func (u *ReviewUpsertOne) UpdateReqVersion() *ReviewUpsertOne {
 }
 
 // SetCiState sets the "ci_state" field.
-func (u *ReviewUpsertOne) SetCiState(v string) *ReviewUpsertOne {
+func (u *ReviewUpsertOne) SetCiState(v enum.CIState) *ReviewUpsertOne {
 	return u.Update(func(s *ReviewUpsert) {
 		s.SetCiState(v)
 	})
@@ -669,7 +670,7 @@ func (u *ReviewUpsertOne) UpdateCiState() *ReviewUpsertOne {
 }
 
 // SetVerdict sets the "verdict" field.
-func (u *ReviewUpsertOne) SetVerdict(v string) *ReviewUpsertOne {
+func (u *ReviewUpsertOne) SetVerdict(v enum.Verdict) *ReviewUpsertOne {
 	return u.Update(func(s *ReviewUpsert) {
 		s.SetVerdict(v)
 	})
@@ -1055,7 +1056,7 @@ func (u *ReviewUpsertBulk) UpdateReqVersion() *ReviewUpsertBulk {
 }
 
 // SetCiState sets the "ci_state" field.
-func (u *ReviewUpsertBulk) SetCiState(v string) *ReviewUpsertBulk {
+func (u *ReviewUpsertBulk) SetCiState(v enum.CIState) *ReviewUpsertBulk {
 	return u.Update(func(s *ReviewUpsert) {
 		s.SetCiState(v)
 	})
@@ -1069,7 +1070,7 @@ func (u *ReviewUpsertBulk) UpdateCiState() *ReviewUpsertBulk {
 }
 
 // SetVerdict sets the "verdict" field.
-func (u *ReviewUpsertBulk) SetVerdict(v string) *ReviewUpsertBulk {
+func (u *ReviewUpsertBulk) SetVerdict(v enum.Verdict) *ReviewUpsertBulk {
 	return u.Update(func(s *ReviewUpsert) {
 		s.SetVerdict(v)
 	})

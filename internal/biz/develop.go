@@ -14,6 +14,7 @@ import (
 	"dev_orchestrator/internal/ai/prompts"
 	"dev_orchestrator/internal/config"
 	"dev_orchestrator/internal/dto"
+	"dev_orchestrator/internal/enum"
 	"dev_orchestrator/internal/platform/git"
 	"dev_orchestrator/internal/repo"
 )
@@ -32,7 +33,7 @@ type writeData struct {
 }
 
 func (e *Engine) develop(ctx context.Context, t *dto.Task) error {
-	return e.write(ctx, t, agent.RoleDevelopment, "development.md", "")
+	return e.write(ctx, t, enum.RoleDevelopment, "development.md", "")
 }
 
 func (e *Engine) fix(ctx context.Context, t *dto.Task) error {
@@ -40,7 +41,7 @@ func (e *Engine) fix(ctx context.Context, t *dto.Task) error {
 	if err != nil {
 		return err
 	}
-	return e.write(ctx, t, agent.RoleFix, "fix.md", problems)
+	return e.write(ctx, t, enum.RoleFix, "fix.md", problems)
 }
 
 // problems are the latest review findings on the current head plus the last failure.
@@ -50,7 +51,7 @@ func (e *Engine) problems(ctx context.Context, t *dto.Task) (string, error) {
 	if err != nil && !errors.Is(err, repo.ErrNotFound) {
 		return "", err
 	}
-	if rv != nil && (rv.Verdict != "pass" || rv.BlockingCount > 0) {
+	if rv != nil && (rv.Verdict != enum.VerdictPass || rv.BlockingCount > 0) {
 		raw, _ := json.MarshalIndent(rv.Result, "", "  ")
 		parts = append(parts, "Review 结果：\n"+string(raw))
 	}
@@ -61,7 +62,7 @@ func (e *Engine) problems(ctx context.Context, t *dto.Task) (string, error) {
 }
 
 // write runs the development or fix agent in the task worktree.
-func (e *Engine) write(ctx context.Context, t *dto.Task, role, tmpl, problems string) error {
+func (e *Engine) write(ctx context.Context, t *dto.Task, role enum.AgentRole, tmpl, problems string) error {
 	resumed, err := e.ensureWorktree(ctx, t)
 	if err != nil {
 		return err
@@ -77,7 +78,7 @@ func (e *Engine) write(ctx context.Context, t *dto.Task, role, tmpl, problems st
 	}
 	out, quota, err := e.runAgent(ctx, t, role, prompt, "agent_result.json")
 	if quota {
-		return e.move(ctx, t, QuotaPaused, func(p *dto.TaskPatch) { p.ResumeState = new(t.State) })
+		return e.move(ctx, t, enum.TaskQuotaPaused, func(p *dto.TaskPatch) { p.ResumeState = new(t.State) })
 	}
 	if err != nil {
 		return err
@@ -90,12 +91,12 @@ func (e *Engine) write(ctx context.Context, t *dto.Task, role, tmpl, problems st
 		return fmt.Errorf("invalid agent result: %w", err)
 	}
 	if res.Status == "blocked" {
-		return e.move(ctx, t, AwaitingDecision, func(p *dto.TaskPatch) {
-			p.WaitReason = new(waitAgentBlocked)
+		return e.move(ctx, t, enum.TaskAwaitingDecision, func(p *dto.TaskPatch) {
+			p.WaitReason = new(enum.WaitAgentBlocked)
 			p.LastError = new(res.BlockedReason)
 		})
 	}
-	return e.move(ctx, t, Verifying, func(p *dto.TaskPatch) { p.LastWriter = new(role) })
+	return e.move(ctx, t, enum.TaskVerifying, func(p *dto.TaskPatch) { p.LastWriter = new(role) })
 }
 
 // ensureWorktree creates or reuses the task worktree; it reports whether it already existed.
@@ -145,28 +146,32 @@ func (e *Engine) protected(t *dto.Task) []string {
 }
 
 // runAgent executes one agent run and records it; quota reports an exhausted subscription.
-func (e *Engine) runAgent(ctx context.Context, t *dto.Task, role, prompt, schema string) (json.RawMessage, bool, error) {
+func (e *Engine) runAgent(ctx context.Context, t *dto.Task, role enum.AgentRole, prompt, schema string) (json.RawMessage, bool, error) {
 	provider, timeout := e.roleConfig(role)
+	schemaJSON, err := prompts.Schema(schema)
+	if err != nil {
+		return nil, false, err
+	}
 	id, err := e.db.CreateAgentRun(ctx, dto.AgentRun{TaskID: t.ID, Role: role, Agent: provider.Type,
-		Status: "running", StartedAt: e.now()})
+		Status: enum.RunRunning, StartedAt: e.now()})
 	if err != nil {
 		return nil, false, err
 	}
 	logPath := filepath.Join(e.cfg.DataDir(), "logs", fmt.Sprintf("task-%d", t.ID), fmt.Sprintf("run-%d.log", id))
 	res, runErr := agent.Run(ctx, agent.Request{
 		Provider: provider, Role: role, Dir: t.WorktreePath, Prompt: prompt,
-		Schema: prompts.Schema(schema), LogPath: logPath, Timeout: timeout, ConfigPath: e.cfg.Path,
+		Schema: schemaJSON, LogPath: logPath, Timeout: timeout, ConfigPath: e.cfg.Path,
 	})
 	run := dto.AgentRun{ID: id, LogPath: logPath, FinishedAt: new(e.now()), Error: errText(runErr)}
 	switch {
 	case res.Quota:
-		run.Status = "quota"
+		run.Status = enum.RunQuota
 	case ctx.Err() != nil:
-		run.Status = "interrupted"
+		run.Status = enum.RunInterrupted
 	case runErr != nil:
-		run.Status = "failed"
+		run.Status = enum.RunFailed
 	default:
-		run.Status, run.Result = "succeeded", new(string(res.Output))
+		run.Status, run.Result = enum.RunSucceeded, new(string(res.Output))
 	}
 	// Record with a fresh context: the step context may already be cancelled.
 	if err := e.db.FinishAgentRun(context.WithoutCancel(ctx), run); err != nil {
@@ -175,12 +180,12 @@ func (e *Engine) runAgent(ctx context.Context, t *dto.Task, role, prompt, schema
 	return res.Output, res.Quota, runErr
 }
 
-func (e *Engine) roleConfig(role string) (config.AgentProvider, time.Duration) {
+func (e *Engine) roleConfig(role enum.AgentRole) (config.AgentProvider, time.Duration) {
 	a := e.cfg.Agents
 	switch role {
-	case agent.RoleReview:
+	case enum.RoleReview:
 		return a.Providers[a.Roles.Review], a.Timeouts.Review
-	case agent.RoleFix:
+	case enum.RoleFix:
 		return a.Providers[a.Roles.Fix], a.Timeouts.Fix
 	}
 	return a.Providers[a.Roles.Development], a.Timeouts.Development
@@ -195,7 +200,7 @@ func errText(err error) string {
 
 // lastSummary is the latest successful development/fix agent summary, for the PR body.
 func (e *Engine) lastSummary(ctx context.Context, t *dto.Task) string {
-	run, err := e.db.LatestAgentRun(ctx, t.ID, "succeeded", agent.RoleDevelopment, agent.RoleFix)
+	run, err := e.db.LatestAgentRun(ctx, t.ID, enum.RunSucceeded, enum.RoleDevelopment, enum.RoleFix)
 	if err != nil || run.Result == nil {
 		return ""
 	}

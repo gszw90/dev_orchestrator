@@ -5,6 +5,7 @@ package ent
 import (
 	"context"
 	"dev_orchestrator/internal/ent/approval"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -71,7 +72,7 @@ func (_c *ApprovalCreate) SetTaskID(v int) *ApprovalCreate {
 }
 
 // SetAction sets the "action" field.
-func (_c *ApprovalCreate) SetAction(v string) *ApprovalCreate {
+func (_c *ApprovalCreate) SetAction(v enum.Action) *ApprovalCreate {
 	_c.mutation.SetAction(v)
 	return _c
 }
@@ -387,7 +388,7 @@ func (u *ApprovalUpsert) AddTaskID(v int) *ApprovalUpsert {
 }
 
 // SetAction sets the "action" field.
-func (u *ApprovalUpsert) SetAction(v string) *ApprovalUpsert {
+func (u *ApprovalUpsert) SetAction(v enum.Action) *ApprovalUpsert {
 	u.Set(approval.FieldAction, v)
 	return u
 }
@@ -571,7 +572,7 @@ func (u *ApprovalUpsertOne) UpdateTaskID() *ApprovalUpsertOne {
 }
 
 // SetAction sets the "action" field.
-func (u *ApprovalUpsertOne) SetAction(v string) *ApprovalUpsertOne {
+func (u *ApprovalUpsertOne) SetAction(v enum.Action) *ApprovalUpsertOne {
 	return u.Update(func(s *ApprovalUpsert) {
 		s.SetAction(v)
 	})
@@ -936,7 +937,7 @@ func (u *ApprovalUpsertBulk) UpdateTaskID() *ApprovalUpsertBulk {
 }
 
 // SetAction sets the "action" field.
-func (u *ApprovalUpsertBulk) SetAction(v string) *ApprovalUpsertBulk {
+func (u *ApprovalUpsertBulk) SetAction(v enum.Action) *ApprovalUpsertBulk {
 	return u.Update(func(s *ApprovalUpsert) {
 		s.SetAction(v)
 	})

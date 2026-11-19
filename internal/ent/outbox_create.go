@@ -5,6 +5,7 @@ package ent
 import (
 	"context"
 	"dev_orchestrator/internal/ent/outbox"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -65,7 +66,7 @@ func (_c *OutboxCreate) SetNillableIsDel(v *bool) *OutboxCreate {
 }
 
 // SetKind sets the "kind" field.
-func (_c *OutboxCreate) SetKind(v string) *OutboxCreate {
+func (_c *OutboxCreate) SetKind(v enum.OutboxKind) *OutboxCreate {
 	_c.mutation.SetKind(v)
 	return _c
 }
@@ -83,13 +84,13 @@ func (_c *OutboxCreate) SetPayload(v string) *OutboxCreate {
 }
 
 // SetStatus sets the "status" field.
-func (_c *OutboxCreate) SetStatus(v string) *OutboxCreate {
+func (_c *OutboxCreate) SetStatus(v enum.OutboxStatus) *OutboxCreate {
 	_c.mutation.SetStatus(v)
 	return _c
 }
 
 // SetNillableStatus sets the "status" field if the given value is not nil.
-func (_c *OutboxCreate) SetNillableStatus(v *string) *OutboxCreate {
+func (_c *OutboxCreate) SetNillableStatus(v *enum.OutboxStatus) *OutboxCreate {
 	if v != nil {
 		_c.SetStatus(*v)
 	}
@@ -394,7 +395,7 @@ func (u *OutboxUpsert) UpdateIsDel() *OutboxUpsert {
 }
 
 // SetKind sets the "kind" field.
-func (u *OutboxUpsert) SetKind(v string) *OutboxUpsert {
+func (u *OutboxUpsert) SetKind(v enum.OutboxKind) *OutboxUpsert {
 	u.Set(outbox.FieldKind, v)
 	return u
 }
@@ -430,7 +431,7 @@ func (u *OutboxUpsert) UpdatePayload() *OutboxUpsert {
 }
 
 // SetStatus sets the "status" field.
-func (u *OutboxUpsert) SetStatus(v string) *OutboxUpsert {
+func (u *OutboxUpsert) SetStatus(v enum.OutboxStatus) *OutboxUpsert {
 	u.Set(outbox.FieldStatus, v)
 	return u
 }
@@ -575,7 +576,7 @@ func (u *OutboxUpsertOne) UpdateIsDel() *OutboxUpsertOne {
 }
 
 // SetKind sets the "kind" field.
-func (u *OutboxUpsertOne) SetKind(v string) *OutboxUpsertOne {
+func (u *OutboxUpsertOne) SetKind(v enum.OutboxKind) *OutboxUpsertOne {
 	return u.Update(func(s *OutboxUpsert) {
 		s.SetKind(v)
 	})
@@ -617,7 +618,7 @@ func (u *OutboxUpsertOne) UpdatePayload() *OutboxUpsertOne {
 }
 
 // SetStatus sets the "status" field.
-func (u *OutboxUpsertOne) SetStatus(v string) *OutboxUpsertOne {
+func (u *OutboxUpsertOne) SetStatus(v enum.OutboxStatus) *OutboxUpsertOne {
 	return u.Update(func(s *OutboxUpsert) {
 		s.SetStatus(v)
 	})
@@ -940,7 +941,7 @@ func (u *OutboxUpsertBulk) UpdateIsDel() *OutboxUpsertBulk {
 }
 
 // SetKind sets the "kind" field.
-func (u *OutboxUpsertBulk) SetKind(v string) *OutboxUpsertBulk {
+func (u *OutboxUpsertBulk) SetKind(v enum.OutboxKind) *OutboxUpsertBulk {
 	return u.Update(func(s *OutboxUpsert) {
 		s.SetKind(v)
 	})
@@ -982,7 +983,7 @@ func (u *OutboxUpsertBulk) UpdatePayload() *OutboxUpsertBulk {
 }
 
 // SetStatus sets the "status" field.
-func (u *OutboxUpsertBulk) SetStatus(v string) *OutboxUpsertBulk {
+func (u *OutboxUpsertBulk) SetStatus(v enum.OutboxStatus) *OutboxUpsertBulk {
 	return u.Update(func(s *OutboxUpsert) {
 		s.SetStatus(v)
 	})

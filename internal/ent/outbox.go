@@ -4,6 +4,7 @@ package ent
 
 import (
 	"dev_orchestrator/internal/ent/outbox"
+	"dev_orchestrator/internal/enum"
 	"fmt"
 	"strings"
 	"time"
@@ -24,13 +25,13 @@ type Outbox struct {
 	// IsDel holds the value of the "is_del" field.
 	IsDel bool `json:"is_del,omitempty"`
 	// Kind holds the value of the "kind" field.
-	Kind string `json:"kind,omitempty"`
+	Kind enum.OutboxKind `json:"kind,omitempty"`
 	// DedupeKey holds the value of the "dedupe_key" field.
 	DedupeKey string `json:"dedupe_key,omitempty"`
 	// Payload holds the value of the "payload" field.
 	Payload string `json:"payload,omitempty"`
 	// Status holds the value of the "status" field.
-	Status string `json:"status,omitempty"`
+	Status enum.OutboxStatus `json:"status,omitempty"`
 	// Attempts holds the value of the "attempts" field.
 	Attempts int `json:"attempts,omitempty"`
 	// NextAttemptAt holds the value of the "next_attempt_at" field.
@@ -98,7 +99,7 @@ func (_m *Outbox) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
-				_m.Kind = value.String
+				_m.Kind = enum.OutboxKind(value.String)
 			}
 		case outbox.FieldDedupeKey:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -116,7 +117,7 @@ func (_m *Outbox) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
-				_m.Status = value.String
+				_m.Status = enum.OutboxStatus(value.String)
 			}
 		case outbox.FieldAttempts:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -189,7 +190,7 @@ func (_m *Outbox) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.IsDel))
 	builder.WriteString(", ")
 	builder.WriteString("kind=")
-	builder.WriteString(_m.Kind)
+	builder.WriteString(fmt.Sprintf("%v", _m.Kind))
 	builder.WriteString(", ")
 	builder.WriteString("dedupe_key=")
 	builder.WriteString(_m.DedupeKey)
@@ -198,7 +199,7 @@ func (_m *Outbox) String() string {
 	builder.WriteString(_m.Payload)
 	builder.WriteString(", ")
 	builder.WriteString("status=")
-	builder.WriteString(_m.Status)
+	builder.WriteString(fmt.Sprintf("%v", _m.Status))
 	builder.WriteString(", ")
 	builder.WriteString("attempts=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Attempts))

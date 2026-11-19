@@ -4,6 +4,7 @@ package review
 
 import (
 	"dev_orchestrator/internal/ent/predicate"
+	"dev_orchestrator/internal/enum"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -90,13 +91,15 @@ func ReqVersion(v int) predicate.Review {
 }
 
 // CiState applies equality check predicate on the "ci_state" field. It's identical to CiStateEQ.
-func CiState(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldCiState, v))
+func CiState(v enum.CIState) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldEQ(FieldCiState, vc))
 }
 
 // Verdict applies equality check predicate on the "verdict" field. It's identical to VerdictEQ.
-func Verdict(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldVerdict, v))
+func Verdict(v enum.Verdict) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldEQ(FieldVerdict, vc))
 }
 
 // BlockingCount applies equality check predicate on the "blocking_count" field. It's identical to BlockingCountEQ.
@@ -385,133 +388,171 @@ func ReqVersionLTE(v int) predicate.Review {
 }
 
 // CiStateEQ applies the EQ predicate on the "ci_state" field.
-func CiStateEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldCiState, v))
+func CiStateEQ(v enum.CIState) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldEQ(FieldCiState, vc))
 }
 
 // CiStateNEQ applies the NEQ predicate on the "ci_state" field.
-func CiStateNEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldNEQ(FieldCiState, v))
+func CiStateNEQ(v enum.CIState) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldNEQ(FieldCiState, vc))
 }
 
 // CiStateIn applies the In predicate on the "ci_state" field.
-func CiStateIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldIn(FieldCiState, vs...))
+func CiStateIn(vs ...enum.CIState) predicate.Review {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Review(sql.FieldIn(FieldCiState, v...))
 }
 
 // CiStateNotIn applies the NotIn predicate on the "ci_state" field.
-func CiStateNotIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldNotIn(FieldCiState, vs...))
+func CiStateNotIn(vs ...enum.CIState) predicate.Review {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Review(sql.FieldNotIn(FieldCiState, v...))
 }
 
 // CiStateGT applies the GT predicate on the "ci_state" field.
-func CiStateGT(v string) predicate.Review {
-	return predicate.Review(sql.FieldGT(FieldCiState, v))
+func CiStateGT(v enum.CIState) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldGT(FieldCiState, vc))
 }
 
 // CiStateGTE applies the GTE predicate on the "ci_state" field.
-func CiStateGTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldGTE(FieldCiState, v))
+func CiStateGTE(v enum.CIState) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldGTE(FieldCiState, vc))
 }
 
 // CiStateLT applies the LT predicate on the "ci_state" field.
-func CiStateLT(v string) predicate.Review {
-	return predicate.Review(sql.FieldLT(FieldCiState, v))
+func CiStateLT(v enum.CIState) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldLT(FieldCiState, vc))
 }
 
 // CiStateLTE applies the LTE predicate on the "ci_state" field.
-func CiStateLTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldLTE(FieldCiState, v))
+func CiStateLTE(v enum.CIState) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldLTE(FieldCiState, vc))
 }
 
 // CiStateContains applies the Contains predicate on the "ci_state" field.
-func CiStateContains(v string) predicate.Review {
-	return predicate.Review(sql.FieldContains(FieldCiState, v))
+func CiStateContains(v enum.CIState) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldContains(FieldCiState, vc))
 }
 
 // CiStateHasPrefix applies the HasPrefix predicate on the "ci_state" field.
-func CiStateHasPrefix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasPrefix(FieldCiState, v))
+func CiStateHasPrefix(v enum.CIState) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldHasPrefix(FieldCiState, vc))
 }
 
 // CiStateHasSuffix applies the HasSuffix predicate on the "ci_state" field.
-func CiStateHasSuffix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasSuffix(FieldCiState, v))
+func CiStateHasSuffix(v enum.CIState) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldHasSuffix(FieldCiState, vc))
 }
 
 // CiStateEqualFold applies the EqualFold predicate on the "ci_state" field.
-func CiStateEqualFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldEqualFold(FieldCiState, v))
+func CiStateEqualFold(v enum.CIState) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldEqualFold(FieldCiState, vc))
 }
 
 // CiStateContainsFold applies the ContainsFold predicate on the "ci_state" field.
-func CiStateContainsFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldContainsFold(FieldCiState, v))
+func CiStateContainsFold(v enum.CIState) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldContainsFold(FieldCiState, vc))
 }
 
 // VerdictEQ applies the EQ predicate on the "verdict" field.
-func VerdictEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldEQ(FieldVerdict, v))
+func VerdictEQ(v enum.Verdict) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldEQ(FieldVerdict, vc))
 }
 
 // VerdictNEQ applies the NEQ predicate on the "verdict" field.
-func VerdictNEQ(v string) predicate.Review {
-	return predicate.Review(sql.FieldNEQ(FieldVerdict, v))
+func VerdictNEQ(v enum.Verdict) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldNEQ(FieldVerdict, vc))
 }
 
 // VerdictIn applies the In predicate on the "verdict" field.
-func VerdictIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldIn(FieldVerdict, vs...))
+func VerdictIn(vs ...enum.Verdict) predicate.Review {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Review(sql.FieldIn(FieldVerdict, v...))
 }
 
 // VerdictNotIn applies the NotIn predicate on the "verdict" field.
-func VerdictNotIn(vs ...string) predicate.Review {
-	return predicate.Review(sql.FieldNotIn(FieldVerdict, vs...))
+func VerdictNotIn(vs ...enum.Verdict) predicate.Review {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Review(sql.FieldNotIn(FieldVerdict, v...))
 }
 
 // VerdictGT applies the GT predicate on the "verdict" field.
-func VerdictGT(v string) predicate.Review {
-	return predicate.Review(sql.FieldGT(FieldVerdict, v))
+func VerdictGT(v enum.Verdict) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldGT(FieldVerdict, vc))
 }
 
 // VerdictGTE applies the GTE predicate on the "verdict" field.
-func VerdictGTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldGTE(FieldVerdict, v))
+func VerdictGTE(v enum.Verdict) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldGTE(FieldVerdict, vc))
 }
 
 // VerdictLT applies the LT predicate on the "verdict" field.
-func VerdictLT(v string) predicate.Review {
-	return predicate.Review(sql.FieldLT(FieldVerdict, v))
+func VerdictLT(v enum.Verdict) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldLT(FieldVerdict, vc))
 }
 
 // VerdictLTE applies the LTE predicate on the "verdict" field.
-func VerdictLTE(v string) predicate.Review {
-	return predicate.Review(sql.FieldLTE(FieldVerdict, v))
+func VerdictLTE(v enum.Verdict) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldLTE(FieldVerdict, vc))
 }
 
 // VerdictContains applies the Contains predicate on the "verdict" field.
-func VerdictContains(v string) predicate.Review {
-	return predicate.Review(sql.FieldContains(FieldVerdict, v))
+func VerdictContains(v enum.Verdict) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldContains(FieldVerdict, vc))
 }
 
 // VerdictHasPrefix applies the HasPrefix predicate on the "verdict" field.
-func VerdictHasPrefix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasPrefix(FieldVerdict, v))
+func VerdictHasPrefix(v enum.Verdict) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldHasPrefix(FieldVerdict, vc))
 }
 
 // VerdictHasSuffix applies the HasSuffix predicate on the "verdict" field.
-func VerdictHasSuffix(v string) predicate.Review {
-	return predicate.Review(sql.FieldHasSuffix(FieldVerdict, v))
+func VerdictHasSuffix(v enum.Verdict) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldHasSuffix(FieldVerdict, vc))
 }
 
 // VerdictEqualFold applies the EqualFold predicate on the "verdict" field.
-func VerdictEqualFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldEqualFold(FieldVerdict, v))
+func VerdictEqualFold(v enum.Verdict) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldEqualFold(FieldVerdict, vc))
 }
 
 // VerdictContainsFold applies the ContainsFold predicate on the "verdict" field.
-func VerdictContainsFold(v string) predicate.Review {
-	return predicate.Review(sql.FieldContainsFold(FieldVerdict, v))
+func VerdictContainsFold(v enum.Verdict) predicate.Review {
+	vc := string(v)
+	return predicate.Review(sql.FieldContainsFold(FieldVerdict, vc))
 }
 
 // BlockingCountEQ applies the EQ predicate on the "blocking_count" field.

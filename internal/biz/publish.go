@@ -10,8 +10,8 @@ import (
 
 	"dev_orchestrator/internal/ai/agent"
 	"dev_orchestrator/internal/dto"
+	"dev_orchestrator/internal/enum"
 	"dev_orchestrator/internal/platform/git"
-	"dev_orchestrator/internal/platform/github"
 )
 
 // errSecret is a verification failure that must not be retried by the agent.
@@ -24,21 +24,21 @@ func (e *Engine) verify(ctx context.Context, t *dto.Task) error {
 	}
 	switch {
 	case reason == "":
-		return e.move(ctx, t, Publishing, nil)
+		return e.move(ctx, t, enum.TaskPublishing, nil)
 	case reason == errSecret.Error():
-		return e.move(ctx, t, AwaitingDecision, func(p *dto.TaskPatch) {
-			p.WaitReason = new(waitSecretLeak)
+		return e.move(ctx, t, enum.TaskAwaitingDecision, func(p *dto.TaskPatch) {
+			p.WaitReason = new(enum.WaitSecretLeak)
 			p.LastError = new(reason)
 		})
 	case t.VerifyRetries < e.cfg.Workflow.MaxVerifyRetries:
-		back := Developing
-		if t.LastWriter == agent.RoleFix {
-			back = Fixing
+		back := enum.TaskDeveloping
+		if t.LastWriter == enum.RoleFix {
+			back = enum.TaskFixing
 		}
 		return e.move(ctx, t, back, func(p *dto.TaskPatch) { p.AddVerifyRetries = 1; p.LastError = new(reason) })
 	}
-	return e.move(ctx, t, AwaitingDecision, func(p *dto.TaskPatch) {
-		p.WaitReason = new(waitVerifyFailed)
+	return e.move(ctx, t, enum.TaskAwaitingDecision, func(p *dto.TaskPatch) {
+		p.WaitReason = new(enum.WaitVerifyFailed)
 		p.LastError = new(reason)
 	})
 }
@@ -102,8 +102,8 @@ func (e *Engine) publish(ctx context.Context, t *dto.Task) error {
 		return err
 	}
 	if moved {
-		return e.move(ctx, t, AwaitingDecision, func(p *dto.TaskPatch) {
-			p.WaitReason = new(waitBranchMoved)
+		return e.move(ctx, t, enum.TaskAwaitingDecision, func(p *dto.TaskPatch) {
+			p.WaitReason = new(enum.WaitBranchMoved)
 			p.LastError = new("远端分支 " + t.Branch + " 有不属于本任务的提交")
 		})
 	}
@@ -117,7 +117,7 @@ func (e *Engine) publish(ctx context.Context, t *dto.Task) error {
 				return err
 			}
 		}
-		return e.move(ctx, t, CIPending, func(p *dto.TaskPatch) {
+		return e.move(ctx, t, enum.TaskCIPending, func(p *dto.TaskPatch) {
 			p.PrNumber = new(pr)
 			p.HeadSha = new(head)
 			p.VerifyRetries = new(0)
@@ -201,23 +201,20 @@ func (e *Engine) checkCI(ctx context.Context, t *dto.Task) error {
 	if err != nil {
 		return err
 	}
-	if state == github.CINone && t.PushedAt != nil && e.now().Sub(*t.PushedAt) > e.cfg.Workflow.CIAbsentGrace {
-		state = ciNone
+	if state == enum.CINone && t.PushedAt != nil && e.now().Sub(*t.PushedAt) > e.cfg.Workflow.CIAbsentGrace {
+		state = enum.CIAbsent
 	}
 	switch state {
-	case github.CISuccess, ciNone:
-		return e.move(ctx, t, Reviewing, func(p *dto.TaskPatch) { p.AddReviewRounds = 1 })
-	case github.CIFailure:
+	case enum.CISuccess, enum.CIAbsent:
+		return e.move(ctx, t, enum.TaskReviewing, func(p *dto.TaskPatch) { p.AddReviewRounds = 1 })
+	case enum.CIFailure:
 		if e.cfg.Workflow.AutoFix && t.FixCount < e.cfg.Workflow.MaxFixAttempts {
-			return e.move(ctx, t, Fixing, func(p *dto.TaskPatch) { p.AddFixCount = 1; p.LastError = new("CI 失败：\n" + detail) })
+			return e.move(ctx, t, enum.TaskFixing, func(p *dto.TaskPatch) { p.AddFixCount = 1; p.LastError = new("CI 失败：\n" + detail) })
 		}
-		return e.move(ctx, t, AwaitingDecision, func(p *dto.TaskPatch) {
-			p.WaitReason = new(waitCIFailed)
+		return e.move(ctx, t, enum.TaskAwaitingDecision, func(p *dto.TaskPatch) {
+			p.WaitReason = new(enum.WaitCIFailed)
 			p.LastError = new("CI 失败：\n" + detail)
 		})
 	}
 	return e.reschedule(ctx, t, e.cfg.Workflow.CIPollInterval)
 }
-
-// ciNone marks a repository without CI once the grace period has passed.
-const ciNone = "no_ci"

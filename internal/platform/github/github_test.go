@@ -8,6 +8,8 @@ import (
 	"testing"
 
 	gh "github.com/google/go-github/v93/github"
+
+	"dev_orchestrator/internal/enum"
 )
 
 func run(status, conclusion string) *gh.CheckRun {
@@ -27,14 +29,14 @@ func TestAggregate(t *testing.T) {
 		name   string
 		runs   []*gh.CheckRun
 		status *gh.CombinedStatus
-		want   string
+		want   enum.CIState
 	}{
-		{"nothing yet", nil, combined(), CINone},
-		{"all green", []*gh.CheckRun{run("completed", "success"), run("completed", "skipped")}, combined("success"), CISuccess},
-		{"running", []*gh.CheckRun{run("in_progress", "")}, combined(), CIPending},
-		{"status pending", nil, combined("pending"), CIPending},
-		{"failed run wins over pending", []*gh.CheckRun{run("completed", "timed_out"), run("queued", "")}, combined(), CIFailure},
-		{"status error", []*gh.CheckRun{run("completed", "success")}, combined("error"), CIFailure},
+		{"nothing yet", nil, combined(), enum.CINone},
+		{"all green", []*gh.CheckRun{run("completed", "success"), run("completed", "skipped")}, combined("success"), enum.CISuccess},
+		{"running", []*gh.CheckRun{run("in_progress", "")}, combined(), enum.CIPending},
+		{"status pending", nil, combined("pending"), enum.CIPending},
+		{"failed run wins over pending", []*gh.CheckRun{run("completed", "timed_out"), run("queued", "")}, combined(), enum.CIFailure},
+		{"status error", []*gh.CheckRun{run("completed", "success")}, combined("error"), enum.CIFailure},
 	}
 	for _, c := range cases {
 		if got, _ := Aggregate(c.runs, c.status); got != c.want {

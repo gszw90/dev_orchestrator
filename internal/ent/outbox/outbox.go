@@ -3,6 +3,7 @@
 package outbox
 
 import (
+	"dev_orchestrator/internal/enum"
 	"time"
 
 	"entgo.io/ent"
@@ -83,7 +84,7 @@ var (
 	// DefaultIsDel holds the default value on creation for the "is_del" field.
 	DefaultIsDel bool
 	// DefaultStatus holds the default value on creation for the "status" field.
-	DefaultStatus string
+	DefaultStatus enum.OutboxStatus
 	// DefaultAttempts holds the default value on creation for the "attempts" field.
 	DefaultAttempts int
 	// DefaultLastError holds the default value on creation for the "last_error" field.

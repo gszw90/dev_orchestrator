@@ -80,7 +80,7 @@ func TestRetriesInvalidOutputThenSucceeds(t *testing.T) {
 	if err := c.Complete(context.Background(), "sys", "user", parseAnswer(&out), record(calls)); err != nil || !out.OK {
 		t.Fatalf("out=%v err=%v", out, err)
 	}
-	if got := (*calls)[0].Status + "," + (*calls)[1].Status; got != "invalid_output,ok" {
+	if got := string((*calls)[0].Status) + "," + string((*calls)[1].Status); got != "invalid_output,ok" {
 		t.Fatalf("statuses = %s", got)
 	}
 	if *(*calls)[1].InputTokens != 3 {

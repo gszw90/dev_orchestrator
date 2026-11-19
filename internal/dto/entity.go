@@ -1,23 +1,27 @@
 package dto
 
-import "time"
+import (
+	"time"
+
+	"dev_orchestrator/internal/enum"
+)
 
 // Task is one automated attempt to resolve an issue.
 type Task struct {
 	ID                 int
 	Repo               string
 	IssueNumber        int
-	State              string
+	State              enum.TaskState
 	Rev                int // increments on every transition; cards carry it to detect staleness
 	NextRunAt          *time.Time
 	Attempts           int
 	LastError          string
-	ResumeState        string
-	WaitReason         string
+	ResumeState        enum.TaskState
+	WaitReason         enum.WaitReason
 	ApprovedReqVersion *int
 	Branch             string
 	WorktreePath       string
-	LastWriter         string
+	LastWriter         enum.AgentRole
 	PrNumber           *int
 	HeadSha            string
 	PushedAt           *time.Time
@@ -31,16 +35,18 @@ type Task struct {
 
 // TaskPatch lists the task fields to change: nil pointers and zero Add* leave a field as it is.
 type TaskPatch struct {
-	State, LastError, ResumeState, WaitReason *string
-	Branch, WorktreePath, LastWriter          *string
-	HeadSha, MergeSha                         *string
-	ApprovedReqVersion, PrNumber              *int
-	Attempts, VerifyRetries                   *int
-	NextRunAt, PushedAt, FinishedAt           *time.Time
-	WorkspaceCleanedAt                        *time.Time
-	ClearNextRunAt, ClearWorkspaceCleanedAt   bool
-	AddRev, AddAttempts, AddVerifyRetries     int
-	AddFixCount, AddReviewRounds              int
+	State, ResumeState                      *enum.TaskState
+	WaitReason                              *enum.WaitReason
+	LastWriter                              *enum.AgentRole
+	LastError, Branch, WorktreePath         *string
+	HeadSha, MergeSha                       *string
+	ApprovedReqVersion, PrNumber            *int
+	Attempts, VerifyRetries                 *int
+	NextRunAt, PushedAt, FinishedAt         *time.Time
+	WorkspaceCleanedAt                      *time.Time
+	ClearNextRunAt, ClearWorkspaceCleanedAt bool
+	AddRev, AddAttempts, AddVerifyRetries   int
+	AddFixCount, AddReviewRounds            int
 }
 
 // Issue is the local copy of a GitHub issue.
@@ -69,7 +75,7 @@ type Requirement struct {
 // Approval records one accepted card action.
 type Approval struct {
 	TaskID         int
-	Action         string
+	Action         enum.Action
 	OperatorOpenID string
 	TaskRev        int
 	ReqVersion     *int
@@ -81,9 +87,9 @@ type Approval struct {
 type AgentRun struct {
 	ID         int
 	TaskID     int
-	Role       string
+	Role       enum.AgentRole
 	Agent      string
-	Status     string
+	Status     enum.RunStatus
 	Result     *string // AgentResult or ReviewResult JSON depending on Role
 	LogPath    string
 	Error      string
@@ -97,8 +103,8 @@ type Review struct {
 	Round         int
 	HeadSha       string
 	ReqVersion    int
-	CiState       string
-	Verdict       string
+	CiState       enum.CIState
+	Verdict       enum.Verdict
 	BlockingCount int
 	Result        ReviewResult
 	AgentRunID    int
@@ -113,27 +119,27 @@ type LLMRequest struct {
 	InputTokens  *int
 	OutputTokens *int
 	LatencyMs    int64
-	Status       string
+	Status       enum.LLMStatus
 	Error        string
 }
 
 // Event is an audit record; TaskID 0 and SourceID "" mean none.
 type Event struct {
 	TaskID    int
-	Kind      string
+	Kind      enum.EventKind
 	SourceID  string // external event id, unique when set
-	FromState string
-	ToState   string
+	FromState enum.TaskState
+	ToState   enum.TaskState
 	Detail    map[string]any
 }
 
 // Outbox is a pending external message; DedupeKey makes enqueueing idempotent.
 type Outbox struct {
 	ID            int
-	Kind          string
+	Kind          enum.OutboxKind
 	DedupeKey     string
 	Payload       string
-	Status        string
+	Status        enum.OutboxStatus
 	Attempts      int
 	NextAttemptAt time.Time
 	LastError     string

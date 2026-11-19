@@ -15,6 +15,7 @@ import (
 	"dev_orchestrator/internal/ent/schema"
 	"dev_orchestrator/internal/ent/synccursor"
 	"dev_orchestrator/internal/ent/task"
+	"dev_orchestrator/internal/enum"
 	"time"
 )
 
@@ -106,11 +107,11 @@ func init() {
 	// eventDescFromState is the schema descriptor for from_state field.
 	eventDescFromState := eventFields[3].Descriptor()
 	// event.DefaultFromState holds the default value on creation for the from_state field.
-	event.DefaultFromState = eventDescFromState.Default.(string)
+	event.DefaultFromState = enum.TaskState(eventDescFromState.Default.(string))
 	// eventDescToState is the schema descriptor for to_state field.
 	eventDescToState := eventFields[4].Descriptor()
 	// event.DefaultToState holds the default value on creation for the to_state field.
-	event.DefaultToState = eventDescToState.Default.(string)
+	event.DefaultToState = enum.TaskState(eventDescToState.Default.(string))
 	// eventDescDetail is the schema descriptor for detail field.
 	eventDescDetail := eventFields[5].Descriptor()
 	// event.DefaultDetail holds the default value on creation for the detail field.
@@ -203,7 +204,7 @@ func init() {
 	// outboxDescStatus is the schema descriptor for status field.
 	outboxDescStatus := outboxFields[3].Descriptor()
 	// outbox.DefaultStatus holds the default value on creation for the status field.
-	outbox.DefaultStatus = outboxDescStatus.Default.(string)
+	outbox.DefaultStatus = enum.OutboxStatus(outboxDescStatus.Default.(string))
 	// outboxDescAttempts is the schema descriptor for attempts field.
 	outboxDescAttempts := outboxFields[4].Descriptor()
 	// outbox.DefaultAttempts holds the default value on creation for the attempts field.
@@ -323,11 +324,11 @@ func init() {
 	// taskDescResumeState is the schema descriptor for resume_state field.
 	taskDescResumeState := taskFields[7].Descriptor()
 	// task.DefaultResumeState holds the default value on creation for the resume_state field.
-	task.DefaultResumeState = taskDescResumeState.Default.(string)
+	task.DefaultResumeState = enum.TaskState(taskDescResumeState.Default.(string))
 	// taskDescWaitReason is the schema descriptor for wait_reason field.
 	taskDescWaitReason := taskFields[8].Descriptor()
 	// task.DefaultWaitReason holds the default value on creation for the wait_reason field.
-	task.DefaultWaitReason = taskDescWaitReason.Default.(string)
+	task.DefaultWaitReason = enum.WaitReason(taskDescWaitReason.Default.(string))
 	// taskDescBranch is the schema descriptor for branch field.
 	taskDescBranch := taskFields[10].Descriptor()
 	// task.DefaultBranch holds the default value on creation for the branch field.
@@ -339,7 +340,7 @@ func init() {
 	// taskDescLastWriter is the schema descriptor for last_writer field.
 	taskDescLastWriter := taskFields[12].Descriptor()
 	// task.DefaultLastWriter holds the default value on creation for the last_writer field.
-	task.DefaultLastWriter = taskDescLastWriter.Default.(string)
+	task.DefaultLastWriter = enum.AgentRole(taskDescLastWriter.Default.(string))
 	// taskDescHeadSha is the schema descriptor for head_sha field.
 	taskDescHeadSha := taskFields[14].Descriptor()
 	// task.DefaultHeadSha holds the default value on creation for the head_sha field.

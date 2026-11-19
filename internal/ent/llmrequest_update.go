@@ -6,6 +6,7 @@ import (
 	"context"
 	"dev_orchestrator/internal/ent/llmrequest"
 	"dev_orchestrator/internal/ent/predicate"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -193,13 +194,13 @@ func (_u *LLMRequestUpdate) AddLatencyMs(v int64) *LLMRequestUpdate {
 }
 
 // SetStatus sets the "status" field.
-func (_u *LLMRequestUpdate) SetStatus(v string) *LLMRequestUpdate {
+func (_u *LLMRequestUpdate) SetStatus(v enum.LLMStatus) *LLMRequestUpdate {
 	_u.mutation.SetStatus(v)
 	return _u
 }
 
 // SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *LLMRequestUpdate) SetNillableStatus(v *string) *LLMRequestUpdate {
+func (_u *LLMRequestUpdate) SetNillableStatus(v *enum.LLMStatus) *LLMRequestUpdate {
 	if v != nil {
 		_u.SetStatus(*v)
 	}
@@ -515,13 +516,13 @@ func (_u *LLMRequestUpdateOne) AddLatencyMs(v int64) *LLMRequestUpdateOne {
 }
 
 // SetStatus sets the "status" field.
-func (_u *LLMRequestUpdateOne) SetStatus(v string) *LLMRequestUpdateOne {
+func (_u *LLMRequestUpdateOne) SetStatus(v enum.LLMStatus) *LLMRequestUpdateOne {
 	_u.mutation.SetStatus(v)
 	return _u
 }
 
 // SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *LLMRequestUpdateOne) SetNillableStatus(v *string) *LLMRequestUpdateOne {
+func (_u *LLMRequestUpdateOne) SetNillableStatus(v *enum.LLMStatus) *LLMRequestUpdateOne {
 	if v != nil {
 		_u.SetStatus(*v)
 	}

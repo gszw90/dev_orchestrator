@@ -4,6 +4,7 @@ package ent
 
 import (
 	"dev_orchestrator/internal/ent/task"
+	"dev_orchestrator/internal/enum"
 	"fmt"
 	"strings"
 	"time"
@@ -28,7 +29,7 @@ type Task struct {
 	// IssueNumber holds the value of the "issue_number" field.
 	IssueNumber int `json:"issue_number,omitempty"`
 	// State holds the value of the "state" field.
-	State string `json:"state,omitempty"`
+	State enum.TaskState `json:"state,omitempty"`
 	// Rev holds the value of the "rev" field.
 	Rev int `json:"rev,omitempty"`
 	// NextRunAt holds the value of the "next_run_at" field.
@@ -38,9 +39,9 @@ type Task struct {
 	// LastError holds the value of the "last_error" field.
 	LastError string `json:"last_error,omitempty"`
 	// ResumeState holds the value of the "resume_state" field.
-	ResumeState string `json:"resume_state,omitempty"`
+	ResumeState enum.TaskState `json:"resume_state,omitempty"`
 	// WaitReason holds the value of the "wait_reason" field.
-	WaitReason string `json:"wait_reason,omitempty"`
+	WaitReason enum.WaitReason `json:"wait_reason,omitempty"`
 	// ApprovedReqVersion holds the value of the "approved_req_version" field.
 	ApprovedReqVersion *int `json:"approved_req_version,omitempty"`
 	// Branch holds the value of the "branch" field.
@@ -48,7 +49,7 @@ type Task struct {
 	// WorktreePath holds the value of the "worktree_path" field.
 	WorktreePath string `json:"worktree_path,omitempty"`
 	// LastWriter holds the value of the "last_writer" field.
-	LastWriter string `json:"last_writer,omitempty"`
+	LastWriter enum.AgentRole `json:"last_writer,omitempty"`
 	// PrNumber holds the value of the "pr_number" field.
 	PrNumber *int `json:"pr_number,omitempty"`
 	// HeadSha holds the value of the "head_sha" field.
@@ -138,7 +139,7 @@ func (_m *Task) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field state", values[i])
 			} else if value.Valid {
-				_m.State = value.String
+				_m.State = enum.TaskState(value.String)
 			}
 		case task.FieldRev:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -169,13 +170,13 @@ func (_m *Task) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field resume_state", values[i])
 			} else if value.Valid {
-				_m.ResumeState = value.String
+				_m.ResumeState = enum.TaskState(value.String)
 			}
 		case task.FieldWaitReason:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field wait_reason", values[i])
 			} else if value.Valid {
-				_m.WaitReason = value.String
+				_m.WaitReason = enum.WaitReason(value.String)
 			}
 		case task.FieldApprovedReqVersion:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -200,7 +201,7 @@ func (_m *Task) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field last_writer", values[i])
 			} else if value.Valid {
-				_m.LastWriter = value.String
+				_m.LastWriter = enum.AgentRole(value.String)
 			}
 		case task.FieldPrNumber:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -312,7 +313,7 @@ func (_m *Task) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.IssueNumber))
 	builder.WriteString(", ")
 	builder.WriteString("state=")
-	builder.WriteString(_m.State)
+	builder.WriteString(fmt.Sprintf("%v", _m.State))
 	builder.WriteString(", ")
 	builder.WriteString("rev=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Rev))
@@ -329,10 +330,10 @@ func (_m *Task) String() string {
 	builder.WriteString(_m.LastError)
 	builder.WriteString(", ")
 	builder.WriteString("resume_state=")
-	builder.WriteString(_m.ResumeState)
+	builder.WriteString(fmt.Sprintf("%v", _m.ResumeState))
 	builder.WriteString(", ")
 	builder.WriteString("wait_reason=")
-	builder.WriteString(_m.WaitReason)
+	builder.WriteString(fmt.Sprintf("%v", _m.WaitReason))
 	builder.WriteString(", ")
 	if v := _m.ApprovedReqVersion; v != nil {
 		builder.WriteString("approved_req_version=")
@@ -346,7 +347,7 @@ func (_m *Task) String() string {
 	builder.WriteString(_m.WorktreePath)
 	builder.WriteString(", ")
 	builder.WriteString("last_writer=")
-	builder.WriteString(_m.LastWriter)
+	builder.WriteString(fmt.Sprintf("%v", _m.LastWriter))
 	builder.WriteString(", ")
 	if v := _m.PrNumber; v != nil {
 		builder.WriteString("pr_number=")

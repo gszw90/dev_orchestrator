@@ -1,6 +1,7 @@
 package schema
 
 import (
+	"dev_orchestrator/internal/enum"
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -19,8 +20,8 @@ func (Review) Fields() []ent.Field {
 		field.Int("round"),
 		field.String("head_sha"),
 		field.Int("req_version"),
-		field.String("ci_state"),
-		field.String("verdict"),
+		field.String("ci_state").GoType(enum.CIState("")),
+		field.String("verdict").GoType(enum.Verdict("")),
 		field.Int("blocking_count"),
 		field.JSON("result", dto.ReviewResult{}),
 		field.Int("agent_run_id"),

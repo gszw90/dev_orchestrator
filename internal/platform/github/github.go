@@ -12,6 +12,8 @@ import (
 	"time"
 
 	gh "github.com/google/go-github/v93/github"
+
+	"dev_orchestrator/internal/enum"
 )
 
 // Client is a go-github client authenticated as the gh CLI user.
@@ -206,16 +208,8 @@ func (c *Client) DeleteBranch(ctx context.Context, repo, branch string) error {
 	return nil
 }
 
-// CI states.
-const (
-	CISuccess = "success"
-	CIFailure = "failure"
-	CIPending = "pending"
-	CINone    = "none" // no checks reported yet
-)
-
 // CIState aggregates check runs and commit statuses for sha.
-func (c *Client) CIState(ctx context.Context, repo, sha string) (string, string, error) {
+func (c *Client) CIState(ctx context.Context, repo, sha string) (enum.CIState, string, error) {
 	owner, name := split(repo)
 	runs, _, err := c.gh.Checks.ListCheckRunsForRef(ctx, owner, name, sha, &gh.ListCheckRunsOptions{ListOptions: gh.ListOptions{PerPage: 100}})
 	if err != nil {
@@ -230,7 +224,7 @@ func (c *Client) CIState(ctx context.Context, repo, sha string) (string, string,
 }
 
 // Aggregate implements spec §4.8; detail names the failing checks.
-func Aggregate(runs []*gh.CheckRun, status *gh.CombinedStatus) (string, string) {
+func Aggregate(runs []*gh.CheckRun, status *gh.CombinedStatus) (enum.CIState, string) {
 	var failed []string
 	pending := false
 	for _, r := range runs {
@@ -252,11 +246,11 @@ func Aggregate(runs []*gh.CheckRun, status *gh.CombinedStatus) (string, string) 
 	}
 	switch {
 	case len(failed) > 0:
-		return CIFailure, strings.Join(failed, "\n")
+		return enum.CIFailure, strings.Join(failed, "\n")
 	case pending:
-		return CIPending, ""
+		return enum.CIPending, ""
 	case len(runs) == 0 && len(statuses) == 0:
-		return CINone, ""
+		return enum.CINone, ""
 	}
-	return CISuccess, ""
+	return enum.CISuccess, ""
 }

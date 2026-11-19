@@ -1,6 +1,7 @@
 package schema
 
 import (
+	"dev_orchestrator/internal/enum"
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -20,7 +21,7 @@ func (LLMRequest) Fields() []ent.Field {
 		field.Int("input_tokens").Optional().Nillable(),
 		field.Int("output_tokens").Optional().Nillable(),
 		field.Int64("latency_ms"),
-		field.String("status"),
+		field.String("status").GoType(enum.LLMStatus("")),
 		field.Text("error").Default(""),
 	}
 }

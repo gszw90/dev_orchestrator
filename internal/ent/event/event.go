@@ -3,6 +3,7 @@
 package event
 
 import (
+	"dev_orchestrator/internal/enum"
 	"time"
 
 	"entgo.io/ent"
@@ -77,9 +78,9 @@ var (
 	// DefaultIsDel holds the default value on creation for the "is_del" field.
 	DefaultIsDel bool
 	// DefaultFromState holds the default value on creation for the "from_state" field.
-	DefaultFromState string
+	DefaultFromState enum.TaskState
 	// DefaultToState holds the default value on creation for the "to_state" field.
-	DefaultToState string
+	DefaultToState enum.TaskState
 	// DefaultDetail holds the default value on creation for the "detail" field.
 	DefaultDetail map[string]interface{}
 )

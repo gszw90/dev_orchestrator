@@ -11,11 +11,12 @@ import (
 
 	"dev_orchestrator/internal/config"
 	"dev_orchestrator/internal/dto"
+	"dev_orchestrator/internal/enum"
 	"dev_orchestrator/internal/repo"
 )
 
 // noAutoCancel states already hand control to GitHub or the owner.
-var noAutoCancel = []string{Merging, Closing, Manual}
+var noAutoCancel = []enum.TaskState{enum.TaskMerging, enum.TaskClosing, enum.TaskManual}
 
 func (e *Engine) syncAll(ctx context.Context) {
 	for _, r := range e.cfg.Repositories {
@@ -116,7 +117,7 @@ func (e *Engine) admit(ctx context.Context, name string, number int, admitted bo
 		if state == "closed" {
 			reason = "Issue 已关闭"
 		}
-		if err := e.move(ctx, t, Cancelled, func(p *dto.TaskPatch) { p.LastError = new(reason) }); err != nil {
+		if err := e.move(ctx, t, enum.TaskCancelled, func(p *dto.TaskPatch) { p.LastError = new(reason) }); err != nil {
 			return err
 		}
 		e.cancelRun(t.ID)
@@ -125,7 +126,7 @@ func (e *Engine) admit(ctx context.Context, name string, number int, admitted bo
 }
 
 func (e *Engine) createTask(ctx context.Context, name string, number int) error {
-	err := e.db.CreateTask(ctx, dto.Task{Repo: name, IssueNumber: number, State: Analyzing, NextRunAt: new(e.now())})
+	err := e.db.CreateTask(ctx, dto.Task{Repo: name, IssueNumber: number, State: enum.TaskAnalyzing, NextRunAt: new(e.now())})
 	if errors.Is(err, repo.ErrDuplicate) {
 		return nil // an active task already exists
 	}

@@ -1,6 +1,7 @@
 package schema
 
 import (
+	"dev_orchestrator/internal/enum"
 	"entgo.io/ent"
 	"entgo.io/ent/schema/field"
 	"entgo.io/ent/schema/index"
@@ -13,10 +14,10 @@ func (Outbox) Mixin() []ent.Mixin { return []ent.Mixin{Base{}} }
 
 func (Outbox) Fields() []ent.Field {
 	return []ent.Field{
-		field.String("kind"),
+		field.String("kind").GoType(enum.OutboxKind("")),
 		field.String("dedupe_key").Unique(),
 		field.Text("payload"),
-		field.String("status").Default("pending"),
+		field.String("status").GoType(enum.OutboxStatus("")).Default(string(enum.OutboxPending)),
 		field.Int("attempts").Default(0),
 		field.Time("next_attempt_at"),
 		field.Text("last_error").Default(""),

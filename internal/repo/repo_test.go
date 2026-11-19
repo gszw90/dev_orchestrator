@@ -11,6 +11,7 @@ import (
 	"dev_orchestrator/internal/ent"
 	"dev_orchestrator/internal/ent/schema"
 	"dev_orchestrator/internal/ent/task"
+	"dev_orchestrator/internal/enum"
 )
 
 func open(t *testing.T) *ent.Client {
@@ -41,7 +42,7 @@ func TestOpenIsIdempotent(t *testing.T) {
 
 func TestOneActiveTaskPerIssue(t *testing.T) {
 	ctx, db := context.Background(), open(t)
-	create := func(state string) error {
+	create := func(state enum.TaskState) error {
 		return db.Task.Create().SetRepo("o/r").SetIssueNumber(1).SetState(state).Exec(ctx)
 	}
 	if err := create("cancelled"); err != nil {
@@ -99,18 +100,18 @@ func TestTxRollsBack(t *testing.T) {
 
 func TestUpdateTaskGuardsStateAndRev(t *testing.T) {
 	ctx, r := context.Background(), openRepo(t)
-	if err := r.CreateTask(ctx, dto.Task{Repo: "o/r", IssueNumber: 1, State: "analyzing"}); err != nil {
+	if err := r.CreateTask(ctx, dto.Task{Repo: "o/r", IssueNumber: 1, State: enum.TaskAnalyzing}); err != nil {
 		t.Fatal(err)
 	}
-	if err := r.CreateTask(ctx, dto.Task{Repo: "o/r", IssueNumber: 1, State: "developing"}); !errors.Is(err, ErrDuplicate) {
+	if err := r.CreateTask(ctx, dto.Task{Repo: "o/r", IssueNumber: 1, State: enum.TaskDeveloping}); !errors.Is(err, ErrDuplicate) {
 		t.Fatalf("second active task: %v, want ErrDuplicate", err)
 	}
 	tk := must(r.IssueTasks(ctx, "o/r", 1))[0]
-	if ok, err := r.UpdateTask(ctx, tk.ID, "developing", tk.Rev, dto.TaskPatch{AddRev: 1}); ok || err != nil {
+	if ok, err := r.UpdateTask(ctx, tk.ID, enum.TaskDeveloping, tk.Rev, dto.TaskPatch{AddRev: 1}); ok || err != nil {
 		t.Fatalf("wrong state matched: %v %v", ok, err)
 	}
-	ok, err := r.UpdateTask(ctx, tk.ID, "analyzing", tk.Rev, dto.TaskPatch{
-		State: new("developing"), AddRev: 1, AddFixCount: 2, LastError: new("x"), NextRunAt: new(time.Now()),
+	ok, err := r.UpdateTask(ctx, tk.ID, enum.TaskAnalyzing, tk.Rev, dto.TaskPatch{
+		State: new(enum.TaskDeveloping), AddRev: 1, AddFixCount: 2, LastError: new("x"), NextRunAt: new(time.Now()),
 	})
 	if !ok || err != nil {
 		t.Fatalf("update: %v %v", ok, err)
@@ -119,7 +120,7 @@ func TestUpdateTaskGuardsStateAndRev(t *testing.T) {
 		t.Fatal("stale rev matched")
 	}
 	got := must(r.Task(ctx, tk.ID))
-	if got.State != "developing" || got.Rev != tk.Rev+1 || got.FixCount != 2 || got.LastError != "x" || got.NextRunAt == nil {
+	if got.State != enum.TaskDeveloping || got.Rev != tk.Rev+1 || got.FixCount != 2 || got.LastError != "x" || got.NextRunAt == nil {
 		t.Fatalf("got %+v", got)
 	}
 	if _, err := r.Task(ctx, 99); !errors.Is(err, ErrNotFound) {

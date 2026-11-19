@@ -3,6 +3,7 @@
 package task
 
 import (
+	"dev_orchestrator/internal/enum"
 	"time"
 
 	"entgo.io/ent"
@@ -131,15 +132,15 @@ var (
 	// DefaultLastError holds the default value on creation for the "last_error" field.
 	DefaultLastError string
 	// DefaultResumeState holds the default value on creation for the "resume_state" field.
-	DefaultResumeState string
+	DefaultResumeState enum.TaskState
 	// DefaultWaitReason holds the default value on creation for the "wait_reason" field.
-	DefaultWaitReason string
+	DefaultWaitReason enum.WaitReason
 	// DefaultBranch holds the default value on creation for the "branch" field.
 	DefaultBranch string
 	// DefaultWorktreePath holds the default value on creation for the "worktree_path" field.
 	DefaultWorktreePath string
 	// DefaultLastWriter holds the default value on creation for the "last_writer" field.
-	DefaultLastWriter string
+	DefaultLastWriter enum.AgentRole
 	// DefaultHeadSha holds the default value on creation for the "head_sha" field.
 	DefaultHeadSha string
 	// DefaultVerifyRetries holds the default value on creation for the "verify_retries" field.

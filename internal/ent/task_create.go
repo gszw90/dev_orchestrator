@@ -5,6 +5,7 @@ package ent
 import (
 	"context"
 	"dev_orchestrator/internal/ent/task"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -77,7 +78,7 @@ func (_c *TaskCreate) SetIssueNumber(v int) *TaskCreate {
 }
 
 // SetState sets the "state" field.
-func (_c *TaskCreate) SetState(v string) *TaskCreate {
+func (_c *TaskCreate) SetState(v enum.TaskState) *TaskCreate {
 	_c.mutation.SetState(v)
 	return _c
 }
@@ -139,13 +140,13 @@ func (_c *TaskCreate) SetNillableLastError(v *string) *TaskCreate {
 }
 
 // SetResumeState sets the "resume_state" field.
-func (_c *TaskCreate) SetResumeState(v string) *TaskCreate {
+func (_c *TaskCreate) SetResumeState(v enum.TaskState) *TaskCreate {
 	_c.mutation.SetResumeState(v)
 	return _c
 }
 
 // SetNillableResumeState sets the "resume_state" field if the given value is not nil.
-func (_c *TaskCreate) SetNillableResumeState(v *string) *TaskCreate {
+func (_c *TaskCreate) SetNillableResumeState(v *enum.TaskState) *TaskCreate {
 	if v != nil {
 		_c.SetResumeState(*v)
 	}
@@ -153,13 +154,13 @@ func (_c *TaskCreate) SetNillableResumeState(v *string) *TaskCreate {
 }
 
 // SetWaitReason sets the "wait_reason" field.
-func (_c *TaskCreate) SetWaitReason(v string) *TaskCreate {
+func (_c *TaskCreate) SetWaitReason(v enum.WaitReason) *TaskCreate {
 	_c.mutation.SetWaitReason(v)
 	return _c
 }
 
 // SetNillableWaitReason sets the "wait_reason" field if the given value is not nil.
-func (_c *TaskCreate) SetNillableWaitReason(v *string) *TaskCreate {
+func (_c *TaskCreate) SetNillableWaitReason(v *enum.WaitReason) *TaskCreate {
 	if v != nil {
 		_c.SetWaitReason(*v)
 	}
@@ -209,13 +210,13 @@ func (_c *TaskCreate) SetNillableWorktreePath(v *string) *TaskCreate {
 }
 
 // SetLastWriter sets the "last_writer" field.
-func (_c *TaskCreate) SetLastWriter(v string) *TaskCreate {
+func (_c *TaskCreate) SetLastWriter(v enum.AgentRole) *TaskCreate {
 	_c.mutation.SetLastWriter(v)
 	return _c
 }
 
 // SetNillableLastWriter sets the "last_writer" field if the given value is not nil.
-func (_c *TaskCreate) SetNillableLastWriter(v *string) *TaskCreate {
+func (_c *TaskCreate) SetNillableLastWriter(v *enum.AgentRole) *TaskCreate {
 	if v != nil {
 		_c.SetLastWriter(*v)
 	}
@@ -751,7 +752,7 @@ func (u *TaskUpsert) AddIssueNumber(v int) *TaskUpsert {
 }
 
 // SetState sets the "state" field.
-func (u *TaskUpsert) SetState(v string) *TaskUpsert {
+func (u *TaskUpsert) SetState(v enum.TaskState) *TaskUpsert {
 	u.Set(task.FieldState, v)
 	return u
 }
@@ -829,7 +830,7 @@ func (u *TaskUpsert) UpdateLastError() *TaskUpsert {
 }
 
 // SetResumeState sets the "resume_state" field.
-func (u *TaskUpsert) SetResumeState(v string) *TaskUpsert {
+func (u *TaskUpsert) SetResumeState(v enum.TaskState) *TaskUpsert {
 	u.Set(task.FieldResumeState, v)
 	return u
 }
@@ -841,7 +842,7 @@ func (u *TaskUpsert) UpdateResumeState() *TaskUpsert {
 }
 
 // SetWaitReason sets the "wait_reason" field.
-func (u *TaskUpsert) SetWaitReason(v string) *TaskUpsert {
+func (u *TaskUpsert) SetWaitReason(v enum.WaitReason) *TaskUpsert {
 	u.Set(task.FieldWaitReason, v)
 	return u
 }
@@ -901,7 +902,7 @@ func (u *TaskUpsert) UpdateWorktreePath() *TaskUpsert {
 }
 
 // SetLastWriter sets the "last_writer" field.
-func (u *TaskUpsert) SetLastWriter(v string) *TaskUpsert {
+func (u *TaskUpsert) SetLastWriter(v enum.AgentRole) *TaskUpsert {
 	u.Set(task.FieldLastWriter, v)
 	return u
 }
@@ -1177,7 +1178,7 @@ func (u *TaskUpsertOne) UpdateIssueNumber() *TaskUpsertOne {
 }
 
 // SetState sets the "state" field.
-func (u *TaskUpsertOne) SetState(v string) *TaskUpsertOne {
+func (u *TaskUpsertOne) SetState(v enum.TaskState) *TaskUpsertOne {
 	return u.Update(func(s *TaskUpsert) {
 		s.SetState(v)
 	})
@@ -1268,7 +1269,7 @@ func (u *TaskUpsertOne) UpdateLastError() *TaskUpsertOne {
 }
 
 // SetResumeState sets the "resume_state" field.
-func (u *TaskUpsertOne) SetResumeState(v string) *TaskUpsertOne {
+func (u *TaskUpsertOne) SetResumeState(v enum.TaskState) *TaskUpsertOne {
 	return u.Update(func(s *TaskUpsert) {
 		s.SetResumeState(v)
 	})
@@ -1282,7 +1283,7 @@ func (u *TaskUpsertOne) UpdateResumeState() *TaskUpsertOne {
 }
 
 // SetWaitReason sets the "wait_reason" field.
-func (u *TaskUpsertOne) SetWaitReason(v string) *TaskUpsertOne {
+func (u *TaskUpsertOne) SetWaitReason(v enum.WaitReason) *TaskUpsertOne {
 	return u.Update(func(s *TaskUpsert) {
 		s.SetWaitReason(v)
 	})
@@ -1352,7 +1353,7 @@ func (u *TaskUpsertOne) UpdateWorktreePath() *TaskUpsertOne {
 }
 
 // SetLastWriter sets the "last_writer" field.
-func (u *TaskUpsertOne) SetLastWriter(v string) *TaskUpsertOne {
+func (u *TaskUpsertOne) SetLastWriter(v enum.AgentRole) *TaskUpsertOne {
 	return u.Update(func(s *TaskUpsert) {
 		s.SetLastWriter(v)
 	})
@@ -1822,7 +1823,7 @@ func (u *TaskUpsertBulk) UpdateIssueNumber() *TaskUpsertBulk {
 }
 
 // SetState sets the "state" field.
-func (u *TaskUpsertBulk) SetState(v string) *TaskUpsertBulk {
+func (u *TaskUpsertBulk) SetState(v enum.TaskState) *TaskUpsertBulk {
 	return u.Update(func(s *TaskUpsert) {
 		s.SetState(v)
 	})
@@ -1913,7 +1914,7 @@ func (u *TaskUpsertBulk) UpdateLastError() *TaskUpsertBulk {
 }
 
 // SetResumeState sets the "resume_state" field.
-func (u *TaskUpsertBulk) SetResumeState(v string) *TaskUpsertBulk {
+func (u *TaskUpsertBulk) SetResumeState(v enum.TaskState) *TaskUpsertBulk {
 	return u.Update(func(s *TaskUpsert) {
 		s.SetResumeState(v)
 	})
@@ -1927,7 +1928,7 @@ func (u *TaskUpsertBulk) UpdateResumeState() *TaskUpsertBulk {
 }
 
 // SetWaitReason sets the "wait_reason" field.
-func (u *TaskUpsertBulk) SetWaitReason(v string) *TaskUpsertBulk {
+func (u *TaskUpsertBulk) SetWaitReason(v enum.WaitReason) *TaskUpsertBulk {
 	return u.Update(func(s *TaskUpsert) {
 		s.SetWaitReason(v)
 	})
@@ -1997,7 +1998,7 @@ func (u *TaskUpsertBulk) UpdateWorktreePath() *TaskUpsertBulk {
 }
 
 // SetLastWriter sets the "last_writer" field.
-func (u *TaskUpsertBulk) SetLastWriter(v string) *TaskUpsertBulk {
+func (u *TaskUpsertBulk) SetLastWriter(v enum.AgentRole) *TaskUpsertBulk {
 	return u.Update(func(s *TaskUpsert) {
 		s.SetLastWriter(v)
 	})

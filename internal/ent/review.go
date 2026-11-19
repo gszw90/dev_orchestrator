@@ -5,6 +5,7 @@ package ent
 import (
 	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/review"
+	"dev_orchestrator/internal/enum"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -34,9 +35,9 @@ type Review struct {
 	// ReqVersion holds the value of the "req_version" field.
 	ReqVersion int `json:"req_version,omitempty"`
 	// CiState holds the value of the "ci_state" field.
-	CiState string `json:"ci_state,omitempty"`
+	CiState enum.CIState `json:"ci_state,omitempty"`
 	// Verdict holds the value of the "verdict" field.
-	Verdict string `json:"verdict,omitempty"`
+	Verdict enum.Verdict `json:"verdict,omitempty"`
 	// BlockingCount holds the value of the "blocking_count" field.
 	BlockingCount int `json:"blocking_count,omitempty"`
 	// Result holds the value of the "result" field.
@@ -128,13 +129,13 @@ func (_m *Review) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field ci_state", values[i])
 			} else if value.Valid {
-				_m.CiState = value.String
+				_m.CiState = enum.CIState(value.String)
 			}
 		case review.FieldVerdict:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field verdict", values[i])
 			} else if value.Valid {
-				_m.Verdict = value.String
+				_m.Verdict = enum.Verdict(value.String)
 			}
 		case review.FieldBlockingCount:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -214,10 +215,10 @@ func (_m *Review) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.ReqVersion))
 	builder.WriteString(", ")
 	builder.WriteString("ci_state=")
-	builder.WriteString(_m.CiState)
+	builder.WriteString(fmt.Sprintf("%v", _m.CiState))
 	builder.WriteString(", ")
 	builder.WriteString("verdict=")
-	builder.WriteString(_m.Verdict)
+	builder.WriteString(fmt.Sprintf("%v", _m.Verdict))
 	builder.WriteString(", ")
 	builder.WriteString("blocking_count=")
 	builder.WriteString(fmt.Sprintf("%v", _m.BlockingCount))

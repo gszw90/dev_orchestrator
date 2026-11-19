@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"dev_orchestrator/internal/config"
+	"dev_orchestrator/internal/enum"
 )
 
 // Call is one recorded request, written to llm_requests by the caller.
@@ -21,7 +22,7 @@ type Call struct {
 	InputTokens  *int
 	OutputTokens *int
 	Latency      time.Duration
-	Status       string // ok | error | invalid_output
+	Status       enum.LLMStatus
 	Err          string
 }
 
@@ -58,15 +59,15 @@ func (c *Client) Complete(ctx context.Context, system, user string, parse func([
 
 func (c *Client) try(ctx context.Context, name, system, user string, parse func([]byte) error, record func(Call)) error {
 	p := c.cfg.Providers[name]
-	call := Call{Provider: name, Model: p.Model, Status: "ok"}
+	call := Call{Provider: name, Model: p.Model, Status: enum.LLMOK}
 	start := time.Now()
 	text, err := c.send(ctx, p, system, user, &call)
 	if err == nil {
 		if err = parse([]byte(stripFence(text))); err != nil {
-			call.Status = "invalid_output"
+			call.Status = enum.LLMInvalidOutput
 		}
 	} else {
-		call.Status = "error"
+		call.Status = enum.LLMError
 	}
 	if err != nil {
 		call.Err = err.Error()

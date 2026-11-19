@@ -10,6 +10,7 @@ import (
 	"time"
 
 	"dev_orchestrator/internal/config"
+	"dev_orchestrator/internal/enum"
 )
 
 // fakeCLI writes a shell script that stands in for codex or claude.
@@ -25,7 +26,7 @@ func fakeCLI(t *testing.T, body string) string {
 func request(t *testing.T, typ, script string) Request {
 	return Request{
 		Provider: config.AgentProvider{Type: typ, Command: fakeCLI(t, script)},
-		Role:     RoleDevelopment,
+		Role:     enum.RoleDevelopment,
 		Dir:      t.TempDir(),
 		Prompt:   "do it",
 		Schema:   []byte(`{"type":"object"}`),
@@ -84,11 +85,11 @@ func TestScrubEnv(t *testing.T) {
 }
 
 func TestArgsByRole(t *testing.T) {
-	review := args(Request{Provider: config.AgentProvider{Type: "codex"}, Role: RoleReview, Dir: "/w"}, "/s", "/o")
+	review := args(Request{Provider: config.AgentProvider{Type: "codex"}, Role: enum.RoleReview, Dir: "/w"}, "/s", "/o")
 	if !slices.Contains(review, "read-only") {
 		t.Fatalf("codex review must be read-only: %v", review)
 	}
-	dev := args(Request{Provider: config.AgentProvider{Type: "claude"}, Role: RoleDevelopment, ConfigPath: "/c.yaml"}, "", "")
+	dev := args(Request{Provider: config.AgentProvider{Type: "claude"}, Role: enum.RoleDevelopment, ConfigPath: "/c.yaml"}, "", "")
 	if !slices.Contains(dev, "Read(//c.yaml)") || !slices.Contains(dev, "Bash(git push:*)") {
 		t.Fatalf("claude dev must deny push and config read: %v", dev)
 	}

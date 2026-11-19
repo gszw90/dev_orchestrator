@@ -4,6 +4,7 @@ package ent
 
 import (
 	"dev_orchestrator/internal/ent/approval"
+	"dev_orchestrator/internal/enum"
 	"fmt"
 	"strings"
 	"time"
@@ -26,7 +27,7 @@ type Approval struct {
 	// TaskID holds the value of the "task_id" field.
 	TaskID int `json:"task_id,omitempty"`
 	// Action holds the value of the "action" field.
-	Action string `json:"action,omitempty"`
+	Action enum.Action `json:"action,omitempty"`
 	// OperatorOpenID holds the value of the "operator_open_id" field.
 	OperatorOpenID string `json:"operator_open_id,omitempty"`
 	// TaskRev holds the value of the "task_rev" field.
@@ -102,7 +103,7 @@ func (_m *Approval) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field action", values[i])
 			} else if value.Valid {
-				_m.Action = value.String
+				_m.Action = enum.Action(value.String)
 			}
 		case approval.FieldOperatorOpenID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -184,7 +185,7 @@ func (_m *Approval) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.TaskID))
 	builder.WriteString(", ")
 	builder.WriteString("action=")
-	builder.WriteString(_m.Action)
+	builder.WriteString(fmt.Sprintf("%v", _m.Action))
 	builder.WriteString(", ")
 	builder.WriteString("operator_open_id=")
 	builder.WriteString(_m.OperatorOpenID)

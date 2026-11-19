@@ -29,10 +29,10 @@ func Render(name string, data any) (string, error) {
 }
 
 // Schema returns the JSON schema file under schemas/.
-func Schema(name string) []byte {
+func Schema(name string) ([]byte, error) {
 	b, err := files.ReadFile("schemas/" + name)
 	if err != nil {
-		panic(err) // embedded at build time; a missing file is a programming error
+		return nil, fmt.Errorf("load schema %s: %w", name, err)
 	}
-	return b
+	return b, nil
 }

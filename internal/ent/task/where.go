@@ -4,6 +4,7 @@ package task
 
 import (
 	"dev_orchestrator/internal/ent/predicate"
+	"dev_orchestrator/internal/enum"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -80,8 +81,9 @@ func IssueNumber(v int) predicate.Task {
 }
 
 // State applies equality check predicate on the "state" field. It's identical to StateEQ.
-func State(v string) predicate.Task {
-	return predicate.Task(sql.FieldEQ(FieldState, v))
+func State(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldEQ(FieldState, vc))
 }
 
 // Rev applies equality check predicate on the "rev" field. It's identical to RevEQ.
@@ -105,13 +107,15 @@ func LastError(v string) predicate.Task {
 }
 
 // ResumeState applies equality check predicate on the "resume_state" field. It's identical to ResumeStateEQ.
-func ResumeState(v string) predicate.Task {
-	return predicate.Task(sql.FieldEQ(FieldResumeState, v))
+func ResumeState(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldEQ(FieldResumeState, vc))
 }
 
 // WaitReason applies equality check predicate on the "wait_reason" field. It's identical to WaitReasonEQ.
-func WaitReason(v string) predicate.Task {
-	return predicate.Task(sql.FieldEQ(FieldWaitReason, v))
+func WaitReason(v enum.WaitReason) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldEQ(FieldWaitReason, vc))
 }
 
 // ApprovedReqVersion applies equality check predicate on the "approved_req_version" field. It's identical to ApprovedReqVersionEQ.
@@ -130,8 +134,9 @@ func WorktreePath(v string) predicate.Task {
 }
 
 // LastWriter applies equality check predicate on the "last_writer" field. It's identical to LastWriterEQ.
-func LastWriter(v string) predicate.Task {
-	return predicate.Task(sql.FieldEQ(FieldLastWriter, v))
+func LastWriter(v enum.AgentRole) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldEQ(FieldLastWriter, vc))
 }
 
 // PrNumber applies equality check predicate on the "pr_number" field. It's identical to PrNumberEQ.
@@ -375,68 +380,87 @@ func IssueNumberLTE(v int) predicate.Task {
 }
 
 // StateEQ applies the EQ predicate on the "state" field.
-func StateEQ(v string) predicate.Task {
-	return predicate.Task(sql.FieldEQ(FieldState, v))
+func StateEQ(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldEQ(FieldState, vc))
 }
 
 // StateNEQ applies the NEQ predicate on the "state" field.
-func StateNEQ(v string) predicate.Task {
-	return predicate.Task(sql.FieldNEQ(FieldState, v))
+func StateNEQ(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldNEQ(FieldState, vc))
 }
 
 // StateIn applies the In predicate on the "state" field.
-func StateIn(vs ...string) predicate.Task {
-	return predicate.Task(sql.FieldIn(FieldState, vs...))
+func StateIn(vs ...enum.TaskState) predicate.Task {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Task(sql.FieldIn(FieldState, v...))
 }
 
 // StateNotIn applies the NotIn predicate on the "state" field.
-func StateNotIn(vs ...string) predicate.Task {
-	return predicate.Task(sql.FieldNotIn(FieldState, vs...))
+func StateNotIn(vs ...enum.TaskState) predicate.Task {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Task(sql.FieldNotIn(FieldState, v...))
 }
 
 // StateGT applies the GT predicate on the "state" field.
-func StateGT(v string) predicate.Task {
-	return predicate.Task(sql.FieldGT(FieldState, v))
+func StateGT(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldGT(FieldState, vc))
 }
 
 // StateGTE applies the GTE predicate on the "state" field.
-func StateGTE(v string) predicate.Task {
-	return predicate.Task(sql.FieldGTE(FieldState, v))
+func StateGTE(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldGTE(FieldState, vc))
 }
 
 // StateLT applies the LT predicate on the "state" field.
-func StateLT(v string) predicate.Task {
-	return predicate.Task(sql.FieldLT(FieldState, v))
+func StateLT(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldLT(FieldState, vc))
 }
 
 // StateLTE applies the LTE predicate on the "state" field.
-func StateLTE(v string) predicate.Task {
-	return predicate.Task(sql.FieldLTE(FieldState, v))
+func StateLTE(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldLTE(FieldState, vc))
 }
 
 // StateContains applies the Contains predicate on the "state" field.
-func StateContains(v string) predicate.Task {
-	return predicate.Task(sql.FieldContains(FieldState, v))
+func StateContains(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldContains(FieldState, vc))
 }
 
 // StateHasPrefix applies the HasPrefix predicate on the "state" field.
-func StateHasPrefix(v string) predicate.Task {
-	return predicate.Task(sql.FieldHasPrefix(FieldState, v))
+func StateHasPrefix(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldHasPrefix(FieldState, vc))
 }
 
 // StateHasSuffix applies the HasSuffix predicate on the "state" field.
-func StateHasSuffix(v string) predicate.Task {
-	return predicate.Task(sql.FieldHasSuffix(FieldState, v))
+func StateHasSuffix(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldHasSuffix(FieldState, vc))
 }
 
 // StateEqualFold applies the EqualFold predicate on the "state" field.
-func StateEqualFold(v string) predicate.Task {
-	return predicate.Task(sql.FieldEqualFold(FieldState, v))
+func StateEqualFold(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldEqualFold(FieldState, vc))
 }
 
 // StateContainsFold applies the ContainsFold predicate on the "state" field.
-func StateContainsFold(v string) predicate.Task {
-	return predicate.Task(sql.FieldContainsFold(FieldState, v))
+func StateContainsFold(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldContainsFold(FieldState, vc))
 }
 
 // RevEQ applies the EQ predicate on the "rev" field.
@@ -635,133 +659,171 @@ func LastErrorContainsFold(v string) predicate.Task {
 }
 
 // ResumeStateEQ applies the EQ predicate on the "resume_state" field.
-func ResumeStateEQ(v string) predicate.Task {
-	return predicate.Task(sql.FieldEQ(FieldResumeState, v))
+func ResumeStateEQ(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldEQ(FieldResumeState, vc))
 }
 
 // ResumeStateNEQ applies the NEQ predicate on the "resume_state" field.
-func ResumeStateNEQ(v string) predicate.Task {
-	return predicate.Task(sql.FieldNEQ(FieldResumeState, v))
+func ResumeStateNEQ(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldNEQ(FieldResumeState, vc))
 }
 
 // ResumeStateIn applies the In predicate on the "resume_state" field.
-func ResumeStateIn(vs ...string) predicate.Task {
-	return predicate.Task(sql.FieldIn(FieldResumeState, vs...))
+func ResumeStateIn(vs ...enum.TaskState) predicate.Task {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Task(sql.FieldIn(FieldResumeState, v...))
 }
 
 // ResumeStateNotIn applies the NotIn predicate on the "resume_state" field.
-func ResumeStateNotIn(vs ...string) predicate.Task {
-	return predicate.Task(sql.FieldNotIn(FieldResumeState, vs...))
+func ResumeStateNotIn(vs ...enum.TaskState) predicate.Task {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Task(sql.FieldNotIn(FieldResumeState, v...))
 }
 
 // ResumeStateGT applies the GT predicate on the "resume_state" field.
-func ResumeStateGT(v string) predicate.Task {
-	return predicate.Task(sql.FieldGT(FieldResumeState, v))
+func ResumeStateGT(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldGT(FieldResumeState, vc))
 }
 
 // ResumeStateGTE applies the GTE predicate on the "resume_state" field.
-func ResumeStateGTE(v string) predicate.Task {
-	return predicate.Task(sql.FieldGTE(FieldResumeState, v))
+func ResumeStateGTE(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldGTE(FieldResumeState, vc))
 }
 
 // ResumeStateLT applies the LT predicate on the "resume_state" field.
-func ResumeStateLT(v string) predicate.Task {
-	return predicate.Task(sql.FieldLT(FieldResumeState, v))
+func ResumeStateLT(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldLT(FieldResumeState, vc))
 }
 
 // ResumeStateLTE applies the LTE predicate on the "resume_state" field.
-func ResumeStateLTE(v string) predicate.Task {
-	return predicate.Task(sql.FieldLTE(FieldResumeState, v))
+func ResumeStateLTE(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldLTE(FieldResumeState, vc))
 }
 
 // ResumeStateContains applies the Contains predicate on the "resume_state" field.
-func ResumeStateContains(v string) predicate.Task {
-	return predicate.Task(sql.FieldContains(FieldResumeState, v))
+func ResumeStateContains(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldContains(FieldResumeState, vc))
 }
 
 // ResumeStateHasPrefix applies the HasPrefix predicate on the "resume_state" field.
-func ResumeStateHasPrefix(v string) predicate.Task {
-	return predicate.Task(sql.FieldHasPrefix(FieldResumeState, v))
+func ResumeStateHasPrefix(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldHasPrefix(FieldResumeState, vc))
 }
 
 // ResumeStateHasSuffix applies the HasSuffix predicate on the "resume_state" field.
-func ResumeStateHasSuffix(v string) predicate.Task {
-	return predicate.Task(sql.FieldHasSuffix(FieldResumeState, v))
+func ResumeStateHasSuffix(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldHasSuffix(FieldResumeState, vc))
 }
 
 // ResumeStateEqualFold applies the EqualFold predicate on the "resume_state" field.
-func ResumeStateEqualFold(v string) predicate.Task {
-	return predicate.Task(sql.FieldEqualFold(FieldResumeState, v))
+func ResumeStateEqualFold(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldEqualFold(FieldResumeState, vc))
 }
 
 // ResumeStateContainsFold applies the ContainsFold predicate on the "resume_state" field.
-func ResumeStateContainsFold(v string) predicate.Task {
-	return predicate.Task(sql.FieldContainsFold(FieldResumeState, v))
+func ResumeStateContainsFold(v enum.TaskState) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldContainsFold(FieldResumeState, vc))
 }
 
 // WaitReasonEQ applies the EQ predicate on the "wait_reason" field.
-func WaitReasonEQ(v string) predicate.Task {
-	return predicate.Task(sql.FieldEQ(FieldWaitReason, v))
+func WaitReasonEQ(v enum.WaitReason) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldEQ(FieldWaitReason, vc))
 }
 
 // WaitReasonNEQ applies the NEQ predicate on the "wait_reason" field.
-func WaitReasonNEQ(v string) predicate.Task {
-	return predicate.Task(sql.FieldNEQ(FieldWaitReason, v))
+func WaitReasonNEQ(v enum.WaitReason) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldNEQ(FieldWaitReason, vc))
 }
 
 // WaitReasonIn applies the In predicate on the "wait_reason" field.
-func WaitReasonIn(vs ...string) predicate.Task {
-	return predicate.Task(sql.FieldIn(FieldWaitReason, vs...))
+func WaitReasonIn(vs ...enum.WaitReason) predicate.Task {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Task(sql.FieldIn(FieldWaitReason, v...))
 }
 
 // WaitReasonNotIn applies the NotIn predicate on the "wait_reason" field.
-func WaitReasonNotIn(vs ...string) predicate.Task {
-	return predicate.Task(sql.FieldNotIn(FieldWaitReason, vs...))
+func WaitReasonNotIn(vs ...enum.WaitReason) predicate.Task {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Task(sql.FieldNotIn(FieldWaitReason, v...))
 }
 
 // WaitReasonGT applies the GT predicate on the "wait_reason" field.
-func WaitReasonGT(v string) predicate.Task {
-	return predicate.Task(sql.FieldGT(FieldWaitReason, v))
+func WaitReasonGT(v enum.WaitReason) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldGT(FieldWaitReason, vc))
 }
 
 // WaitReasonGTE applies the GTE predicate on the "wait_reason" field.
-func WaitReasonGTE(v string) predicate.Task {
-	return predicate.Task(sql.FieldGTE(FieldWaitReason, v))
+func WaitReasonGTE(v enum.WaitReason) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldGTE(FieldWaitReason, vc))
 }
 
 // WaitReasonLT applies the LT predicate on the "wait_reason" field.
-func WaitReasonLT(v string) predicate.Task {
-	return predicate.Task(sql.FieldLT(FieldWaitReason, v))
+func WaitReasonLT(v enum.WaitReason) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldLT(FieldWaitReason, vc))
 }
 
 // WaitReasonLTE applies the LTE predicate on the "wait_reason" field.
-func WaitReasonLTE(v string) predicate.Task {
-	return predicate.Task(sql.FieldLTE(FieldWaitReason, v))
+func WaitReasonLTE(v enum.WaitReason) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldLTE(FieldWaitReason, vc))
 }
 
 // WaitReasonContains applies the Contains predicate on the "wait_reason" field.
-func WaitReasonContains(v string) predicate.Task {
-	return predicate.Task(sql.FieldContains(FieldWaitReason, v))
+func WaitReasonContains(v enum.WaitReason) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldContains(FieldWaitReason, vc))
 }
 
 // WaitReasonHasPrefix applies the HasPrefix predicate on the "wait_reason" field.
-func WaitReasonHasPrefix(v string) predicate.Task {
-	return predicate.Task(sql.FieldHasPrefix(FieldWaitReason, v))
+func WaitReasonHasPrefix(v enum.WaitReason) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldHasPrefix(FieldWaitReason, vc))
 }
 
 // WaitReasonHasSuffix applies the HasSuffix predicate on the "wait_reason" field.
-func WaitReasonHasSuffix(v string) predicate.Task {
-	return predicate.Task(sql.FieldHasSuffix(FieldWaitReason, v))
+func WaitReasonHasSuffix(v enum.WaitReason) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldHasSuffix(FieldWaitReason, vc))
 }
 
 // WaitReasonEqualFold applies the EqualFold predicate on the "wait_reason" field.
-func WaitReasonEqualFold(v string) predicate.Task {
-	return predicate.Task(sql.FieldEqualFold(FieldWaitReason, v))
+func WaitReasonEqualFold(v enum.WaitReason) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldEqualFold(FieldWaitReason, vc))
 }
 
 // WaitReasonContainsFold applies the ContainsFold predicate on the "wait_reason" field.
-func WaitReasonContainsFold(v string) predicate.Task {
-	return predicate.Task(sql.FieldContainsFold(FieldWaitReason, v))
+func WaitReasonContainsFold(v enum.WaitReason) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldContainsFold(FieldWaitReason, vc))
 }
 
 // ApprovedReqVersionEQ applies the EQ predicate on the "approved_req_version" field.
@@ -945,68 +1007,87 @@ func WorktreePathContainsFold(v string) predicate.Task {
 }
 
 // LastWriterEQ applies the EQ predicate on the "last_writer" field.
-func LastWriterEQ(v string) predicate.Task {
-	return predicate.Task(sql.FieldEQ(FieldLastWriter, v))
+func LastWriterEQ(v enum.AgentRole) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldEQ(FieldLastWriter, vc))
 }
 
 // LastWriterNEQ applies the NEQ predicate on the "last_writer" field.
-func LastWriterNEQ(v string) predicate.Task {
-	return predicate.Task(sql.FieldNEQ(FieldLastWriter, v))
+func LastWriterNEQ(v enum.AgentRole) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldNEQ(FieldLastWriter, vc))
 }
 
 // LastWriterIn applies the In predicate on the "last_writer" field.
-func LastWriterIn(vs ...string) predicate.Task {
-	return predicate.Task(sql.FieldIn(FieldLastWriter, vs...))
+func LastWriterIn(vs ...enum.AgentRole) predicate.Task {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Task(sql.FieldIn(FieldLastWriter, v...))
 }
 
 // LastWriterNotIn applies the NotIn predicate on the "last_writer" field.
-func LastWriterNotIn(vs ...string) predicate.Task {
-	return predicate.Task(sql.FieldNotIn(FieldLastWriter, vs...))
+func LastWriterNotIn(vs ...enum.AgentRole) predicate.Task {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Task(sql.FieldNotIn(FieldLastWriter, v...))
 }
 
 // LastWriterGT applies the GT predicate on the "last_writer" field.
-func LastWriterGT(v string) predicate.Task {
-	return predicate.Task(sql.FieldGT(FieldLastWriter, v))
+func LastWriterGT(v enum.AgentRole) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldGT(FieldLastWriter, vc))
 }
 
 // LastWriterGTE applies the GTE predicate on the "last_writer" field.
-func LastWriterGTE(v string) predicate.Task {
-	return predicate.Task(sql.FieldGTE(FieldLastWriter, v))
+func LastWriterGTE(v enum.AgentRole) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldGTE(FieldLastWriter, vc))
 }
 
 // LastWriterLT applies the LT predicate on the "last_writer" field.
-func LastWriterLT(v string) predicate.Task {
-	return predicate.Task(sql.FieldLT(FieldLastWriter, v))
+func LastWriterLT(v enum.AgentRole) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldLT(FieldLastWriter, vc))
 }
 
 // LastWriterLTE applies the LTE predicate on the "last_writer" field.
-func LastWriterLTE(v string) predicate.Task {
-	return predicate.Task(sql.FieldLTE(FieldLastWriter, v))
+func LastWriterLTE(v enum.AgentRole) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldLTE(FieldLastWriter, vc))
 }
 
 // LastWriterContains applies the Contains predicate on the "last_writer" field.
-func LastWriterContains(v string) predicate.Task {
-	return predicate.Task(sql.FieldContains(FieldLastWriter, v))
+func LastWriterContains(v enum.AgentRole) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldContains(FieldLastWriter, vc))
 }
 
 // LastWriterHasPrefix applies the HasPrefix predicate on the "last_writer" field.
-func LastWriterHasPrefix(v string) predicate.Task {
-	return predicate.Task(sql.FieldHasPrefix(FieldLastWriter, v))
+func LastWriterHasPrefix(v enum.AgentRole) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldHasPrefix(FieldLastWriter, vc))
 }
 
 // LastWriterHasSuffix applies the HasSuffix predicate on the "last_writer" field.
-func LastWriterHasSuffix(v string) predicate.Task {
-	return predicate.Task(sql.FieldHasSuffix(FieldLastWriter, v))
+func LastWriterHasSuffix(v enum.AgentRole) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldHasSuffix(FieldLastWriter, vc))
 }
 
 // LastWriterEqualFold applies the EqualFold predicate on the "last_writer" field.
-func LastWriterEqualFold(v string) predicate.Task {
-	return predicate.Task(sql.FieldEqualFold(FieldLastWriter, v))
+func LastWriterEqualFold(v enum.AgentRole) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldEqualFold(FieldLastWriter, vc))
 }
 
 // LastWriterContainsFold applies the ContainsFold predicate on the "last_writer" field.
-func LastWriterContainsFold(v string) predicate.Task {
-	return predicate.Task(sql.FieldContainsFold(FieldLastWriter, v))
+func LastWriterContainsFold(v enum.AgentRole) predicate.Task {
+	vc := string(v)
+	return predicate.Task(sql.FieldContainsFold(FieldLastWriter, vc))
 }
 
 // PrNumberEQ applies the EQ predicate on the "pr_number" field.

@@ -4,6 +4,7 @@ package outbox
 
 import (
 	"dev_orchestrator/internal/ent/predicate"
+	"dev_orchestrator/internal/enum"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -70,8 +71,9 @@ func IsDel(v bool) predicate.Outbox {
 }
 
 // Kind applies equality check predicate on the "kind" field. It's identical to KindEQ.
-func Kind(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldEQ(FieldKind, v))
+func Kind(v enum.OutboxKind) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldEQ(FieldKind, vc))
 }
 
 // DedupeKey applies equality check predicate on the "dedupe_key" field. It's identical to DedupeKeyEQ.
@@ -85,8 +87,9 @@ func Payload(v string) predicate.Outbox {
 }
 
 // Status applies equality check predicate on the "status" field. It's identical to StatusEQ.
-func Status(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldEQ(FieldStatus, v))
+func Status(v enum.OutboxStatus) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldEQ(FieldStatus, vc))
 }
 
 // Attempts applies equality check predicate on the "attempts" field. It's identical to AttemptsEQ.
@@ -200,68 +203,87 @@ func IsDelNEQ(v bool) predicate.Outbox {
 }
 
 // KindEQ applies the EQ predicate on the "kind" field.
-func KindEQ(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldEQ(FieldKind, v))
+func KindEQ(v enum.OutboxKind) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldEQ(FieldKind, vc))
 }
 
 // KindNEQ applies the NEQ predicate on the "kind" field.
-func KindNEQ(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldNEQ(FieldKind, v))
+func KindNEQ(v enum.OutboxKind) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldNEQ(FieldKind, vc))
 }
 
 // KindIn applies the In predicate on the "kind" field.
-func KindIn(vs ...string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldIn(FieldKind, vs...))
+func KindIn(vs ...enum.OutboxKind) predicate.Outbox {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Outbox(sql.FieldIn(FieldKind, v...))
 }
 
 // KindNotIn applies the NotIn predicate on the "kind" field.
-func KindNotIn(vs ...string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldNotIn(FieldKind, vs...))
+func KindNotIn(vs ...enum.OutboxKind) predicate.Outbox {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Outbox(sql.FieldNotIn(FieldKind, v...))
 }
 
 // KindGT applies the GT predicate on the "kind" field.
-func KindGT(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldGT(FieldKind, v))
+func KindGT(v enum.OutboxKind) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldGT(FieldKind, vc))
 }
 
 // KindGTE applies the GTE predicate on the "kind" field.
-func KindGTE(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldGTE(FieldKind, v))
+func KindGTE(v enum.OutboxKind) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldGTE(FieldKind, vc))
 }
 
 // KindLT applies the LT predicate on the "kind" field.
-func KindLT(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldLT(FieldKind, v))
+func KindLT(v enum.OutboxKind) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldLT(FieldKind, vc))
 }
 
 // KindLTE applies the LTE predicate on the "kind" field.
-func KindLTE(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldLTE(FieldKind, v))
+func KindLTE(v enum.OutboxKind) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldLTE(FieldKind, vc))
 }
 
 // KindContains applies the Contains predicate on the "kind" field.
-func KindContains(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldContains(FieldKind, v))
+func KindContains(v enum.OutboxKind) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldContains(FieldKind, vc))
 }
 
 // KindHasPrefix applies the HasPrefix predicate on the "kind" field.
-func KindHasPrefix(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldHasPrefix(FieldKind, v))
+func KindHasPrefix(v enum.OutboxKind) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldHasPrefix(FieldKind, vc))
 }
 
 // KindHasSuffix applies the HasSuffix predicate on the "kind" field.
-func KindHasSuffix(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldHasSuffix(FieldKind, v))
+func KindHasSuffix(v enum.OutboxKind) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldHasSuffix(FieldKind, vc))
 }
 
 // KindEqualFold applies the EqualFold predicate on the "kind" field.
-func KindEqualFold(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldEqualFold(FieldKind, v))
+func KindEqualFold(v enum.OutboxKind) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldEqualFold(FieldKind, vc))
 }
 
 // KindContainsFold applies the ContainsFold predicate on the "kind" field.
-func KindContainsFold(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldContainsFold(FieldKind, v))
+func KindContainsFold(v enum.OutboxKind) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldContainsFold(FieldKind, vc))
 }
 
 // DedupeKeyEQ applies the EQ predicate on the "dedupe_key" field.
@@ -395,68 +417,87 @@ func PayloadContainsFold(v string) predicate.Outbox {
 }
 
 // StatusEQ applies the EQ predicate on the "status" field.
-func StatusEQ(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldEQ(FieldStatus, v))
+func StatusEQ(v enum.OutboxStatus) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldEQ(FieldStatus, vc))
 }
 
 // StatusNEQ applies the NEQ predicate on the "status" field.
-func StatusNEQ(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldNEQ(FieldStatus, v))
+func StatusNEQ(v enum.OutboxStatus) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldNEQ(FieldStatus, vc))
 }
 
 // StatusIn applies the In predicate on the "status" field.
-func StatusIn(vs ...string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldIn(FieldStatus, vs...))
+func StatusIn(vs ...enum.OutboxStatus) predicate.Outbox {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Outbox(sql.FieldIn(FieldStatus, v...))
 }
 
 // StatusNotIn applies the NotIn predicate on the "status" field.
-func StatusNotIn(vs ...string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldNotIn(FieldStatus, vs...))
+func StatusNotIn(vs ...enum.OutboxStatus) predicate.Outbox {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Outbox(sql.FieldNotIn(FieldStatus, v...))
 }
 
 // StatusGT applies the GT predicate on the "status" field.
-func StatusGT(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldGT(FieldStatus, v))
+func StatusGT(v enum.OutboxStatus) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldGT(FieldStatus, vc))
 }
 
 // StatusGTE applies the GTE predicate on the "status" field.
-func StatusGTE(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldGTE(FieldStatus, v))
+func StatusGTE(v enum.OutboxStatus) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldGTE(FieldStatus, vc))
 }
 
 // StatusLT applies the LT predicate on the "status" field.
-func StatusLT(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldLT(FieldStatus, v))
+func StatusLT(v enum.OutboxStatus) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldLT(FieldStatus, vc))
 }
 
 // StatusLTE applies the LTE predicate on the "status" field.
-func StatusLTE(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldLTE(FieldStatus, v))
+func StatusLTE(v enum.OutboxStatus) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldLTE(FieldStatus, vc))
 }
 
 // StatusContains applies the Contains predicate on the "status" field.
-func StatusContains(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldContains(FieldStatus, v))
+func StatusContains(v enum.OutboxStatus) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldContains(FieldStatus, vc))
 }
 
 // StatusHasPrefix applies the HasPrefix predicate on the "status" field.
-func StatusHasPrefix(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldHasPrefix(FieldStatus, v))
+func StatusHasPrefix(v enum.OutboxStatus) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldHasPrefix(FieldStatus, vc))
 }
 
 // StatusHasSuffix applies the HasSuffix predicate on the "status" field.
-func StatusHasSuffix(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldHasSuffix(FieldStatus, v))
+func StatusHasSuffix(v enum.OutboxStatus) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldHasSuffix(FieldStatus, vc))
 }
 
 // StatusEqualFold applies the EqualFold predicate on the "status" field.
-func StatusEqualFold(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldEqualFold(FieldStatus, v))
+func StatusEqualFold(v enum.OutboxStatus) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldEqualFold(FieldStatus, vc))
 }
 
 // StatusContainsFold applies the ContainsFold predicate on the "status" field.
-func StatusContainsFold(v string) predicate.Outbox {
-	return predicate.Outbox(sql.FieldContainsFold(FieldStatus, v))
+func StatusContainsFold(v enum.OutboxStatus) predicate.Outbox {
+	vc := string(v)
+	return predicate.Outbox(sql.FieldContainsFold(FieldStatus, vc))
 }
 
 // AttemptsEQ applies the EQ predicate on the "attempts" field.

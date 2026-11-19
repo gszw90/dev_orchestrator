@@ -20,6 +20,7 @@ import (
 	"dev_orchestrator/internal/ai/llm"
 	"dev_orchestrator/internal/config"
 	"dev_orchestrator/internal/dto"
+	"dev_orchestrator/internal/enum"
 	"dev_orchestrator/internal/platform/feishu"
 	"dev_orchestrator/internal/platform/github"
 	"dev_orchestrator/internal/repo"
@@ -230,7 +231,7 @@ func (h *harness) task() *dto.Task {
 	return tasks[len(tasks)-1]
 }
 
-func (h *harness) expect(state string) *dto.Task {
+func (h *harness) expect(state enum.TaskState) *dto.Task {
 	h.t.Helper()
 	t := h.task()
 	if t.State != state {
@@ -239,10 +240,10 @@ func (h *harness) expect(state string) *dto.Task {
 	return t
 }
 
-func (h *harness) click(t *dto.Task, act, openID string, extra map[string]any) feishu.Reply {
+func (h *harness) click(t *dto.Task, act enum.Action, openID string, extra map[string]any) feishu.Reply {
 	h.eventID++
 	v := CardAction{TaskID: t.ID, Action: act, Rev: t.Rev}
-	if act == actApproveMerge {
+	if act == enum.ActApproveMerge {
 		v.SHA = t.HeadSha
 	}
 	raw, _ := json.Marshal(v)
@@ -253,22 +254,22 @@ func TestHappyPathFromIssueToMerge(t *testing.T) {
 	h := newHarness(t)
 	h.e.syncAll(h.ctx)
 	h.drain()
-	tk := h.expect(AwaitingRequirement)
+	tk := h.expect(enum.TaskAwaitingRequirement)
 
-	if r := h.click(tk, actApproveRequirement, owner, nil); r.ToastType != "info" {
+	if r := h.click(tk, enum.ActApproveRequirement, owner, nil); r.ToastType != "info" {
 		t.Fatalf("approve: %+v", r)
 	}
 	h.drain()
-	tk = h.expect(AwaitingMerge)
+	tk = h.expect(enum.TaskAwaitingMerge)
 	if tk.PrNumber == nil || tk.HeadSha != h.gh.branchSHA("ai/issue-1") {
 		t.Fatalf("pr/head not recorded: %+v", tk)
 	}
 
-	if r := h.click(tk, actApproveMerge, owner, nil); r.ToastType != "info" {
+	if r := h.click(tk, enum.ActApproveMerge, owner, nil); r.ToastType != "info" {
 		t.Fatalf("merge: %+v", r)
 	}
 	h.drain()
-	tk = h.expect(Completed)
+	tk = h.expect(enum.TaskCompleted)
 	if h.gh.issue["state"] != "closed" || !h.gh.merged || h.gh.prs != 1 {
 		t.Fatalf("github state: issue=%v merged=%v prs=%d", h.gh.issue["state"], h.gh.merged, h.gh.prs)
 	}
@@ -293,15 +294,15 @@ func TestPublishIsIdempotentAfterCrash(t *testing.T) {
 	h := newHarness(t)
 	h.e.syncAll(h.ctx)
 	h.drain()
-	h.click(h.task(), actApproveRequirement, owner, nil)
+	h.click(h.task(), enum.ActApproveRequirement, owner, nil)
 	h.drain()
-	tk := h.expect(AwaitingMerge)
+	tk := h.expect(enum.TaskAwaitingMerge)
 	head := tk.HeadSha
 
 	// Simulate a crash after push and PR creation but before the state was saved.
-	h.db.UpdateTask(h.ctx, tk.ID, "", 0, dto.TaskPatch{State: new(Publishing), NextRunAt: new(h.e.now())})
+	h.db.UpdateTask(h.ctx, tk.ID, "", 0, dto.TaskPatch{State: new(enum.TaskPublishing), NextRunAt: new(h.e.now())})
 	h.drain()
-	tk = h.expect(AwaitingMerge)
+	tk = h.expect(enum.TaskAwaitingMerge)
 	if h.gh.prs != 1 || tk.HeadSha != head || h.gh.branchSHA("ai/issue-1") != head {
 		t.Fatalf("re-run published again: prs=%d head=%s", h.gh.prs, tk.HeadSha)
 	}
@@ -311,40 +312,40 @@ func TestCardActionGuards(t *testing.T) {
 	h := newHarness(t)
 	h.e.syncAll(h.ctx)
 	h.drain()
-	tk := h.expect(AwaitingRequirement)
+	tk := h.expect(enum.TaskAwaitingRequirement)
 
-	if r := h.click(tk, actApproveRequirement, "ou_stranger", nil); r.Toast != "无权限：只有本人可以操作" {
+	if r := h.click(tk, enum.ActApproveRequirement, "ou_stranger", nil); r.Toast != "无权限：只有本人可以操作" {
 		t.Fatalf("stranger: %+v", r)
 	}
 	stale := *tk
 	stale.Rev--
-	if r := h.click(&stale, actApproveRequirement, owner, nil); r.Toast != "卡片已过期" {
+	if r := h.click(&stale, enum.ActApproveRequirement, owner, nil); r.Toast != "卡片已过期" {
 		t.Fatalf("stale rev: %+v", r)
 	}
-	if r := h.click(tk, actReviseRequirement, owner, nil); !strings.Contains(r.Toast, "修改意见") {
+	if r := h.click(tk, enum.ActReviseRequirement, owner, nil); !strings.Contains(r.Toast, "修改意见") {
 		t.Fatalf("empty feedback: %+v", r)
 	}
-	if r := h.click(tk, actPause, owner, nil); r.ToastType != "info" {
+	if r := h.click(tk, enum.ActPause, owner, nil); r.ToastType != "info" {
 		t.Fatalf("pause: %+v", r)
 	}
 	// Feishu redelivers the same event id.
 	h.eventID--
-	if r := h.click(tk, actPause, owner, nil); r.Toast != "该操作已处理" {
+	if r := h.click(tk, enum.ActPause, owner, nil); r.Toast != "该操作已处理" {
 		t.Fatalf("redelivery: %+v", r)
 	}
-	h.expect(Paused)
+	h.expect(enum.TaskPaused)
 }
 
 func TestReviseCreatesNewRequirementVersion(t *testing.T) {
 	h := newHarness(t)
 	h.e.syncAll(h.ctx)
 	h.drain()
-	tk := h.expect(AwaitingRequirement)
-	if r := h.click(tk, actReviseRequirement, owner, map[string]any{"feedback": "也要写文档"}); r.ToastType != "info" {
+	tk := h.expect(enum.TaskAwaitingRequirement)
+	if r := h.click(tk, enum.ActReviseRequirement, owner, map[string]any{"feedback": "也要写文档"}); r.ToastType != "info" {
 		t.Fatalf("revise: %+v", r)
 	}
 	h.drain()
-	tk = h.expect(AwaitingRequirement)
+	tk = h.expect(enum.TaskAwaitingRequirement)
 	req, _ := h.db.LatestRequirement(h.ctx, tk.ID)
 	if req.Version != 2 || req.Feedback != "也要写文档" {
 		t.Fatalf("requirement = v%d %q", req.Version, req.Feedback)
@@ -355,11 +356,11 @@ func TestLabelRemovalCancels(t *testing.T) {
 	h := newHarness(t)
 	h.e.syncAll(h.ctx)
 	h.drain()
-	h.expect(AwaitingRequirement)
+	h.expect(enum.TaskAwaitingRequirement)
 	h.gh.issue["labels"] = []any{}
 	h.gh.issue["updated_at"] = "2026-11-19T01:00:00Z"
 	h.e.syncAll(h.ctx)
-	tk := h.expect(Cancelled)
+	tk := h.expect(enum.TaskCancelled)
 	if tk.LastError != "准入标签已移除" {
 		t.Fatalf("reason = %q", tk.LastError)
 	}
@@ -367,11 +368,11 @@ func TestLabelRemovalCancels(t *testing.T) {
 	h.gh.issue["labels"] = []any{map[string]any{"name": "ai-dev"}}
 	h.gh.issue["updated_at"] = "2026-11-19T02:00:00Z"
 	h.e.syncAll(h.ctx)
-	h.expect(Cancelled)
-	if r := h.click(tk, actReopen, owner, nil); r.ToastType != "info" {
+	h.expect(enum.TaskCancelled)
+	if r := h.click(tk, enum.ActReopen, owner, nil); r.ToastType != "info" {
 		t.Fatalf("reopen: %+v", r)
 	}
-	h.expect(Analyzing)
+	h.expect(enum.TaskAnalyzing)
 }
 
 func TestSecretInDiffIsBlocked(t *testing.T) {
@@ -380,10 +381,10 @@ func TestSecretInDiffIsBlocked(t *testing.T) {
 	h.e.cfg.Agents.Providers["dev"] = config.AgentProvider{Type: "codex", Command: script(t, leak)}
 	h.e.syncAll(h.ctx)
 	h.drain()
-	h.click(h.task(), actApproveRequirement, owner, nil)
+	h.click(h.task(), enum.ActApproveRequirement, owner, nil)
 	h.drain()
-	tk := h.expect(AwaitingDecision)
-	if tk.WaitReason != waitSecretLeak || h.gh.branchSHA("ai/issue-1") != "" {
+	tk := h.expect(enum.TaskAwaitingDecision)
+	if tk.WaitReason != enum.WaitSecretLeak || h.gh.branchSHA("ai/issue-1") != "" {
 		t.Fatalf("wait=%s pushed=%s", tk.WaitReason, h.gh.branchSHA("ai/issue-1"))
 	}
 }
@@ -399,7 +400,7 @@ func failOnce(t *testing.T) string {
 func (h *harness) approveRequirement() {
 	h.e.syncAll(h.ctx)
 	h.drain()
-	h.click(h.expect(AwaitingRequirement), actApproveRequirement, owner, nil)
+	h.click(h.expect(enum.TaskAwaitingRequirement), enum.ActApproveRequirement, owner, nil)
 	h.drain()
 }
 
@@ -408,7 +409,7 @@ func TestReviewFailureAutoFixes(t *testing.T) {
 	h.e.cfg.Workflow.AutoFix = true
 	h.e.cfg.Agents.Providers["review"] = config.AgentProvider{Type: "claude", Command: failOnce(t)}
 	h.approveRequirement()
-	tk := h.expect(AwaitingMerge)
+	tk := h.expect(enum.TaskAwaitingMerge)
 	if tk.FixCount != 1 || tk.ReviewRounds != 2 {
 		t.Fatalf("fix_count=%d review_rounds=%d", tk.FixCount, tk.ReviewRounds)
 	}
@@ -418,30 +419,30 @@ func TestReviewFailureWaitsForOwnerWithoutAutoFix(t *testing.T) {
 	h := newHarness(t)
 	h.e.cfg.Agents.Providers["review"] = config.AgentProvider{Type: "claude", Command: failOnce(t)}
 	h.approveRequirement()
-	tk := h.expect(AwaitingDecision)
-	if tk.WaitReason != waitReviewFailed {
+	tk := h.expect(enum.TaskAwaitingDecision)
+	if tk.WaitReason != enum.WaitReviewFailed {
 		t.Fatalf("wait = %s", tk.WaitReason)
 	}
-	if r := h.click(tk, actApproveMerge, owner, nil); r.Toast != "卡片已过期" {
+	if r := h.click(tk, enum.ActApproveMerge, owner, nil); r.Toast != "卡片已过期" {
 		t.Fatalf("merge must not be allowed: %+v", r)
 	}
-	h.click(tk, actReReview, owner, nil)
+	h.click(tk, enum.ActReReview, owner, nil)
 	h.drain()
-	h.expect(AwaitingMerge)
+	h.expect(enum.TaskAwaitingMerge)
 }
 
 func TestCIFailureThenOwnerFix(t *testing.T) {
 	h := newHarness(t)
 	h.gh.ci = "failure"
 	h.approveRequirement()
-	tk := h.expect(AwaitingDecision)
-	if tk.WaitReason != waitCIFailed || !strings.Contains(tk.LastError, "ci: failure") {
+	tk := h.expect(enum.TaskAwaitingDecision)
+	if tk.WaitReason != enum.WaitCIFailed || !strings.Contains(tk.LastError, "ci: failure") {
 		t.Fatalf("wait=%s err=%q", tk.WaitReason, tk.LastError)
 	}
 	h.gh.ci = ""
-	h.click(tk, actAutoFix, owner, nil)
+	h.click(tk, enum.ActAutoFix, owner, nil)
 	h.drain()
-	h.expect(AwaitingMerge)
+	h.expect(enum.TaskAwaitingMerge)
 }
 
 func TestQuotaPausesUntilContinue(t *testing.T) {
@@ -449,29 +450,29 @@ func TestQuotaPausesUntilContinue(t *testing.T) {
 	dev := h.e.cfg.Agents.Providers["dev"]
 	h.e.cfg.Agents.Providers["dev"] = config.AgentProvider{Type: "codex", Command: script(t, `echo "usage limit reached"; exit 1`)}
 	h.approveRequirement()
-	tk := h.expect(QuotaPaused)
-	if tk.ResumeState != Developing {
+	tk := h.expect(enum.TaskQuotaPaused)
+	if tk.ResumeState != enum.TaskDeveloping {
 		t.Fatalf("resume = %s", tk.ResumeState)
 	}
 	h.e.cfg.Agents.Providers["dev"] = dev
-	h.click(tk, actContinue, owner, nil)
+	h.click(tk, enum.ActContinue, owner, nil)
 	h.drain()
-	h.expect(AwaitingMerge)
+	h.expect(enum.TaskAwaitingMerge)
 }
 
 func TestTakeoverCompletesWhenPRClosedByHand(t *testing.T) {
 	h := newHarness(t)
 	h.gh.ci = "failure"
 	h.approveRequirement()
-	h.click(h.expect(AwaitingDecision), actTakeover, owner, nil)
+	h.click(h.expect(enum.TaskAwaitingDecision), enum.ActTakeover, owner, nil)
 	h.drain()
-	h.expect(Manual)
+	h.expect(enum.TaskManual)
 	h.gh.mu.Lock()
 	h.gh.merged = true
 	h.gh.mu.Unlock()
 	h.e.now = func() time.Time { return time.Now().Add(2 * time.Minute) }
 	h.drain()
-	tk := h.expect(Completed)
+	tk := h.expect(enum.TaskCompleted)
 	if tk.WorkspaceCleanedAt == nil {
 		t.Fatal("immediate policy must clean after a manual merge")
 	}

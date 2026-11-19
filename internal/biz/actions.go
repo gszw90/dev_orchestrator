@@ -11,24 +11,25 @@ import (
 	"unicode/utf8"
 
 	"dev_orchestrator/internal/dto"
+	"dev_orchestrator/internal/enum"
 	"dev_orchestrator/internal/platform/feishu"
 	"dev_orchestrator/internal/repo"
 )
 
 // allowedFrom lists the states each card action may be applied in (spec §5.1).
-var allowedFrom = map[string][]string{
-	actApproveRequirement: {AwaitingRequirement},
-	actReviseRequirement:  {AwaitingRequirement},
-	actPause:              {AwaitingRequirement},
-	actResume:             {Paused},
-	actReject:             {AwaitingRequirement},
-	actReopen:             {Rejected, Cancelled},
-	actAutoFix:            {AwaitingDecision, Blocked, AwaitingMerge},
-	actReReview:           {AwaitingDecision, Blocked, AwaitingMerge},
-	actTakeover:           {AwaitingDecision, Blocked, AwaitingMerge},
-	actApproveMerge:       {AwaitingMerge},
-	actRetry:              {Failed},
-	actContinue:           {QuotaPaused},
+var allowedFrom = map[enum.Action][]enum.TaskState{
+	enum.ActApproveRequirement: {enum.TaskAwaitingRequirement},
+	enum.ActReviseRequirement:  {enum.TaskAwaitingRequirement},
+	enum.ActPause:              {enum.TaskAwaitingRequirement},
+	enum.ActResume:             {enum.TaskPaused},
+	enum.ActReject:             {enum.TaskAwaitingRequirement},
+	enum.ActReopen:             {enum.TaskRejected, enum.TaskCancelled},
+	enum.ActAutoFix:            {enum.TaskAwaitingDecision, enum.TaskBlocked, enum.TaskAwaitingMerge},
+	enum.ActReReview:           {enum.TaskAwaitingDecision, enum.TaskBlocked, enum.TaskAwaitingMerge},
+	enum.ActTakeover:           {enum.TaskAwaitingDecision, enum.TaskBlocked, enum.TaskAwaitingMerge},
+	enum.ActApproveMerge:       {enum.TaskAwaitingMerge},
+	enum.ActRetry:              {enum.TaskFailed},
+	enum.ActContinue:           {enum.TaskQuotaPaused},
 }
 
 // refusal aborts the action transaction and is shown to the owner as a toast.
@@ -66,7 +67,7 @@ func (e *Engine) HandleAction(ctx context.Context, a feishu.Action) feishu.Reply
 }
 
 func (e *Engine) apply(ctx context.Context, a feishu.Action, v CardAction, feedback string) (string, error) {
-	err := e.db.CreateEvent(ctx, dto.Event{TaskID: v.TaskID, Kind: "card_action", SourceID: a.EventID,
+	err := e.db.CreateEvent(ctx, dto.Event{TaskID: v.TaskID, Kind: enum.EventCardAction, SourceID: a.EventID,
 		Detail: map[string]any{"action": v.Action}})
 	if errors.Is(err, repo.ErrDuplicate) {
 		return "", refusal("该操作已处理")
@@ -103,28 +104,28 @@ func (e *Engine) validate(t *dto.Task, v CardAction, feedback string) error {
 		return refusal("卡片已过期")
 	}
 	switch v.Action {
-	case actApproveMerge:
+	case enum.ActApproveMerge:
 		if !dto.IsSHA(v.SHA) || v.SHA != t.HeadSha {
 			return refusal("卡片已过期：PR 已有新提交")
 		}
-	case actReviseRequirement:
+	case enum.ActReviseRequirement:
 		if feedback == "" || utf8.RuneCountInString(feedback) > maxFeedback {
 			return refusal("请填写 1–2000 字的修改意见")
 		}
-	case actReReview, actAutoFix:
+	case enum.ActReReview, enum.ActAutoFix:
 		if t.WorktreePath == "" {
 			return refusal("还没有可修复或审核的代码")
 		}
-		if v.Action == actReReview && t.PrNumber == nil {
+		if v.Action == enum.ActReReview && t.PrNumber == nil {
 			return refusal("还没有 PR，无法审核")
 		}
 	}
 	return nil
 }
 
-func (e *Engine) transitionFor(ctx context.Context, t *dto.Task, act string) error {
+func (e *Engine) transitionFor(ctx context.Context, t *dto.Task, act enum.Action) error {
 	switch act {
-	case actApproveRequirement:
+	case enum.ActApproveRequirement:
 		req, err := e.db.LatestRequirement(ctx, t.ID)
 		if err != nil {
 			return err
@@ -132,28 +133,28 @@ func (e *Engine) transitionFor(ctx context.Context, t *dto.Task, act string) err
 		if err := e.comment(ctx, t, "accepted", "已受理，开始开发。"); err != nil {
 			return err
 		}
-		return e.move(ctx, t, Developing, func(p *dto.TaskPatch) { p.ApprovedReqVersion = new(req.Version) })
-	case actReviseRequirement:
-		return e.move(ctx, t, Analyzing, nil)
-	case actPause:
-		return e.move(ctx, t, Paused, nil)
-	case actResume:
-		return e.move(ctx, t, AwaitingRequirement, nil)
-	case actReject:
-		return e.move(ctx, t, Rejected, nil)
-	case actReopen:
+		return e.move(ctx, t, enum.TaskDeveloping, func(p *dto.TaskPatch) { p.ApprovedReqVersion = new(req.Version) })
+	case enum.ActReviseRequirement:
+		return e.move(ctx, t, enum.TaskAnalyzing, nil)
+	case enum.ActPause:
+		return e.move(ctx, t, enum.TaskPaused, nil)
+	case enum.ActResume:
+		return e.move(ctx, t, enum.TaskAwaitingRequirement, nil)
+	case enum.ActReject:
+		return e.move(ctx, t, enum.TaskRejected, nil)
+	case enum.ActReopen:
 		return e.reopen(ctx, t)
-	case actAutoFix:
+	case enum.ActAutoFix:
 		// Owner-initiated fixes are not bound by max_fix_attempts.
-		return e.move(ctx, t, Fixing, func(p *dto.TaskPatch) { p.AddFixCount = 1 })
-	case actReReview:
-		return e.move(ctx, t, Reviewing, func(p *dto.TaskPatch) { p.AddReviewRounds = 1 })
-	case actTakeover:
-		return e.move(ctx, t, Manual, nil)
-	case actApproveMerge:
-		return e.move(ctx, t, Merging, nil)
+		return e.move(ctx, t, enum.TaskFixing, func(p *dto.TaskPatch) { p.AddFixCount = 1 })
+	case enum.ActReReview:
+		return e.move(ctx, t, enum.TaskReviewing, func(p *dto.TaskPatch) { p.AddReviewRounds = 1 })
+	case enum.ActTakeover:
+		return e.move(ctx, t, enum.TaskManual, nil)
+	case enum.ActApproveMerge:
+		return e.move(ctx, t, enum.TaskMerging, nil)
 	}
-	return e.move(ctx, t, t.ResumeState, func(p *dto.TaskPatch) { p.ResumeState = new("") }) // retry, continue
+	return e.move(ctx, t, t.ResumeState, func(p *dto.TaskPatch) { p.ResumeState = new(enum.TaskState("")) }) // retry, continue
 }
 
 func (e *Engine) reopen(ctx context.Context, t *dto.Task) error {

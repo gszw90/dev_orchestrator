@@ -5,6 +5,7 @@ package ent
 import (
 	"context"
 	"dev_orchestrator/internal/ent/event"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -79,7 +80,7 @@ func (_c *EventCreate) SetNillableTaskID(v *int) *EventCreate {
 }
 
 // SetKind sets the "kind" field.
-func (_c *EventCreate) SetKind(v string) *EventCreate {
+func (_c *EventCreate) SetKind(v enum.EventKind) *EventCreate {
 	_c.mutation.SetKind(v)
 	return _c
 }
@@ -99,13 +100,13 @@ func (_c *EventCreate) SetNillableSourceID(v *string) *EventCreate {
 }
 
 // SetFromState sets the "from_state" field.
-func (_c *EventCreate) SetFromState(v string) *EventCreate {
+func (_c *EventCreate) SetFromState(v enum.TaskState) *EventCreate {
 	_c.mutation.SetFromState(v)
 	return _c
 }
 
 // SetNillableFromState sets the "from_state" field if the given value is not nil.
-func (_c *EventCreate) SetNillableFromState(v *string) *EventCreate {
+func (_c *EventCreate) SetNillableFromState(v *enum.TaskState) *EventCreate {
 	if v != nil {
 		_c.SetFromState(*v)
 	}
@@ -113,13 +114,13 @@ func (_c *EventCreate) SetNillableFromState(v *string) *EventCreate {
 }
 
 // SetToState sets the "to_state" field.
-func (_c *EventCreate) SetToState(v string) *EventCreate {
+func (_c *EventCreate) SetToState(v enum.TaskState) *EventCreate {
 	_c.mutation.SetToState(v)
 	return _c
 }
 
 // SetNillableToState sets the "to_state" field if the given value is not nil.
-func (_c *EventCreate) SetNillableToState(v *string) *EventCreate {
+func (_c *EventCreate) SetNillableToState(v *enum.TaskState) *EventCreate {
 	if v != nil {
 		_c.SetToState(*v)
 	}
@@ -389,7 +390,7 @@ func (u *EventUpsert) ClearTaskID() *EventUpsert {
 }
 
 // SetKind sets the "kind" field.
-func (u *EventUpsert) SetKind(v string) *EventUpsert {
+func (u *EventUpsert) SetKind(v enum.EventKind) *EventUpsert {
 	u.Set(event.FieldKind, v)
 	return u
 }
@@ -419,7 +420,7 @@ func (u *EventUpsert) ClearSourceID() *EventUpsert {
 }
 
 // SetFromState sets the "from_state" field.
-func (u *EventUpsert) SetFromState(v string) *EventUpsert {
+func (u *EventUpsert) SetFromState(v enum.TaskState) *EventUpsert {
 	u.Set(event.FieldFromState, v)
 	return u
 }
@@ -431,7 +432,7 @@ func (u *EventUpsert) UpdateFromState() *EventUpsert {
 }
 
 // SetToState sets the "to_state" field.
-func (u *EventUpsert) SetToState(v string) *EventUpsert {
+func (u *EventUpsert) SetToState(v enum.TaskState) *EventUpsert {
 	u.Set(event.FieldToState, v)
 	return u
 }
@@ -556,7 +557,7 @@ func (u *EventUpsertOne) ClearTaskID() *EventUpsertOne {
 }
 
 // SetKind sets the "kind" field.
-func (u *EventUpsertOne) SetKind(v string) *EventUpsertOne {
+func (u *EventUpsertOne) SetKind(v enum.EventKind) *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.SetKind(v)
 	})
@@ -591,7 +592,7 @@ func (u *EventUpsertOne) ClearSourceID() *EventUpsertOne {
 }
 
 // SetFromState sets the "from_state" field.
-func (u *EventUpsertOne) SetFromState(v string) *EventUpsertOne {
+func (u *EventUpsertOne) SetFromState(v enum.TaskState) *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.SetFromState(v)
 	})
@@ -605,7 +606,7 @@ func (u *EventUpsertOne) UpdateFromState() *EventUpsertOne {
 }
 
 // SetToState sets the "to_state" field.
-func (u *EventUpsertOne) SetToState(v string) *EventUpsertOne {
+func (u *EventUpsertOne) SetToState(v enum.TaskState) *EventUpsertOne {
 	return u.Update(func(s *EventUpsert) {
 		s.SetToState(v)
 	})
@@ -900,7 +901,7 @@ func (u *EventUpsertBulk) ClearTaskID() *EventUpsertBulk {
 }
 
 // SetKind sets the "kind" field.
-func (u *EventUpsertBulk) SetKind(v string) *EventUpsertBulk {
+func (u *EventUpsertBulk) SetKind(v enum.EventKind) *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.SetKind(v)
 	})
@@ -935,7 +936,7 @@ func (u *EventUpsertBulk) ClearSourceID() *EventUpsertBulk {
 }
 
 // SetFromState sets the "from_state" field.
-func (u *EventUpsertBulk) SetFromState(v string) *EventUpsertBulk {
+func (u *EventUpsertBulk) SetFromState(v enum.TaskState) *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.SetFromState(v)
 	})
@@ -949,7 +950,7 @@ func (u *EventUpsertBulk) UpdateFromState() *EventUpsertBulk {
 }
 
 // SetToState sets the "to_state" field.
-func (u *EventUpsertBulk) SetToState(v string) *EventUpsertBulk {
+func (u *EventUpsertBulk) SetToState(v enum.TaskState) *EventUpsertBulk {
 	return u.Update(func(s *EventUpsert) {
 		s.SetToState(v)
 	})

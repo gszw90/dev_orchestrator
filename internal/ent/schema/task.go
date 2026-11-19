@@ -1,6 +1,7 @@
 package schema
 
 import (
+	"dev_orchestrator/internal/enum"
 	"entgo.io/ent"
 	"entgo.io/ent/dialect/entsql"
 	"entgo.io/ent/schema/field"
@@ -16,18 +17,18 @@ func (Task) Fields() []ent.Field {
 	return []ent.Field{
 		field.String("repo"),
 		field.Int("issue_number"),
-		field.String("state"),
+		field.String("state").GoType(enum.TaskState("")),
 		// rev increments on every transition; cards carry it to detect staleness.
 		field.Int("rev").Default(1),
 		field.Time("next_run_at").Optional().Nillable(),
 		field.Int("attempts").Default(0),
 		field.Text("last_error").Default(""),
-		field.String("resume_state").Default(""),
-		field.String("wait_reason").Default(""),
+		field.String("resume_state").GoType(enum.TaskState("")).Default(""),
+		field.String("wait_reason").GoType(enum.WaitReason("")).Default(""),
 		field.Int("approved_req_version").Optional().Nillable(),
 		field.String("branch").Default(""),
 		field.String("worktree_path").Default(""),
-		field.String("last_writer").Default(""),
+		field.String("last_writer").GoType(enum.AgentRole("")).Default(""),
 		field.Int("pr_number").Optional().Nillable(),
 		field.String("head_sha").Default(""),
 		field.Time("pushed_at").Optional().Nillable(),

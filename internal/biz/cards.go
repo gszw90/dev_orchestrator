@@ -5,66 +5,40 @@ import (
 	"strings"
 
 	"dev_orchestrator/internal/dto"
+	"dev_orchestrator/internal/enum"
 )
 
-// Card actions (spec §5.1).
-const (
-	actApproveRequirement = "approve_requirement"
-	actReviseRequirement  = "revise_requirement"
-	actPause              = "pause"
-	actResume             = "resume"
-	actReject             = "reject"
-	actReopen             = "reopen"
-	actAutoFix            = "auto_fix"
-	actReReview           = "re_review"
-	actTakeover           = "takeover"
-	actApproveMerge       = "approve_merge"
-	actRetry              = "retry"
-	actContinue           = "continue"
-)
-
-var actionLabels = map[string]string{
-	actApproveRequirement: "批准开发", actReviseRequirement: "提交修改意见", actPause: "暂缓",
-	actResume: "恢复", actReject: "拒绝", actReopen: "重新发起", actAutoFix: "AI 自动修复",
-	actReReview: "重新审核", actTakeover: "人工接管", actApproveMerge: "批准合并",
-	actRetry: "重试", actContinue: "继续",
+var actionLabels = map[enum.Action]string{
+	enum.ActApproveRequirement: "批准开发", enum.ActReviseRequirement: "提交修改意见", enum.ActPause: "暂缓",
+	enum.ActResume: "恢复", enum.ActReject: "拒绝", enum.ActReopen: "重新发起", enum.ActAutoFix: "AI 自动修复",
+	enum.ActReReview: "重新审核", enum.ActTakeover: "人工接管", enum.ActApproveMerge: "批准合并",
+	enum.ActRetry: "重试", enum.ActContinue: "继续",
 }
 
-// Wait reasons of awaiting_decision.
-const (
-	waitAgentBlocked = "agent_blocked"
-	waitVerifyFailed = "verify_failed"
-	waitCIFailed     = "ci_failed"
-	waitReviewFailed = "review_failed"
-	waitBranchMoved  = "branch_moved"
-	waitMergeBlocked = "merge_blocked"
-	waitSecretLeak   = "secret_leak"
-)
-
-var waitLabels = map[string]string{
-	waitAgentBlocked: "Agent 无法完成", waitVerifyFailed: "本地验证多次失败", waitCIFailed: "CI 失败",
-	waitReviewFailed: "Review 未通过", waitBranchMoved: "远端分支被他人修改", waitMergeBlocked: "无法合并",
-	waitSecretLeak: "改动中包含配置里的密钥，已拦截",
+var waitLabels = map[enum.WaitReason]string{
+	enum.WaitAgentBlocked: "Agent 无法完成", enum.WaitVerifyFailed: "本地验证多次失败", enum.WaitCIFailed: "CI 失败",
+	enum.WaitReviewFailed: "Review 未通过", enum.WaitBranchMoved: "远端分支被他人修改", enum.WaitMergeBlocked: "无法合并",
+	enum.WaitSecretLeak: "改动中包含配置里的密钥，已拦截",
 }
 
 // CardAction is the value carried by every card button (spec §6.1).
 type CardAction struct {
-	TaskID int    `json:"t"`
-	Action string `json:"a"`
-	Rev    int    `json:"r"`
-	SHA    string `json:"s,omitempty"`
+	TaskID int         `json:"t"`
+	Action enum.Action `json:"a"`
+	Rev    int         `json:"r"`
+	SHA    string      `json:"s,omitempty"`
 }
 
-func action(t *dto.Task, act string) map[string]any {
+func action(t *dto.Task, act enum.Action) map[string]any {
 	v := CardAction{TaskID: t.ID, Action: act, Rev: t.Rev}
-	if act == actApproveMerge {
+	if act == enum.ActApproveMerge {
 		v.SHA = t.HeadSha
 	}
 	style := "default"
 	switch act {
-	case actApproveRequirement, actApproveMerge:
+	case enum.ActApproveRequirement, enum.ActApproveMerge:
 		style = "primary"
-	case actReject:
+	case enum.ActReject:
 		style = "danger"
 	}
 	return map[string]any{
@@ -127,12 +101,12 @@ func requirementCard(t *dto.Task, is *dto.Issue, req *dto.Requirement) map[strin
 		"tag": "form", "name": "revise",
 		"elements": []any{
 			map[string]any{"tag": "input", "name": "feedback", "max_length": 2000, "placeholder": plain("填写修改意见")},
-			withSubmit(action(t, actReviseRequirement)),
+			withSubmit(action(t, enum.ActReviseRequirement)),
 		},
 	}
 	return newCard("需求待确认", "blue", []map[string]any{
-		markdown(b.String()), action(t, actApproveRequirement), form,
-		action(t, actPause), action(t, actReject), link("查看 Issue", is.HTMLURL),
+		markdown(b.String()), action(t, enum.ActApproveRequirement), form,
+		action(t, enum.ActPause), action(t, enum.ActReject), link("查看 Issue", is.HTMLURL),
 	})
 }
 
@@ -149,7 +123,7 @@ func reviewCard(t *dto.Task, head string, rv *dto.Review, maxFix int) map[string
 		fmt.Fprintf(&b, "\nPR：[#%d](%s)", *t.PrNumber, prURL(t))
 	}
 	fmt.Fprintf(&b, "\nReview 轮次：%d　修复次数：%d/%d", t.ReviewRounds, t.FixCount, maxFix)
-	if t.State == AwaitingDecision {
+	if t.State == enum.TaskAwaitingDecision {
 		fmt.Fprintf(&b, "\n\n**等待决策**：%s", waitLabels[t.WaitReason])
 	}
 	if rv != nil {
@@ -159,14 +133,14 @@ func reviewCard(t *dto.Task, head string, rv *dto.Review, maxFix int) map[string
 	}
 	title, color := "需要你决定", "orange"
 	switch t.State {
-	case AwaitingMerge:
+	case enum.TaskAwaitingMerge:
 		title, color = "Review 通过，待合并", "green"
-	case Blocked:
+	case enum.TaskBlocked:
 		title = "Review 结论不确定"
 	}
-	elements := []map[string]any{markdown(b.String()), action(t, actAutoFix), action(t, actReReview), action(t, actTakeover)}
-	if t.State == AwaitingMerge {
-		elements = append(elements, action(t, actApproveMerge))
+	elements := []map[string]any{markdown(b.String()), action(t, enum.ActAutoFix), action(t, enum.ActReReview), action(t, enum.ActTakeover)}
+	if t.State == enum.TaskAwaitingMerge {
+		elements = append(elements, action(t, enum.ActApproveMerge))
 	}
 	return newCard(title, color, elements)
 }

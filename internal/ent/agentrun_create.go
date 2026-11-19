@@ -5,6 +5,7 @@ package ent
 import (
 	"context"
 	"dev_orchestrator/internal/ent/agentrun"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -71,7 +72,7 @@ func (_c *AgentRunCreate) SetTaskID(v int) *AgentRunCreate {
 }
 
 // SetRole sets the "role" field.
-func (_c *AgentRunCreate) SetRole(v string) *AgentRunCreate {
+func (_c *AgentRunCreate) SetRole(v enum.AgentRole) *AgentRunCreate {
 	_c.mutation.SetRole(v)
 	return _c
 }
@@ -83,7 +84,7 @@ func (_c *AgentRunCreate) SetAgent(v string) *AgentRunCreate {
 }
 
 // SetStatus sets the "status" field.
-func (_c *AgentRunCreate) SetStatus(v string) *AgentRunCreate {
+func (_c *AgentRunCreate) SetStatus(v enum.RunStatus) *AgentRunCreate {
 	_c.mutation.SetStatus(v)
 	return _c
 }
@@ -424,7 +425,7 @@ func (u *AgentRunUpsert) AddTaskID(v int) *AgentRunUpsert {
 }
 
 // SetRole sets the "role" field.
-func (u *AgentRunUpsert) SetRole(v string) *AgentRunUpsert {
+func (u *AgentRunUpsert) SetRole(v enum.AgentRole) *AgentRunUpsert {
 	u.Set(agentrun.FieldRole, v)
 	return u
 }
@@ -448,7 +449,7 @@ func (u *AgentRunUpsert) UpdateAgent() *AgentRunUpsert {
 }
 
 // SetStatus sets the "status" field.
-func (u *AgentRunUpsert) SetStatus(v string) *AgentRunUpsert {
+func (u *AgentRunUpsert) SetStatus(v enum.RunStatus) *AgentRunUpsert {
 	u.Set(agentrun.FieldStatus, v)
 	return u
 }
@@ -650,7 +651,7 @@ func (u *AgentRunUpsertOne) UpdateTaskID() *AgentRunUpsertOne {
 }
 
 // SetRole sets the "role" field.
-func (u *AgentRunUpsertOne) SetRole(v string) *AgentRunUpsertOne {
+func (u *AgentRunUpsertOne) SetRole(v enum.AgentRole) *AgentRunUpsertOne {
 	return u.Update(func(s *AgentRunUpsert) {
 		s.SetRole(v)
 	})
@@ -678,7 +679,7 @@ func (u *AgentRunUpsertOne) UpdateAgent() *AgentRunUpsertOne {
 }
 
 // SetStatus sets the "status" field.
-func (u *AgentRunUpsertOne) SetStatus(v string) *AgentRunUpsertOne {
+func (u *AgentRunUpsertOne) SetStatus(v enum.RunStatus) *AgentRunUpsertOne {
 	return u.Update(func(s *AgentRunUpsert) {
 		s.SetStatus(v)
 	})
@@ -1064,7 +1065,7 @@ func (u *AgentRunUpsertBulk) UpdateTaskID() *AgentRunUpsertBulk {
 }
 
 // SetRole sets the "role" field.
-func (u *AgentRunUpsertBulk) SetRole(v string) *AgentRunUpsertBulk {
+func (u *AgentRunUpsertBulk) SetRole(v enum.AgentRole) *AgentRunUpsertBulk {
 	return u.Update(func(s *AgentRunUpsert) {
 		s.SetRole(v)
 	})
@@ -1092,7 +1093,7 @@ func (u *AgentRunUpsertBulk) UpdateAgent() *AgentRunUpsertBulk {
 }
 
 // SetStatus sets the "status" field.
-func (u *AgentRunUpsertBulk) SetStatus(v string) *AgentRunUpsertBulk {
+func (u *AgentRunUpsertBulk) SetStatus(v enum.RunStatus) *AgentRunUpsertBulk {
 	return u.Update(func(s *AgentRunUpsert) {
 		s.SetStatus(v)
 	})

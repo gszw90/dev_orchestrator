@@ -4,6 +4,7 @@ package ent
 
 import (
 	"dev_orchestrator/internal/ent/llmrequest"
+	"dev_orchestrator/internal/enum"
 	"fmt"
 	"strings"
 	"time"
@@ -38,7 +39,7 @@ type LLMRequest struct {
 	// LatencyMs holds the value of the "latency_ms" field.
 	LatencyMs int64 `json:"latency_ms,omitempty"`
 	// Status holds the value of the "status" field.
-	Status string `json:"status,omitempty"`
+	Status enum.LLMStatus `json:"status,omitempty"`
 	// Error holds the value of the "error" field.
 	Error        string `json:"error,omitempty"`
 	selectValues sql.SelectValues
@@ -145,7 +146,7 @@ func (_m *LLMRequest) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field status", values[i])
 			} else if value.Valid {
-				_m.Status = value.String
+				_m.Status = enum.LLMStatus(value.String)
 			}
 		case llmrequest.FieldError:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -226,7 +227,7 @@ func (_m *LLMRequest) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.LatencyMs))
 	builder.WriteString(", ")
 	builder.WriteString("status=")
-	builder.WriteString(_m.Status)
+	builder.WriteString(fmt.Sprintf("%v", _m.Status))
 	builder.WriteString(", ")
 	builder.WriteString("error=")
 	builder.WriteString(_m.Error)

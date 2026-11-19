@@ -6,6 +6,7 @@ import (
 	"context"
 	"dev_orchestrator/internal/ent/event"
 	"dev_orchestrator/internal/ent/predicate"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -76,13 +77,13 @@ func (_u *EventUpdate) ClearTaskID() *EventUpdate {
 }
 
 // SetKind sets the "kind" field.
-func (_u *EventUpdate) SetKind(v string) *EventUpdate {
+func (_u *EventUpdate) SetKind(v enum.EventKind) *EventUpdate {
 	_u.mutation.SetKind(v)
 	return _u
 }
 
 // SetNillableKind sets the "kind" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableKind(v *string) *EventUpdate {
+func (_u *EventUpdate) SetNillableKind(v *enum.EventKind) *EventUpdate {
 	if v != nil {
 		_u.SetKind(*v)
 	}
@@ -110,13 +111,13 @@ func (_u *EventUpdate) ClearSourceID() *EventUpdate {
 }
 
 // SetFromState sets the "from_state" field.
-func (_u *EventUpdate) SetFromState(v string) *EventUpdate {
+func (_u *EventUpdate) SetFromState(v enum.TaskState) *EventUpdate {
 	_u.mutation.SetFromState(v)
 	return _u
 }
 
 // SetNillableFromState sets the "from_state" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableFromState(v *string) *EventUpdate {
+func (_u *EventUpdate) SetNillableFromState(v *enum.TaskState) *EventUpdate {
 	if v != nil {
 		_u.SetFromState(*v)
 	}
@@ -124,13 +125,13 @@ func (_u *EventUpdate) SetNillableFromState(v *string) *EventUpdate {
 }
 
 // SetToState sets the "to_state" field.
-func (_u *EventUpdate) SetToState(v string) *EventUpdate {
+func (_u *EventUpdate) SetToState(v enum.TaskState) *EventUpdate {
 	_u.mutation.SetToState(v)
 	return _u
 }
 
 // SetNillableToState sets the "to_state" field if the given value is not nil.
-func (_u *EventUpdate) SetNillableToState(v *string) *EventUpdate {
+func (_u *EventUpdate) SetNillableToState(v *enum.TaskState) *EventUpdate {
 	if v != nil {
 		_u.SetToState(*v)
 	}
@@ -300,13 +301,13 @@ func (_u *EventUpdateOne) ClearTaskID() *EventUpdateOne {
 }
 
 // SetKind sets the "kind" field.
-func (_u *EventUpdateOne) SetKind(v string) *EventUpdateOne {
+func (_u *EventUpdateOne) SetKind(v enum.EventKind) *EventUpdateOne {
 	_u.mutation.SetKind(v)
 	return _u
 }
 
 // SetNillableKind sets the "kind" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableKind(v *string) *EventUpdateOne {
+func (_u *EventUpdateOne) SetNillableKind(v *enum.EventKind) *EventUpdateOne {
 	if v != nil {
 		_u.SetKind(*v)
 	}
@@ -334,13 +335,13 @@ func (_u *EventUpdateOne) ClearSourceID() *EventUpdateOne {
 }
 
 // SetFromState sets the "from_state" field.
-func (_u *EventUpdateOne) SetFromState(v string) *EventUpdateOne {
+func (_u *EventUpdateOne) SetFromState(v enum.TaskState) *EventUpdateOne {
 	_u.mutation.SetFromState(v)
 	return _u
 }
 
 // SetNillableFromState sets the "from_state" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableFromState(v *string) *EventUpdateOne {
+func (_u *EventUpdateOne) SetNillableFromState(v *enum.TaskState) *EventUpdateOne {
 	if v != nil {
 		_u.SetFromState(*v)
 	}
@@ -348,13 +349,13 @@ func (_u *EventUpdateOne) SetNillableFromState(v *string) *EventUpdateOne {
 }
 
 // SetToState sets the "to_state" field.
-func (_u *EventUpdateOne) SetToState(v string) *EventUpdateOne {
+func (_u *EventUpdateOne) SetToState(v enum.TaskState) *EventUpdateOne {
 	_u.mutation.SetToState(v)
 	return _u
 }
 
 // SetNillableToState sets the "to_state" field if the given value is not nil.
-func (_u *EventUpdateOne) SetNillableToState(v *string) *EventUpdateOne {
+func (_u *EventUpdateOne) SetNillableToState(v *enum.TaskState) *EventUpdateOne {
 	if v != nil {
 		_u.SetToState(*v)
 	}

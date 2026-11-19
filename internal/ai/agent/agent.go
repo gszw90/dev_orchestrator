@@ -17,19 +17,13 @@ import (
 	"time"
 
 	"dev_orchestrator/internal/config"
-)
-
-// Roles.
-const (
-	RoleDevelopment = "development"
-	RoleReview      = "review"
-	RoleFix         = "fix"
+	"dev_orchestrator/internal/enum"
 )
 
 // Request is one agent execution.
 type Request struct {
 	Provider   config.AgentProvider
-	Role       string
+	Role       enum.AgentRole
 	Dir        string
 	Prompt     string
 	Schema     []byte
@@ -115,13 +109,13 @@ func execute(ctx context.Context, req Request, argv []string) ([]byte, error) {
 func args(req Request, schema, result string) []string {
 	if req.Provider.Type == "codex" {
 		sandbox := "workspace-write"
-		if req.Role == RoleReview {
+		if req.Role == enum.RoleReview {
 			sandbox = "read-only"
 		}
 		return []string{"exec", "--cd", req.Dir, "--sandbox", sandbox, "--output-schema", schema, "-o", result, "--json", "-"}
 	}
 	a := []string{"-p", "--output-format", "json", "--json-schema", schema}
-	if req.Role == RoleReview {
+	if req.Role == enum.RoleReview {
 		return append(a, "--disallowedTools", "Edit", "Write", "NotebookEdit",
 			"--allowedTools", "Read", "Grep", "Glob", "Bash(git diff:*)", "Bash(git log:*)")
 	}

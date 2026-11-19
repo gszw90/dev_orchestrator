@@ -6,6 +6,7 @@ import (
 	"context"
 	"dev_orchestrator/internal/ent/approval"
 	"dev_orchestrator/internal/ent/predicate"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -70,13 +71,13 @@ func (_u *ApprovalUpdate) AddTaskID(v int) *ApprovalUpdate {
 }
 
 // SetAction sets the "action" field.
-func (_u *ApprovalUpdate) SetAction(v string) *ApprovalUpdate {
+func (_u *ApprovalUpdate) SetAction(v enum.Action) *ApprovalUpdate {
 	_u.mutation.SetAction(v)
 	return _u
 }
 
 // SetNillableAction sets the "action" field if the given value is not nil.
-func (_u *ApprovalUpdate) SetNillableAction(v *string) *ApprovalUpdate {
+func (_u *ApprovalUpdate) SetNillableAction(v *enum.Action) *ApprovalUpdate {
 	if v != nil {
 		_u.SetAction(*v)
 	}
@@ -330,13 +331,13 @@ func (_u *ApprovalUpdateOne) AddTaskID(v int) *ApprovalUpdateOne {
 }
 
 // SetAction sets the "action" field.
-func (_u *ApprovalUpdateOne) SetAction(v string) *ApprovalUpdateOne {
+func (_u *ApprovalUpdateOne) SetAction(v enum.Action) *ApprovalUpdateOne {
 	_u.mutation.SetAction(v)
 	return _u
 }
 
 // SetNillableAction sets the "action" field if the given value is not nil.
-func (_u *ApprovalUpdateOne) SetNillableAction(v *string) *ApprovalUpdateOne {
+func (_u *ApprovalUpdateOne) SetNillableAction(v *enum.Action) *ApprovalUpdateOne {
 	if v != nil {
 		_u.SetAction(*v)
 	}

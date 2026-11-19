@@ -4,6 +4,7 @@ package ent
 
 import (
 	"dev_orchestrator/internal/ent/event"
+	"dev_orchestrator/internal/enum"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -27,13 +28,13 @@ type Event struct {
 	// TaskID holds the value of the "task_id" field.
 	TaskID *int `json:"task_id,omitempty"`
 	// Kind holds the value of the "kind" field.
-	Kind string `json:"kind,omitempty"`
+	Kind enum.EventKind `json:"kind,omitempty"`
 	// SourceID holds the value of the "source_id" field.
 	SourceID *string `json:"source_id,omitempty"`
 	// FromState holds the value of the "from_state" field.
-	FromState string `json:"from_state,omitempty"`
+	FromState enum.TaskState `json:"from_state,omitempty"`
 	// ToState holds the value of the "to_state" field.
-	ToState string `json:"to_state,omitempty"`
+	ToState enum.TaskState `json:"to_state,omitempty"`
 	// Detail holds the value of the "detail" field.
 	Detail       map[string]interface{} `json:"detail,omitempty"`
 	selectValues sql.SelectValues
@@ -104,7 +105,7 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field kind", values[i])
 			} else if value.Valid {
-				_m.Kind = value.String
+				_m.Kind = enum.EventKind(value.String)
 			}
 		case event.FieldSourceID:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -117,13 +118,13 @@ func (_m *Event) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field from_state", values[i])
 			} else if value.Valid {
-				_m.FromState = value.String
+				_m.FromState = enum.TaskState(value.String)
 			}
 		case event.FieldToState:
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field to_state", values[i])
 			} else if value.Valid {
-				_m.ToState = value.String
+				_m.ToState = enum.TaskState(value.String)
 			}
 		case event.FieldDetail:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -184,7 +185,7 @@ func (_m *Event) String() string {
 	}
 	builder.WriteString(", ")
 	builder.WriteString("kind=")
-	builder.WriteString(_m.Kind)
+	builder.WriteString(fmt.Sprintf("%v", _m.Kind))
 	builder.WriteString(", ")
 	if v := _m.SourceID; v != nil {
 		builder.WriteString("source_id=")
@@ -192,10 +193,10 @@ func (_m *Event) String() string {
 	}
 	builder.WriteString(", ")
 	builder.WriteString("from_state=")
-	builder.WriteString(_m.FromState)
+	builder.WriteString(fmt.Sprintf("%v", _m.FromState))
 	builder.WriteString(", ")
 	builder.WriteString("to_state=")
-	builder.WriteString(_m.ToState)
+	builder.WriteString(fmt.Sprintf("%v", _m.ToState))
 	builder.WriteString(", ")
 	builder.WriteString("detail=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Detail))

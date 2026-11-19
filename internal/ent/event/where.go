@@ -4,6 +4,7 @@ package event
 
 import (
 	"dev_orchestrator/internal/ent/predicate"
+	"dev_orchestrator/internal/enum"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -75,8 +76,9 @@ func TaskID(v int) predicate.Event {
 }
 
 // Kind applies equality check predicate on the "kind" field. It's identical to KindEQ.
-func Kind(v string) predicate.Event {
-	return predicate.Event(sql.FieldEQ(FieldKind, v))
+func Kind(v enum.EventKind) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldEQ(FieldKind, vc))
 }
 
 // SourceID applies equality check predicate on the "source_id" field. It's identical to SourceIDEQ.
@@ -85,13 +87,15 @@ func SourceID(v string) predicate.Event {
 }
 
 // FromState applies equality check predicate on the "from_state" field. It's identical to FromStateEQ.
-func FromState(v string) predicate.Event {
-	return predicate.Event(sql.FieldEQ(FieldFromState, v))
+func FromState(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldEQ(FieldFromState, vc))
 }
 
 // ToState applies equality check predicate on the "to_state" field. It's identical to ToStateEQ.
-func ToState(v string) predicate.Event {
-	return predicate.Event(sql.FieldEQ(FieldToState, v))
+func ToState(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldEQ(FieldToState, vc))
 }
 
 // CreatedAtEQ applies the EQ predicate on the "created_at" field.
@@ -235,68 +239,87 @@ func TaskIDNotNil() predicate.Event {
 }
 
 // KindEQ applies the EQ predicate on the "kind" field.
-func KindEQ(v string) predicate.Event {
-	return predicate.Event(sql.FieldEQ(FieldKind, v))
+func KindEQ(v enum.EventKind) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldEQ(FieldKind, vc))
 }
 
 // KindNEQ applies the NEQ predicate on the "kind" field.
-func KindNEQ(v string) predicate.Event {
-	return predicate.Event(sql.FieldNEQ(FieldKind, v))
+func KindNEQ(v enum.EventKind) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldNEQ(FieldKind, vc))
 }
 
 // KindIn applies the In predicate on the "kind" field.
-func KindIn(vs ...string) predicate.Event {
-	return predicate.Event(sql.FieldIn(FieldKind, vs...))
+func KindIn(vs ...enum.EventKind) predicate.Event {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Event(sql.FieldIn(FieldKind, v...))
 }
 
 // KindNotIn applies the NotIn predicate on the "kind" field.
-func KindNotIn(vs ...string) predicate.Event {
-	return predicate.Event(sql.FieldNotIn(FieldKind, vs...))
+func KindNotIn(vs ...enum.EventKind) predicate.Event {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Event(sql.FieldNotIn(FieldKind, v...))
 }
 
 // KindGT applies the GT predicate on the "kind" field.
-func KindGT(v string) predicate.Event {
-	return predicate.Event(sql.FieldGT(FieldKind, v))
+func KindGT(v enum.EventKind) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldGT(FieldKind, vc))
 }
 
 // KindGTE applies the GTE predicate on the "kind" field.
-func KindGTE(v string) predicate.Event {
-	return predicate.Event(sql.FieldGTE(FieldKind, v))
+func KindGTE(v enum.EventKind) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldGTE(FieldKind, vc))
 }
 
 // KindLT applies the LT predicate on the "kind" field.
-func KindLT(v string) predicate.Event {
-	return predicate.Event(sql.FieldLT(FieldKind, v))
+func KindLT(v enum.EventKind) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldLT(FieldKind, vc))
 }
 
 // KindLTE applies the LTE predicate on the "kind" field.
-func KindLTE(v string) predicate.Event {
-	return predicate.Event(sql.FieldLTE(FieldKind, v))
+func KindLTE(v enum.EventKind) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldLTE(FieldKind, vc))
 }
 
 // KindContains applies the Contains predicate on the "kind" field.
-func KindContains(v string) predicate.Event {
-	return predicate.Event(sql.FieldContains(FieldKind, v))
+func KindContains(v enum.EventKind) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldContains(FieldKind, vc))
 }
 
 // KindHasPrefix applies the HasPrefix predicate on the "kind" field.
-func KindHasPrefix(v string) predicate.Event {
-	return predicate.Event(sql.FieldHasPrefix(FieldKind, v))
+func KindHasPrefix(v enum.EventKind) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldHasPrefix(FieldKind, vc))
 }
 
 // KindHasSuffix applies the HasSuffix predicate on the "kind" field.
-func KindHasSuffix(v string) predicate.Event {
-	return predicate.Event(sql.FieldHasSuffix(FieldKind, v))
+func KindHasSuffix(v enum.EventKind) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldHasSuffix(FieldKind, vc))
 }
 
 // KindEqualFold applies the EqualFold predicate on the "kind" field.
-func KindEqualFold(v string) predicate.Event {
-	return predicate.Event(sql.FieldEqualFold(FieldKind, v))
+func KindEqualFold(v enum.EventKind) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldEqualFold(FieldKind, vc))
 }
 
 // KindContainsFold applies the ContainsFold predicate on the "kind" field.
-func KindContainsFold(v string) predicate.Event {
-	return predicate.Event(sql.FieldContainsFold(FieldKind, v))
+func KindContainsFold(v enum.EventKind) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldContainsFold(FieldKind, vc))
 }
 
 // SourceIDEQ applies the EQ predicate on the "source_id" field.
@@ -375,133 +398,171 @@ func SourceIDContainsFold(v string) predicate.Event {
 }
 
 // FromStateEQ applies the EQ predicate on the "from_state" field.
-func FromStateEQ(v string) predicate.Event {
-	return predicate.Event(sql.FieldEQ(FieldFromState, v))
+func FromStateEQ(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldEQ(FieldFromState, vc))
 }
 
 // FromStateNEQ applies the NEQ predicate on the "from_state" field.
-func FromStateNEQ(v string) predicate.Event {
-	return predicate.Event(sql.FieldNEQ(FieldFromState, v))
+func FromStateNEQ(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldNEQ(FieldFromState, vc))
 }
 
 // FromStateIn applies the In predicate on the "from_state" field.
-func FromStateIn(vs ...string) predicate.Event {
-	return predicate.Event(sql.FieldIn(FieldFromState, vs...))
+func FromStateIn(vs ...enum.TaskState) predicate.Event {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Event(sql.FieldIn(FieldFromState, v...))
 }
 
 // FromStateNotIn applies the NotIn predicate on the "from_state" field.
-func FromStateNotIn(vs ...string) predicate.Event {
-	return predicate.Event(sql.FieldNotIn(FieldFromState, vs...))
+func FromStateNotIn(vs ...enum.TaskState) predicate.Event {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Event(sql.FieldNotIn(FieldFromState, v...))
 }
 
 // FromStateGT applies the GT predicate on the "from_state" field.
-func FromStateGT(v string) predicate.Event {
-	return predicate.Event(sql.FieldGT(FieldFromState, v))
+func FromStateGT(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldGT(FieldFromState, vc))
 }
 
 // FromStateGTE applies the GTE predicate on the "from_state" field.
-func FromStateGTE(v string) predicate.Event {
-	return predicate.Event(sql.FieldGTE(FieldFromState, v))
+func FromStateGTE(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldGTE(FieldFromState, vc))
 }
 
 // FromStateLT applies the LT predicate on the "from_state" field.
-func FromStateLT(v string) predicate.Event {
-	return predicate.Event(sql.FieldLT(FieldFromState, v))
+func FromStateLT(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldLT(FieldFromState, vc))
 }
 
 // FromStateLTE applies the LTE predicate on the "from_state" field.
-func FromStateLTE(v string) predicate.Event {
-	return predicate.Event(sql.FieldLTE(FieldFromState, v))
+func FromStateLTE(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldLTE(FieldFromState, vc))
 }
 
 // FromStateContains applies the Contains predicate on the "from_state" field.
-func FromStateContains(v string) predicate.Event {
-	return predicate.Event(sql.FieldContains(FieldFromState, v))
+func FromStateContains(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldContains(FieldFromState, vc))
 }
 
 // FromStateHasPrefix applies the HasPrefix predicate on the "from_state" field.
-func FromStateHasPrefix(v string) predicate.Event {
-	return predicate.Event(sql.FieldHasPrefix(FieldFromState, v))
+func FromStateHasPrefix(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldHasPrefix(FieldFromState, vc))
 }
 
 // FromStateHasSuffix applies the HasSuffix predicate on the "from_state" field.
-func FromStateHasSuffix(v string) predicate.Event {
-	return predicate.Event(sql.FieldHasSuffix(FieldFromState, v))
+func FromStateHasSuffix(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldHasSuffix(FieldFromState, vc))
 }
 
 // FromStateEqualFold applies the EqualFold predicate on the "from_state" field.
-func FromStateEqualFold(v string) predicate.Event {
-	return predicate.Event(sql.FieldEqualFold(FieldFromState, v))
+func FromStateEqualFold(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldEqualFold(FieldFromState, vc))
 }
 
 // FromStateContainsFold applies the ContainsFold predicate on the "from_state" field.
-func FromStateContainsFold(v string) predicate.Event {
-	return predicate.Event(sql.FieldContainsFold(FieldFromState, v))
+func FromStateContainsFold(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldContainsFold(FieldFromState, vc))
 }
 
 // ToStateEQ applies the EQ predicate on the "to_state" field.
-func ToStateEQ(v string) predicate.Event {
-	return predicate.Event(sql.FieldEQ(FieldToState, v))
+func ToStateEQ(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldEQ(FieldToState, vc))
 }
 
 // ToStateNEQ applies the NEQ predicate on the "to_state" field.
-func ToStateNEQ(v string) predicate.Event {
-	return predicate.Event(sql.FieldNEQ(FieldToState, v))
+func ToStateNEQ(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldNEQ(FieldToState, vc))
 }
 
 // ToStateIn applies the In predicate on the "to_state" field.
-func ToStateIn(vs ...string) predicate.Event {
-	return predicate.Event(sql.FieldIn(FieldToState, vs...))
+func ToStateIn(vs ...enum.TaskState) predicate.Event {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Event(sql.FieldIn(FieldToState, v...))
 }
 
 // ToStateNotIn applies the NotIn predicate on the "to_state" field.
-func ToStateNotIn(vs ...string) predicate.Event {
-	return predicate.Event(sql.FieldNotIn(FieldToState, vs...))
+func ToStateNotIn(vs ...enum.TaskState) predicate.Event {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Event(sql.FieldNotIn(FieldToState, v...))
 }
 
 // ToStateGT applies the GT predicate on the "to_state" field.
-func ToStateGT(v string) predicate.Event {
-	return predicate.Event(sql.FieldGT(FieldToState, v))
+func ToStateGT(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldGT(FieldToState, vc))
 }
 
 // ToStateGTE applies the GTE predicate on the "to_state" field.
-func ToStateGTE(v string) predicate.Event {
-	return predicate.Event(sql.FieldGTE(FieldToState, v))
+func ToStateGTE(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldGTE(FieldToState, vc))
 }
 
 // ToStateLT applies the LT predicate on the "to_state" field.
-func ToStateLT(v string) predicate.Event {
-	return predicate.Event(sql.FieldLT(FieldToState, v))
+func ToStateLT(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldLT(FieldToState, vc))
 }
 
 // ToStateLTE applies the LTE predicate on the "to_state" field.
-func ToStateLTE(v string) predicate.Event {
-	return predicate.Event(sql.FieldLTE(FieldToState, v))
+func ToStateLTE(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldLTE(FieldToState, vc))
 }
 
 // ToStateContains applies the Contains predicate on the "to_state" field.
-func ToStateContains(v string) predicate.Event {
-	return predicate.Event(sql.FieldContains(FieldToState, v))
+func ToStateContains(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldContains(FieldToState, vc))
 }
 
 // ToStateHasPrefix applies the HasPrefix predicate on the "to_state" field.
-func ToStateHasPrefix(v string) predicate.Event {
-	return predicate.Event(sql.FieldHasPrefix(FieldToState, v))
+func ToStateHasPrefix(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldHasPrefix(FieldToState, vc))
 }
 
 // ToStateHasSuffix applies the HasSuffix predicate on the "to_state" field.
-func ToStateHasSuffix(v string) predicate.Event {
-	return predicate.Event(sql.FieldHasSuffix(FieldToState, v))
+func ToStateHasSuffix(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldHasSuffix(FieldToState, vc))
 }
 
 // ToStateEqualFold applies the EqualFold predicate on the "to_state" field.
-func ToStateEqualFold(v string) predicate.Event {
-	return predicate.Event(sql.FieldEqualFold(FieldToState, v))
+func ToStateEqualFold(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldEqualFold(FieldToState, vc))
 }
 
 // ToStateContainsFold applies the ContainsFold predicate on the "to_state" field.
-func ToStateContainsFold(v string) predicate.Event {
-	return predicate.Event(sql.FieldContainsFold(FieldToState, v))
+func ToStateContainsFold(v enum.TaskState) predicate.Event {
+	vc := string(v)
+	return predicate.Event(sql.FieldContainsFold(FieldToState, vc))
 }
 
 // And groups predicates with the AND operator between them.

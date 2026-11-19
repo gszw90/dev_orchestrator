@@ -6,6 +6,7 @@ import (
 	"context"
 	"dev_orchestrator/internal/ent/agentrun"
 	"dev_orchestrator/internal/ent/predicate"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -70,13 +71,13 @@ func (_u *AgentRunUpdate) AddTaskID(v int) *AgentRunUpdate {
 }
 
 // SetRole sets the "role" field.
-func (_u *AgentRunUpdate) SetRole(v string) *AgentRunUpdate {
+func (_u *AgentRunUpdate) SetRole(v enum.AgentRole) *AgentRunUpdate {
 	_u.mutation.SetRole(v)
 	return _u
 }
 
 // SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *AgentRunUpdate) SetNillableRole(v *string) *AgentRunUpdate {
+func (_u *AgentRunUpdate) SetNillableRole(v *enum.AgentRole) *AgentRunUpdate {
 	if v != nil {
 		_u.SetRole(*v)
 	}
@@ -98,13 +99,13 @@ func (_u *AgentRunUpdate) SetNillableAgent(v *string) *AgentRunUpdate {
 }
 
 // SetStatus sets the "status" field.
-func (_u *AgentRunUpdate) SetStatus(v string) *AgentRunUpdate {
+func (_u *AgentRunUpdate) SetStatus(v enum.RunStatus) *AgentRunUpdate {
 	_u.mutation.SetStatus(v)
 	return _u
 }
 
 // SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *AgentRunUpdate) SetNillableStatus(v *string) *AgentRunUpdate {
+func (_u *AgentRunUpdate) SetNillableStatus(v *enum.RunStatus) *AgentRunUpdate {
 	if v != nil {
 		_u.SetStatus(*v)
 	}
@@ -389,13 +390,13 @@ func (_u *AgentRunUpdateOne) AddTaskID(v int) *AgentRunUpdateOne {
 }
 
 // SetRole sets the "role" field.
-func (_u *AgentRunUpdateOne) SetRole(v string) *AgentRunUpdateOne {
+func (_u *AgentRunUpdateOne) SetRole(v enum.AgentRole) *AgentRunUpdateOne {
 	_u.mutation.SetRole(v)
 	return _u
 }
 
 // SetNillableRole sets the "role" field if the given value is not nil.
-func (_u *AgentRunUpdateOne) SetNillableRole(v *string) *AgentRunUpdateOne {
+func (_u *AgentRunUpdateOne) SetNillableRole(v *enum.AgentRole) *AgentRunUpdateOne {
 	if v != nil {
 		_u.SetRole(*v)
 	}
@@ -417,13 +418,13 @@ func (_u *AgentRunUpdateOne) SetNillableAgent(v *string) *AgentRunUpdateOne {
 }
 
 // SetStatus sets the "status" field.
-func (_u *AgentRunUpdateOne) SetStatus(v string) *AgentRunUpdateOne {
+func (_u *AgentRunUpdateOne) SetStatus(v enum.RunStatus) *AgentRunUpdateOne {
 	_u.mutation.SetStatus(v)
 	return _u
 }
 
 // SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *AgentRunUpdateOne) SetNillableStatus(v *string) *AgentRunUpdateOne {
+func (_u *AgentRunUpdateOne) SetNillableStatus(v *enum.RunStatus) *AgentRunUpdateOne {
 	if v != nil {
 		_u.SetStatus(*v)
 	}

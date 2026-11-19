@@ -6,6 +6,7 @@ import (
 	"context"
 	"dev_orchestrator/internal/ent/outbox"
 	"dev_orchestrator/internal/ent/predicate"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -49,13 +50,13 @@ func (_u *OutboxUpdate) SetNillableIsDel(v *bool) *OutboxUpdate {
 }
 
 // SetKind sets the "kind" field.
-func (_u *OutboxUpdate) SetKind(v string) *OutboxUpdate {
+func (_u *OutboxUpdate) SetKind(v enum.OutboxKind) *OutboxUpdate {
 	_u.mutation.SetKind(v)
 	return _u
 }
 
 // SetNillableKind sets the "kind" field if the given value is not nil.
-func (_u *OutboxUpdate) SetNillableKind(v *string) *OutboxUpdate {
+func (_u *OutboxUpdate) SetNillableKind(v *enum.OutboxKind) *OutboxUpdate {
 	if v != nil {
 		_u.SetKind(*v)
 	}
@@ -91,13 +92,13 @@ func (_u *OutboxUpdate) SetNillablePayload(v *string) *OutboxUpdate {
 }
 
 // SetStatus sets the "status" field.
-func (_u *OutboxUpdate) SetStatus(v string) *OutboxUpdate {
+func (_u *OutboxUpdate) SetStatus(v enum.OutboxStatus) *OutboxUpdate {
 	_u.mutation.SetStatus(v)
 	return _u
 }
 
 // SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *OutboxUpdate) SetNillableStatus(v *string) *OutboxUpdate {
+func (_u *OutboxUpdate) SetNillableStatus(v *enum.OutboxStatus) *OutboxUpdate {
 	if v != nil {
 		_u.SetStatus(*v)
 	}
@@ -306,13 +307,13 @@ func (_u *OutboxUpdateOne) SetNillableIsDel(v *bool) *OutboxUpdateOne {
 }
 
 // SetKind sets the "kind" field.
-func (_u *OutboxUpdateOne) SetKind(v string) *OutboxUpdateOne {
+func (_u *OutboxUpdateOne) SetKind(v enum.OutboxKind) *OutboxUpdateOne {
 	_u.mutation.SetKind(v)
 	return _u
 }
 
 // SetNillableKind sets the "kind" field if the given value is not nil.
-func (_u *OutboxUpdateOne) SetNillableKind(v *string) *OutboxUpdateOne {
+func (_u *OutboxUpdateOne) SetNillableKind(v *enum.OutboxKind) *OutboxUpdateOne {
 	if v != nil {
 		_u.SetKind(*v)
 	}
@@ -348,13 +349,13 @@ func (_u *OutboxUpdateOne) SetNillablePayload(v *string) *OutboxUpdateOne {
 }
 
 // SetStatus sets the "status" field.
-func (_u *OutboxUpdateOne) SetStatus(v string) *OutboxUpdateOne {
+func (_u *OutboxUpdateOne) SetStatus(v enum.OutboxStatus) *OutboxUpdateOne {
 	_u.mutation.SetStatus(v)
 	return _u
 }
 
 // SetNillableStatus sets the "status" field if the given value is not nil.
-func (_u *OutboxUpdateOne) SetNillableStatus(v *string) *OutboxUpdateOne {
+func (_u *OutboxUpdateOne) SetNillableStatus(v *enum.OutboxStatus) *OutboxUpdateOne {
 	if v != nil {
 		_u.SetStatus(*v)
 	}

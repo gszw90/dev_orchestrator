@@ -11,14 +11,8 @@ import (
 	"time"
 
 	"dev_orchestrator/internal/dto"
+	"dev_orchestrator/internal/enum"
 	"dev_orchestrator/internal/repo"
-)
-
-// Outbox kinds (spec §3).
-const (
-	kindCard    = "feishu_card"
-	kindText    = "feishu_text"
-	kindComment = "github_comment"
 )
 
 const (
@@ -34,7 +28,7 @@ type commentPayload struct {
 }
 
 // enqueue writes a message in the caller's transaction; a repeated dedupe key is ignored.
-func (e *Engine) enqueue(ctx context.Context, kind, key string, payload any) error {
+func (e *Engine) enqueue(ctx context.Context, kind enum.OutboxKind, key string, payload any) error {
 	raw, err := json.Marshal(payload)
 	if err != nil {
 		return err
@@ -49,17 +43,17 @@ func (e *Engine) enqueue(ctx context.Context, kind, key string, payload any) err
 func (e *Engine) comment(ctx context.Context, t *dto.Task, event, text string) error {
 	key := fmt.Sprintf("task:%d:comment:%s", t.ID, event)
 	body := text + "\n\n" + markerPrefix + key + " -->"
-	return e.enqueue(ctx, kindComment, key, commentPayload{Repo: t.Repo, Issue: t.IssueNumber, Body: body})
+	return e.enqueue(ctx, enum.OutboxComment, key, commentPayload{Repo: t.Repo, Issue: t.IssueNumber, Body: body})
 }
 
 func (e *Engine) text(ctx context.Context, t *dto.Task, event, text string) error {
 	key := fmt.Sprintf("task:%d:text:%s:r%d", t.ID, event, t.Rev)
-	return e.enqueue(ctx, kindText, key, map[string]string{"text": text})
+	return e.enqueue(ctx, enum.OutboxText, key, map[string]string{"text": text})
 }
 
 func (e *Engine) card(ctx context.Context, t *dto.Task, card map[string]any) error {
 	key := fmt.Sprintf("task:%d:card:%s:r%d", t.ID, t.State, t.Rev)
-	return e.enqueue(ctx, kindCard, key, card)
+	return e.enqueue(ctx, enum.OutboxCard, key, card)
 }
 
 // notify sends what the owner must see after t entered its current state.
@@ -70,27 +64,27 @@ func (e *Engine) notify(ctx context.Context, t *dto.Task) error {
 	}
 	head := taskHeader(t, is)
 	switch t.State {
-	case AwaitingRequirement:
+	case enum.TaskAwaitingRequirement:
 		req, err := e.db.LatestRequirement(ctx, t.ID)
 		if err != nil {
 			return err
 		}
 		return e.card(ctx, t, requirementCard(t, is, req))
-	case Paused:
-		return e.card(ctx, t, simpleCard("需求已暂缓", "grey", head, action(t, actResume)))
-	case Rejected:
-		return e.card(ctx, t, simpleCard("需求已拒绝", "grey", head, action(t, actReopen)))
-	case Cancelled:
-		return e.card(ctx, t, simpleCard("任务已取消", "grey", head+"\n原因："+t.LastError, action(t, actReopen)))
-	case Skipped:
+	case enum.TaskPaused:
+		return e.card(ctx, t, simpleCard("需求已暂缓", "grey", head, action(t, enum.ActResume)))
+	case enum.TaskRejected:
+		return e.card(ctx, t, simpleCard("需求已拒绝", "grey", head, action(t, enum.ActReopen)))
+	case enum.TaskCancelled:
+		return e.card(ctx, t, simpleCard("任务已取消", "grey", head+"\n原因："+t.LastError, action(t, enum.ActReopen)))
+	case enum.TaskSkipped:
 		return e.text(ctx, t, "skipped", fmt.Sprintf("%s#%d 判定为重复 Issue，已自动跳过：%s", t.Repo, t.IssueNumber, is.HTMLURL))
-	case AwaitingDecision, Blocked, AwaitingMerge:
+	case enum.TaskAwaitingDecision, enum.TaskBlocked, enum.TaskAwaitingMerge:
 		return e.decisionCard(ctx, t, head)
-	case Failed:
-		return e.card(ctx, t, simpleCard("任务失败", "red", head+"\n失败步骤："+t.ResumeState+"\n"+clip(t.LastError), action(t, actRetry)))
-	case QuotaPaused:
-		return e.card(ctx, t, simpleCard("Agent 额度用尽，任务暂停", "orange", head+"\n暂停步骤："+t.ResumeState, action(t, actContinue)))
-	case Completed:
+	case enum.TaskFailed:
+		return e.card(ctx, t, simpleCard("任务失败", "red", head+"\n失败步骤："+string(t.ResumeState)+"\n"+clip(t.LastError), action(t, enum.ActRetry)))
+	case enum.TaskQuotaPaused:
+		return e.card(ctx, t, simpleCard("Agent 额度用尽，任务暂停", "orange", head+"\n暂停步骤："+string(t.ResumeState), action(t, enum.ActContinue)))
+	case enum.TaskCompleted:
 		msg := fmt.Sprintf("%s#%d 已完成：PR #%d 已合并。", t.Repo, t.IssueNumber, deref(t.PrNumber))
 		if t.MergeSha == "" {
 			msg = fmt.Sprintf("%s#%d 的 PR 已被人工处理，任务结束。", t.Repo, t.IssueNumber)
@@ -105,7 +99,7 @@ func (e *Engine) decisionCard(ctx context.Context, t *dto.Task, head string) err
 	if err != nil && !errors.Is(err, repo.ErrNotFound) {
 		return err
 	}
-	if t.State == AwaitingDecision && t.WaitReason != waitReviewFailed {
+	if t.State == enum.TaskAwaitingDecision && t.WaitReason != enum.WaitReviewFailed {
 		rv = nil
 	}
 	return e.card(ctx, t, reviewCard(t, head, rv, e.cfg.Workflow.MaxFixAttempts))
@@ -128,10 +122,10 @@ func (e *Engine) deliver(ctx context.Context, m *dto.Outbox) {
 	u := *m
 	switch {
 	case err == nil:
-		u.Status, u.SentAt = "sent", new(e.now())
+		u.Status, u.SentAt = enum.OutboxSent, new(e.now())
 	case m.Attempts+1 >= maxOutboxTries:
 		slog.Error("outbox message dead", "key", m.DedupeKey, "err", err)
-		u.Status, u.Attempts, u.LastError = "dead", m.Attempts+1, err.Error()
+		u.Status, u.Attempts, u.LastError = enum.OutboxDead, m.Attempts+1, err.Error()
 	default:
 		backoff := min(time.Duration(1<<(m.Attempts+1))*time.Second, 5*time.Minute)
 		u.Attempts, u.LastError, u.NextAttemptAt = m.Attempts+1, err.Error(), e.now().Add(backoff)
@@ -145,11 +139,11 @@ func (e *Engine) send(ctx context.Context, m *dto.Outbox) error {
 	sum := sha1.Sum([]byte(m.DedupeKey))
 	uuid := hex.EncodeToString(sum[:])[:32]
 	switch m.Kind {
-	case kindCard:
+	case enum.OutboxCard:
 		return e.fs.Send(ctx, "interactive", m.Payload, uuid)
-	case kindText:
+	case enum.OutboxText:
 		return e.fs.Send(ctx, "text", m.Payload, uuid)
-	case kindComment:
+	case enum.OutboxComment:
 		var p commentPayload
 		if err := json.Unmarshal([]byte(m.Payload), &p); err != nil {
 			return err

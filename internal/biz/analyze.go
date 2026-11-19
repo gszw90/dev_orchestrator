@@ -12,6 +12,7 @@ import (
 	"dev_orchestrator/internal/ai/llm"
 	"dev_orchestrator/internal/ai/prompts"
 	"dev_orchestrator/internal/dto"
+	"dev_orchestrator/internal/enum"
 	"dev_orchestrator/internal/repo"
 )
 
@@ -61,9 +62,9 @@ func (e *Engine) analyze(ctx context.Context, t *dto.Task) error {
 			return err
 		}
 		if e.cfg.Workflow.DuplicatePolicy == "skip" && a.HasHighDuplicate() {
-			return e.move(ctx, t, Skipped, nil)
+			return e.move(ctx, t, enum.TaskSkipped, nil)
 		}
-		return e.move(ctx, t, AwaitingRequirement, nil)
+		return e.move(ctx, t, enum.TaskAwaitingRequirement, nil)
 	})
 }
 
@@ -82,9 +83,13 @@ func (e *Engine) analyzeInput(ctx context.Context, t *dto.Task) (analyzeData, []
 		lines = append(lines, fmt.Sprintf("#%d [%s] %s", o.Number, o.State, o.Title))
 		numbers = append(numbers, o.Number)
 	}
+	schema, err := prompts.Schema("issue_analysis.json")
+	if err != nil {
+		return analyzeData{}, nil, err
+	}
 	data := analyzeData{
 		Repo: t.Repo, Issue: is, IssueText: issueText(is), Candidates: strings.Join(lines, "\n"),
-		Schema: string(prompts.Schema("issue_analysis.json")),
+		Schema: string(schema),
 	}
 	prev, err := e.db.LatestRequirement(ctx, t.ID)
 	if errors.Is(err, repo.ErrNotFound) {
@@ -94,7 +99,7 @@ func (e *Engine) analyzeInput(ctx context.Context, t *dto.Task) (analyzeData, []
 		return analyzeData{}, nil, err
 	}
 	// Re-entering analyzing after a requirement exists means the owner asked for a revision.
-	fb, err := e.db.LatestApproval(ctx, t.ID, actReviseRequirement)
+	fb, err := e.db.LatestApproval(ctx, t.ID, enum.ActReviseRequirement)
 	if err != nil {
 		return analyzeData{}, nil, fmt.Errorf("load revision feedback: %w", err)
 	}
