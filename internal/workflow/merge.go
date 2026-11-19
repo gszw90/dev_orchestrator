@@ -9,8 +9,8 @@ import (
 
 	"dev_orchestrator/internal/agent"
 	"dev_orchestrator/internal/ent"
-	"dev_orchestrator/internal/ent/approval"
 	"dev_orchestrator/internal/ent/agentrun"
+	"dev_orchestrator/internal/ent/approval"
 	"dev_orchestrator/internal/ent/review"
 	"dev_orchestrator/internal/ent/task"
 	"dev_orchestrator/internal/github"
@@ -274,4 +274,3 @@ func (e *Engine) clean(ctx context.Context, t *ent.Task, deleteRemote bool) erro
 	}
 	return e.db.Task.UpdateOneID(t.ID).SetWorkspaceCleanedAt(e.now()).Exec(ctx)
 }
-
