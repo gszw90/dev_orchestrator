@@ -29,7 +29,8 @@
 |---|---|
 | SQLite（纯 Go 驱动 `modernc.org/sqlite`） | 任务、审批、执行记录持久化；无 cgo，无需部署数据库 |
 | 飞书官方 Go SDK（`oapi-sdk-go/v3`） | 长连接收卡片回调、发送与更新卡片 |
-| `go-github` | GitHub REST 调用（Issue、PR、Checks、合并、评论） |
+| `entgo.io/ent` | ORM：表结构以 Go 代码定义并生成类型安全的查询；启动时自动迁移；后期换 MySQL/PostgreSQL 只换方言 |
+| `go-github` v93 | GitHub REST 调用（Issue、PR、Checks、合并、评论） |
 | `yaml.v3` | 配置文件解析 |
 
 ## 4. 关键设计决策

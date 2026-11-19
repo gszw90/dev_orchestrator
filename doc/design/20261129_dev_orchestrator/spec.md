@@ -9,8 +9,9 @@ dev_orchestrator/
 ├── cmd/main.go                     # 参数、装配、信号处理、启动自检
 └── internal/
     ├── config/                 # 加载、展开 ~、校验
-    ├── store/                  # SQLite 打开、迁移、各表读写
-    │   └── migrations/001_init.sql   (embed)
+    ├── ent/                    # ent 生成代码；表定义在 ent/schema/*.go（go generate）
+    ├── store/                  # 打开 SQLite、ent 自动迁移、事务
+    ├── types/                  # AI 结构化结果（§6.2–6.4）与校验
     ├── workflow/               # 状态、迁移、调度器、各步骤、卡片动作、Issue 同步、清理
     ├── github/                 # go-github 客户端、身份(token)、CI 聚合、合并
     ├── gitx/                   # git CLI：worktree、提交、推送、验证
@@ -20,7 +21,7 @@ dev_orchestrator/
     └── prompts/                # *.md 提示词模板 + schemas/*.json (embed)
 ```
 
-- 依赖方向：`main → workflow → {store, github, gitx, agent, llm, feishu, prompts}`；适配层互不依赖。
+- 依赖方向：`main → workflow → {store, ent, github, gitx, agent, llm, feishu, prompts}`；适配层互不依赖，`types` 被 `ent/schema` 与 `workflow` 共用。
 - 不为单实现定义接口（见 [CONSTITUTION](../../CONSTITUTION.md)）：测试用 `httptest` 替换 GitHub/飞书/LLM 的 Base URL，用假 CLI 脚本替换 Agent 命令。
 - Agent 执行器、LLM 协议用 `switch` 分派，不建工厂。
 
@@ -160,6 +161,9 @@ WHERE id = :id AND state = :from AND rev = :rev;
 ```
 
 - 迁移与 `events(kind='transition')`、`outbox` 写入在同一事务。
+- 实现用 ent：`Task.Update().Where(task.ID, task.State, task.Rev).AddRev(1)...Save`，返回行数为 0 即冲突。
+- `fix_count`、`review_rounds` 在进入 `fixing` / `reviewing` 的迁移中 +1（步骤重试不重复计数）。
+- `last_error` 保存"最近一次问题描述"（验证失败原因、CI 失败详情、步骤错误），带入下一次 Agent 提示词与决策卡片；发布成功、Review 通过时清空。
 - 步骤内只更新调度字段时不改 `rev`：`UPDATE tasks SET next_run_at=?, attempts=?, last_error=?, updated_at=? WHERE id=? AND rev=?;`
 - 正在执行的 Agent 以 `map[taskID]context.CancelFunc` 记录；取消迁移成功后调用 cancel，进程组 `SIGTERM`，10s 后 `SIGKILL`。步骤结束时迁移因 `rev` 变化失败则丢弃结果。
 
@@ -234,7 +238,7 @@ WHERE NOT EXISTS (SELECT 1 FROM tasks WHERE repo = :repo AND issue_number = :num
 | 有改动 | `git diff --name-only origin/{base}...HEAD` 与 `git status --porcelain` 合并后非空 |
 | 受保护路径未改 | 改动文件逐个匹配 `default_protected_paths ∪ repo.protected_paths`；`dir/**` 前缀匹配，其余 `path.Match` |
 | 测试通过 | `sh -c {test_command}`，cwd=工作区，清洗后环境（§4.16），超时 `test_timeout`，保留输出末尾 8KB |
-| 不含密钥 | 改动内容（`git diff origin/{base}`，含未跟踪文件）不包含配置中任一 `api_key`、`app_secret` 明文；命中则失败且不重试，直接 `awaiting_decision`，提示中不回显密钥 |
+| 不含密钥 | 改动文件（含未跟踪文件）的当前内容不包含配置中任一 `api_key`、`app_secret` 明文；命中则失败且不重试，直接 `awaiting_decision`，提示中不回显密钥 |
 
 - 通过 → `publishing`。
 - 失败且 `verify_retries < max_verify_retries`：`verify_retries+1`，回到 `last_writer` 对应状态（`developing` / `fixing`），失败原因写入 `last_error` 并带入下次提示词。
@@ -244,7 +248,9 @@ WHERE NOT EXISTS (SELECT 1 FROM tasks WHERE repo = :repo AND issue_number = :num
 
 1. 有未提交改动：`git add -A`，`git commit -m "{type}: {issue title} (#{n})"`（`type` 由分析分类映射：bug→fix，其余→feat）。
 2. `local := git rev-parse HEAD`；`remote := git ls-remote {fetch_url} refs/heads/ai/issue-{n}`。
-3. `remote != local`：`git push {fetch_url} HEAD:refs/heads/ai/issue-{n} --force-with-lease=refs/heads/ai/issue-{n}:{tasks.head_sha 或空}`；记录 `pushed_at`。lease 失败说明分支被他人推进 → `awaiting_decision`，`wait_reason=branch_moved`。
+3. `remote != local`：
+   - `remote` 非空时先 `git fetch origin refs/heads/ai/issue-{n}` + `git merge-base --is-ancestor {remote} HEAD`；不是祖先说明有他人提交 → `awaiting_decision`，`wait_reason=branch_moved`，不推送（避免覆盖他人提交）。
+   - `git push {fetch_url} HEAD:refs/heads/ai/issue-{n} --force-with-lease=refs/heads/ai/issue-{n}:{remote 或空}`；head 变化时记录 `pushed_at`。
 4. PR：`GET /repos/{o}/{r}/pulls?head={owner}:ai/issue-{n}&state=all`；无则 `POST /pulls`（`draft=true`，base={base}，body 见 §5.3）。首次创建写 `github_comment(pr_created)`。
 5. 写 `pr_number/head_sha=local`，`verify_retries=0`，迁移 `ci_pending`，`next_run_at=now`。
 
@@ -265,7 +271,7 @@ WHERE NOT EXISTS (SELECT 1 FROM tasks WHERE repo = :repo AND issue_number = :num
 
 ### 4.9 Review（`reviewing`）
 
-1. `review_rounds+1`；Agent 角色 `review`，只读模式，输入：Issue、批准的需求版本、验收标准、`git diff origin/{base}...HEAD`、CI 结论、`head_sha`。
+1. Agent 角色 `review`，只读模式，输入：Issue、批准的需求版本、验收标准、`git diff origin/{base}...HEAD`、CI 结论、`head_sha`。
 2. 插入 `reviews`（`round, head_sha, req_version, ci_state, verdict, blocking_count`）。
 3. 迁移：
 
@@ -278,7 +284,7 @@ WHERE NOT EXISTS (SELECT 1 FROM tasks WHERE repo = :repo AND issue_number = :num
 
 ### 4.10 修复（`fixing`）
 
-- `fix_count+1`；Agent 角色 `fix`，输入最近一次 `reviews.result` 的 findings 或 CI 失败信息；成功 → `verifying`，`last_writer='fix'`；其余同 4.5。
+- Agent 角色 `fix`，输入：当前 `head_sha` 上未通过的最近一次 Review 结果 + `last_error`（CI 失败详情或验证失败原因）；成功 → `verifying`，`last_writer='fix'`；其余同 4.5。
 - 次数上限只约束自动进入；本人在卡片点"AI 自动修复"不受上限限制。
 
 ### 4.11 等待合并（`awaiting_merge`）
@@ -589,7 +595,9 @@ type Finding struct {
 |---|---|
 | `cmd/main.go` | 参数 `-config`、单实例锁、自检、装配、优雅退出 |
 | `internal/config` | 结构体、展开、校验、默认值 |
-| `internal/store` | 打开（WAL、`busy_timeout=5000`、`foreign_keys=ON`）、迁移、各表 CRUD |
+| `internal/ent` | ent schema（10 张表）与生成代码 |
+| `internal/store` | 打开（WAL、`busy_timeout=5000`、`foreign_keys=ON`、单连接）、ent 自动迁移、事务 |
+| `internal/types` | `IssueAnalysis`、`AgentResult`、`ReviewResult` 及校验 |
 | `internal/workflow` | 状态表、迁移、调度器、步骤 4.4–4.14、卡片动作、同步、清理、outbox 发送器 |
 | `internal/github` | token（`gh auth token`）、Issue/PR/Checks/Status/合并/评论/删分支、GraphQL Ready |
 | `internal/gitx` | worktree、提交、推送、ls-remote、diff、受保护路径匹配、测试命令执行 |
@@ -602,7 +610,7 @@ type Finding struct {
 
 ## 9. 数据库变更
 
-`internal/store/migrations/001_init.sql`，通过 `PRAGMA user_version` 判断是否执行。时间字段统一为 Unix 毫秒。
+表结构定义在 `internal/ent/schema/*.go`，`go generate ./internal/ent` 生成代码；启动时 `client.Schema.Create` 自动迁移（只加表、加列、加索引，不删）。下列 DDL 为等价结构，供审阅，与 ent 实际生成的差异：每张表多一个自增 `id` 主键（原复合主键改为唯一索引）；时间字段为 `datetime`；JSON 字段为 `json`；不建外键、不用 STRICT。
 
 ```sql
 PRAGMA foreign_keys = ON;
@@ -765,7 +773,6 @@ CREATE TABLE outbox (
 ) STRICT;
 CREATE INDEX outbox_due ON outbox (next_attempt_at) WHERE status = 'pending';
 
-PRAGMA user_version = 1;
 ```
 
 关键 SQL：
@@ -800,7 +807,6 @@ DROP TABLE IF EXISTS requirements;
 DROP TABLE IF EXISTS tasks;
 DROP TABLE IF EXISTS sync_cursors;
 DROP TABLE IF EXISTS issues;
-PRAGMA user_version = 0;
 ```
 
 回滚会丢失全部任务与审计记录；工作区与 GitHub 上的分支、PR 不受影响。
