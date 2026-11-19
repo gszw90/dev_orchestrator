@@ -24,31 +24,20 @@ func nilIfZero[T comparable](v T) *T {
 	return &v
 }
 
-func toIssue(is *ent.Issue) *dto.Issue {
-	return &dto.Issue{
-		Repo: is.Repo, Number: is.Number, Title: is.Title, Body: is.Body, Author: is.Author, State: is.State,
-		Labels: is.Labels, Comments: is.Comments, HTMLURL: is.HTMLURL, GhUpdatedAt: is.GhUpdatedAt, SyncedAt: is.SyncedAt,
-	}
-}
-
 // Issue loads the local copy of an issue.
 func (r *Repo) Issue(ctx context.Context, repo string, number int) (*dto.Issue, error) {
 	is, err := r.client(ctx).Issue.Query().Where(issue.Repo(repo), issue.Number(number)).Only(ctx)
 	if err != nil {
 		return nil, wrap(err)
 	}
-	return toIssue(is), nil
+	return to[dto.Issue](is), nil
 }
 
 // OtherIssues lists up to limit issues of repo except number, newest first.
 func (r *Repo) OtherIssues(ctx context.Context, repo string, number, limit int) ([]*dto.Issue, error) {
 	list, err := r.client(ctx).Issue.Query().Where(issue.Repo(repo), issue.NumberNEQ(number)).
 		Order(ent.Desc(issue.FieldNumber)).Limit(limit).All(ctx)
-	out := make([]*dto.Issue, len(list))
-	for i, is := range list {
-		out[i] = toIssue(is)
-	}
-	return out, err
+	return toAll[dto.Issue](list), err
 }
 
 // SaveIssue inserts or refreshes the local copy of an issue.
@@ -77,10 +66,6 @@ func (r *Repo) SetIssuesSince(ctx context.Context, repo string, since time.Time)
 		OnConflictColumns(synccursor.FieldRepo).UpdateIssuesSince().Exec(ctx)
 }
 
-func toRequirement(q *ent.Requirement) *dto.Requirement {
-	return &dto.Requirement{TaskID: q.TaskID, Version: q.Version, Analysis: q.Analysis, Feedback: q.Feedback}
-}
-
 // LatestRequirement loads the newest requirement version of a task.
 func (r *Repo) LatestRequirement(ctx context.Context, taskID int) (*dto.Requirement, error) {
 	q, err := r.client(ctx).Requirement.Query().Where(requirement.TaskID(taskID)).
@@ -88,7 +73,7 @@ func (r *Repo) LatestRequirement(ctx context.Context, taskID int) (*dto.Requirem
 	if err != nil {
 		return nil, wrap(err)
 	}
-	return toRequirement(q), nil
+	return to[dto.Requirement](q), nil
 }
 
 // Requirement loads one requirement version of a task.
@@ -98,7 +83,7 @@ func (r *Repo) Requirement(ctx context.Context, taskID, version int) (*dto.Requi
 	if err != nil {
 		return nil, wrap(err)
 	}
-	return toRequirement(q), nil
+	return to[dto.Requirement](q), nil
 }
 
 // CreateRequirement stores a new requirement version.
@@ -114,8 +99,7 @@ func (r *Repo) LatestApproval(ctx context.Context, taskID int, action string) (*
 	if err != nil {
 		return nil, wrap(err)
 	}
-	return &dto.Approval{TaskID: a.TaskID, Action: a.Action, OperatorOpenID: a.OperatorOpenID, TaskRev: a.TaskRev,
-		ReqVersion: a.ReqVersion, HeadSha: a.HeadSha, Input: a.Input}, nil
+	return to[dto.Approval](a), nil
 }
 
 // CreateApproval records an accepted card action.
@@ -135,9 +119,7 @@ func (r *Repo) LatestReview(ctx context.Context, taskID int, headSHA string) (*d
 	if err != nil {
 		return nil, wrap(err)
 	}
-	return &dto.Review{TaskID: rv.TaskID, Round: rv.Round, HeadSha: rv.HeadSha, ReqVersion: rv.ReqVersion,
-		CiState: rv.CiState, Verdict: rv.Verdict, BlockingCount: rv.BlockingCount, Result: rv.Result,
-		AgentRunID: rv.AgentRunID}, nil
+	return to[dto.Review](rv), nil
 }
 
 // CreateReview stores one review round.
@@ -173,8 +155,7 @@ func (r *Repo) LatestAgentRun(ctx context.Context, taskID int, status string, ro
 	if err != nil {
 		return nil, wrap(err)
 	}
-	return &dto.AgentRun{ID: a.ID, TaskID: a.TaskID, Role: a.Role, Agent: a.Agent, Status: a.Status, Result: a.Result,
-		LogPath: a.LogPath, Error: a.Error, StartedAt: a.StartedAt, FinishedAt: a.FinishedAt}, nil
+	return to[dto.AgentRun](a), nil
 }
 
 // CreateLLMRequest records one LLM call.
@@ -204,12 +185,7 @@ func (r *Repo) EnqueueOutbox(ctx context.Context, m dto.Outbox) error {
 func (r *Repo) DueOutbox(ctx context.Context, now time.Time, limit int) ([]*dto.Outbox, error) {
 	list, err := r.client(ctx).Outbox.Query().Where(outbox.Status("pending"), outbox.NextAttemptAtLTE(now)).
 		Order(ent.Asc(outbox.FieldID)).Limit(limit).All(ctx)
-	out := make([]*dto.Outbox, len(list))
-	for i, m := range list {
-		out[i] = &dto.Outbox{ID: m.ID, Kind: m.Kind, DedupeKey: m.DedupeKey, Payload: m.Payload, Status: m.Status,
-			Attempts: m.Attempts, NextAttemptAt: m.NextAttemptAt, LastError: m.LastError, SentAt: m.SentAt}
-	}
-	return out, err
+	return toAll[dto.Outbox](list), err
 }
 
 // UpdateOutbox stores the delivery state of message m.ID.
