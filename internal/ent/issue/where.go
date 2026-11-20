@@ -4,6 +4,7 @@ package issue
 
 import (
 	"dev_orchestrator/internal/ent/predicate"
+	"dev_orchestrator/internal/enum"
 	"time"
 
 	"entgo.io/ent/dialect/sql"
@@ -95,8 +96,9 @@ func Author(v string) predicate.Issue {
 }
 
 // State applies equality check predicate on the "state" field. It's identical to StateEQ.
-func State(v string) predicate.Issue {
-	return predicate.Issue(sql.FieldEQ(FieldState, v))
+func State(v enum.IssueState) predicate.Issue {
+	vc := string(v)
+	return predicate.Issue(sql.FieldEQ(FieldState, vc))
 }
 
 // HTMLURL applies equality check predicate on the "html_url" field. It's identical to HTMLURLEQ.
@@ -505,68 +507,87 @@ func AuthorContainsFold(v string) predicate.Issue {
 }
 
 // StateEQ applies the EQ predicate on the "state" field.
-func StateEQ(v string) predicate.Issue {
-	return predicate.Issue(sql.FieldEQ(FieldState, v))
+func StateEQ(v enum.IssueState) predicate.Issue {
+	vc := string(v)
+	return predicate.Issue(sql.FieldEQ(FieldState, vc))
 }
 
 // StateNEQ applies the NEQ predicate on the "state" field.
-func StateNEQ(v string) predicate.Issue {
-	return predicate.Issue(sql.FieldNEQ(FieldState, v))
+func StateNEQ(v enum.IssueState) predicate.Issue {
+	vc := string(v)
+	return predicate.Issue(sql.FieldNEQ(FieldState, vc))
 }
 
 // StateIn applies the In predicate on the "state" field.
-func StateIn(vs ...string) predicate.Issue {
-	return predicate.Issue(sql.FieldIn(FieldState, vs...))
+func StateIn(vs ...enum.IssueState) predicate.Issue {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Issue(sql.FieldIn(FieldState, v...))
 }
 
 // StateNotIn applies the NotIn predicate on the "state" field.
-func StateNotIn(vs ...string) predicate.Issue {
-	return predicate.Issue(sql.FieldNotIn(FieldState, vs...))
+func StateNotIn(vs ...enum.IssueState) predicate.Issue {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.Issue(sql.FieldNotIn(FieldState, v...))
 }
 
 // StateGT applies the GT predicate on the "state" field.
-func StateGT(v string) predicate.Issue {
-	return predicate.Issue(sql.FieldGT(FieldState, v))
+func StateGT(v enum.IssueState) predicate.Issue {
+	vc := string(v)
+	return predicate.Issue(sql.FieldGT(FieldState, vc))
 }
 
 // StateGTE applies the GTE predicate on the "state" field.
-func StateGTE(v string) predicate.Issue {
-	return predicate.Issue(sql.FieldGTE(FieldState, v))
+func StateGTE(v enum.IssueState) predicate.Issue {
+	vc := string(v)
+	return predicate.Issue(sql.FieldGTE(FieldState, vc))
 }
 
 // StateLT applies the LT predicate on the "state" field.
-func StateLT(v string) predicate.Issue {
-	return predicate.Issue(sql.FieldLT(FieldState, v))
+func StateLT(v enum.IssueState) predicate.Issue {
+	vc := string(v)
+	return predicate.Issue(sql.FieldLT(FieldState, vc))
 }
 
 // StateLTE applies the LTE predicate on the "state" field.
-func StateLTE(v string) predicate.Issue {
-	return predicate.Issue(sql.FieldLTE(FieldState, v))
+func StateLTE(v enum.IssueState) predicate.Issue {
+	vc := string(v)
+	return predicate.Issue(sql.FieldLTE(FieldState, vc))
 }
 
 // StateContains applies the Contains predicate on the "state" field.
-func StateContains(v string) predicate.Issue {
-	return predicate.Issue(sql.FieldContains(FieldState, v))
+func StateContains(v enum.IssueState) predicate.Issue {
+	vc := string(v)
+	return predicate.Issue(sql.FieldContains(FieldState, vc))
 }
 
 // StateHasPrefix applies the HasPrefix predicate on the "state" field.
-func StateHasPrefix(v string) predicate.Issue {
-	return predicate.Issue(sql.FieldHasPrefix(FieldState, v))
+func StateHasPrefix(v enum.IssueState) predicate.Issue {
+	vc := string(v)
+	return predicate.Issue(sql.FieldHasPrefix(FieldState, vc))
 }
 
 // StateHasSuffix applies the HasSuffix predicate on the "state" field.
-func StateHasSuffix(v string) predicate.Issue {
-	return predicate.Issue(sql.FieldHasSuffix(FieldState, v))
+func StateHasSuffix(v enum.IssueState) predicate.Issue {
+	vc := string(v)
+	return predicate.Issue(sql.FieldHasSuffix(FieldState, vc))
 }
 
 // StateEqualFold applies the EqualFold predicate on the "state" field.
-func StateEqualFold(v string) predicate.Issue {
-	return predicate.Issue(sql.FieldEqualFold(FieldState, v))
+func StateEqualFold(v enum.IssueState) predicate.Issue {
+	vc := string(v)
+	return predicate.Issue(sql.FieldEqualFold(FieldState, vc))
 }
 
 // StateContainsFold applies the ContainsFold predicate on the "state" field.
-func StateContainsFold(v string) predicate.Issue {
-	return predicate.Issue(sql.FieldContainsFold(FieldState, v))
+func StateContainsFold(v enum.IssueState) predicate.Issue {
+	vc := string(v)
+	return predicate.Issue(sql.FieldContainsFold(FieldState, vc))
 }
 
 // HTMLURLEQ applies the EQ predicate on the "html_url" field.

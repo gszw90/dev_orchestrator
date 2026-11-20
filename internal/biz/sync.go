@@ -63,14 +63,14 @@ func (e *Engine) syncIssue(ctx context.Context, name string, is *gh.Issue) error
 	return e.db.Tx(ctx, func(ctx context.Context) error {
 		err := e.db.SaveIssue(ctx, dto.Issue{
 			Repo: name, Number: is.GetNumber(), Title: is.GetTitle(), Body: is.GetBody(),
-			Author: is.GetUser().GetLogin(), State: is.GetState(), Labels: labels, Comments: comments,
+			Author: is.GetUser().GetLogin(), State: enum.IssueState(is.GetState()), Labels: labels, Comments: comments,
 			HTMLURL: is.GetHTMLURL(), GhUpdatedAt: is.GetUpdatedAt().Time, SyncedAt: now,
 		})
 		if err != nil {
 			return err
 		}
-		admitted := is.GetState() == "open" && slices.Contains(labels, e.cfg.Workflow.AdmissionLabel)
-		return e.admit(ctx, name, is.GetNumber(), admitted, is.GetState())
+		admitted := enum.IssueState(is.GetState()) == enum.IssueOpen && slices.Contains(labels, e.cfg.Workflow.AdmissionLabel)
+		return e.admit(ctx, name, is.GetNumber(), admitted, enum.IssueState(is.GetState()))
 	})
 }
 
@@ -98,7 +98,7 @@ func (e *Engine) comments(ctx context.Context, name string, is *gh.Issue) ([]dto
 }
 
 // admit creates the first task of an admitted issue, or cancels the active one when admission is lost.
-func (e *Engine) admit(ctx context.Context, name string, number int, admitted bool, state string) error {
+func (e *Engine) admit(ctx context.Context, name string, number int, admitted bool, state enum.IssueState) error {
 	tasks, err := e.db.IssueTasks(ctx, name, number)
 	if err != nil {
 		return err
@@ -114,7 +114,7 @@ func (e *Engine) admit(ctx context.Context, name string, number int, admitted bo
 			continue
 		}
 		reason := "准入标签已移除"
-		if state == "closed" {
+		if state == enum.IssueClosed {
 			reason = "Issue 已关闭"
 		}
 		if err := e.move(ctx, t, enum.TaskCancelled, func(p *dto.TaskPatch) { p.LastError = new(reason) }); err != nil {

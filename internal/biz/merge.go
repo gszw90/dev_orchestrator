@@ -111,7 +111,7 @@ func (e *Engine) watchHead(ctx context.Context, t *dto.Task) error {
 		return err
 	}
 	switch {
-	case pr.GetMerged() || pr.GetState() == "closed":
+	case pr.GetMerged() || enum.IssueState(pr.GetState()) == enum.IssueClosed:
 		return e.move(ctx, t, enum.TaskManual, nil)
 	case pr.GetHead().GetSHA() != t.HeadSha:
 		return e.move(ctx, t, enum.TaskCIPending, func(p *dto.TaskPatch) {
@@ -199,12 +199,12 @@ func (e *Engine) close(ctx context.Context, t *dto.Task) error {
 	if err != nil {
 		return err
 	}
-	if is.GetState() == "open" {
+	if enum.IssueState(is.GetState()) == enum.IssueOpen {
 		if err := e.gh.CloseIssue(ctx, t.Repo, t.IssueNumber); err != nil {
 			return err
 		}
 	}
-	if e.repo(t).Clean == "immediate" {
+	if e.repo(t).Clean == enum.CleanImmediate {
 		if err := e.clean(ctx, t, true); err != nil {
 			return err
 		}
@@ -226,10 +226,10 @@ func (e *Engine) watchManual(ctx context.Context, t *dto.Task) error {
 	if err != nil {
 		return err
 	}
-	if !pr.GetMerged() && pr.GetState() != "closed" {
+	if !pr.GetMerged() && enum.IssueState(pr.GetState()) != enum.IssueClosed {
 		return e.reschedule(ctx, t, e.cfg.Workflow.CIPollInterval)
 	}
-	if e.repo(t).Clean == "immediate" {
+	if e.repo(t).Clean == enum.CleanImmediate {
 		if err := e.clean(ctx, t, pr.GetMerged()); err != nil {
 			return err
 		}
@@ -246,10 +246,10 @@ func (e *Engine) cleanup(ctx context.Context) {
 	}
 	for _, t := range done {
 		r, ok := e.cfg.Repo(t.Repo)
-		if !ok || r.Clean == "none" || e.now().Sub(*t.FinishedAt) < time.Duration(r.RetainDays)*24*time.Hour {
+		if !ok || r.Clean == enum.CleanNone || e.now().Sub(*t.FinishedAt) < time.Duration(r.RetainDays)*24*time.Hour {
 			continue
 		}
-		if err := e.clean(ctx, t, r.Clean == "retain" && t.MergeSha != ""); err != nil {
+		if err := e.clean(ctx, t, r.Clean == enum.CleanRetain && t.MergeSha != ""); err != nil {
 			slog.Error("clean workspace", "task", t.ID, "err", err)
 		}
 	}

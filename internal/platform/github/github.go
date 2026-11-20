@@ -60,7 +60,7 @@ func StatusCode(err error) int {
 // ListIssues returns issues (not PRs); since nil lists open issues only.
 func (c *Client) ListIssues(ctx context.Context, repo string, since *time.Time) ([]*gh.Issue, error) {
 	owner, name := split(repo)
-	opts := &gh.IssueListByRepoOptions{State: "open", Sort: "updated", Direction: "asc"}
+	opts := &gh.IssueListByRepoOptions{State: string(enum.IssueOpen), Sort: "updated", Direction: "asc"}
 	if since != nil {
 		opts.State, opts.Since = "all", *since
 	}
@@ -106,7 +106,7 @@ func (c *Client) GetIssue(ctx context.Context, repo string, number int) (*gh.Iss
 // CloseIssue closes an issue as completed.
 func (c *Client) CloseIssue(ctx context.Context, repo string, number int) error {
 	owner, name := split(repo)
-	_, _, err := c.gh.Issues.Update(ctx, owner, name, number, gh.UpdateIssueRequest{State: new("closed"), StateReason: new("completed")})
+	_, _, err := c.gh.Issues.Update(ctx, owner, name, number, gh.UpdateIssueRequest{State: new(string(enum.IssueClosed)), StateReason: new("completed")})
 	if err != nil {
 		return fmt.Errorf("close issue %s#%d: %w", repo, number, err)
 	}

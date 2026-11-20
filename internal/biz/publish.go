@@ -136,7 +136,7 @@ func (e *Engine) commitWork(ctx context.Context, t *dto.Task, req *dto.Requireme
 		return "", err
 	}
 	kind := "feat"
-	if req.Analysis.Category == "bug" {
+	if req.Analysis.Category == enum.CategoryBug {
 		kind = "fix"
 	}
 	if err := git.CommitAll(ctx, t.WorktreePath, fmt.Sprintf("%s: %s (#%d)", kind, is.Title, t.IssueNumber)); err != nil {

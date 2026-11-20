@@ -37,13 +37,13 @@ type CriterionNote struct {
 
 // Finding is one review issue.
 type Finding struct {
-	Severity   string `json:"severity"`
-	Blocking   bool   `json:"blocking"`
-	Title      string `json:"title"`
-	Detail     string `json:"detail"`
-	File       string `json:"file"`
-	Line       int    `json:"line"`
-	Suggestion string `json:"suggestion"`
+	Severity   enum.Severity `json:"severity"`
+	Blocking   bool          `json:"blocking"`
+	Title      string        `json:"title"`
+	Detail     string        `json:"detail"`
+	File       string        `json:"file"`
+	Line       int           `json:"line"`
+	Suggestion string        `json:"suggestion"`
 }
 
 // Validate checks enums and that every acceptance criterion is covered.
@@ -55,7 +55,7 @@ func (r *ReviewResult) Validate(criteria int) error {
 		return fmt.Errorf("coverage has %d items, want %d", len(r.Coverage), criteria)
 	}
 	for _, f := range r.Findings {
-		if !slices.Contains([]string{"high", "medium", "low"}, f.Severity) {
+		if !slices.Contains(enum.Severities, f.Severity) {
 			return fmt.Errorf("invalid severity %q", f.Severity)
 		}
 	}

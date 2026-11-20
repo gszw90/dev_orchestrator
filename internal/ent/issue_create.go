@@ -6,6 +6,7 @@ import (
 	"context"
 	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/issue"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -104,7 +105,7 @@ func (_c *IssueCreate) SetAuthor(v string) *IssueCreate {
 }
 
 // SetState sets the "state" field.
-func (_c *IssueCreate) SetState(v string) *IssueCreate {
+func (_c *IssueCreate) SetState(v enum.IssueState) *IssueCreate {
 	_c.mutation.SetState(v)
 	return _c
 }
@@ -479,7 +480,7 @@ func (u *IssueUpsert) UpdateAuthor() *IssueUpsert {
 }
 
 // SetState sets the "state" field.
-func (u *IssueUpsert) SetState(v string) *IssueUpsert {
+func (u *IssueUpsert) SetState(v enum.IssueState) *IssueUpsert {
 	u.Set(issue.FieldState, v)
 	return u
 }
@@ -701,7 +702,7 @@ func (u *IssueUpsertOne) UpdateAuthor() *IssueUpsertOne {
 }
 
 // SetState sets the "state" field.
-func (u *IssueUpsertOne) SetState(v string) *IssueUpsertOne {
+func (u *IssueUpsertOne) SetState(v enum.IssueState) *IssueUpsertOne {
 	return u.Update(func(s *IssueUpsert) {
 		s.SetState(v)
 	})
@@ -1101,7 +1102,7 @@ func (u *IssueUpsertBulk) UpdateAuthor() *IssueUpsertBulk {
 }
 
 // SetState sets the "state" field.
-func (u *IssueUpsertBulk) SetState(v string) *IssueUpsertBulk {
+func (u *IssueUpsertBulk) SetState(v enum.IssueState) *IssueUpsertBulk {
 	return u.Update(func(s *IssueUpsert) {
 		s.SetState(v)
 	})

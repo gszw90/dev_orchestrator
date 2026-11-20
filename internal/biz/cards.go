@@ -155,7 +155,7 @@ func writeReview(b *strings.Builder, rv *dto.Review) {
 		}
 		fmt.Fprintf(b, "\n%s %s %s", mark, c.Criterion, c.Note)
 	}
-	for _, sev := range []string{"high", "medium", "low"} {
+	for _, sev := range enum.Severities {
 		for _, f := range r.Findings {
 			if f.Severity == sev {
 				fmt.Fprintf(b, "\n- [%s] %s（%s:%d）%s 建议：%s", sev, f.Title, f.File, f.Line, f.Detail, f.Suggestion)

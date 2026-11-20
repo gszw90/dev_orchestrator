@@ -18,6 +18,7 @@ import (
 	"dev_orchestrator/internal/ai/llm"
 	"dev_orchestrator/internal/biz"
 	"dev_orchestrator/internal/config"
+	"dev_orchestrator/internal/enum"
 	"dev_orchestrator/internal/platform/feishu"
 	"dev_orchestrator/internal/platform/github"
 	"dev_orchestrator/internal/repo"
@@ -106,7 +107,7 @@ func lock(dir string) (func(), error) {
 // checkTools fails fast when a required CLI is not installed.
 func checkTools(ctx context.Context, cfg *config.Config) error {
 	tools := map[string]string{}
-	if cfg.GitHub.Auth == "gh" {
+	if cfg.GitHub.Auth == enum.AuthGH {
 		tools["git"], tools["gh"] = "git", "gh"
 	}
 	for name, p := range cfg.Agents.Providers {

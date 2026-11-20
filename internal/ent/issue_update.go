@@ -7,6 +7,7 @@ import (
 	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/issue"
 	"dev_orchestrator/internal/ent/predicate"
+	"dev_orchestrator/internal/enum"
 	"errors"
 	"fmt"
 	"time"
@@ -128,13 +129,13 @@ func (_u *IssueUpdate) SetNillableAuthor(v *string) *IssueUpdate {
 }
 
 // SetState sets the "state" field.
-func (_u *IssueUpdate) SetState(v string) *IssueUpdate {
+func (_u *IssueUpdate) SetState(v enum.IssueState) *IssueUpdate {
 	_u.mutation.SetState(v)
 	return _u
 }
 
 // SetNillableState sets the "state" field if the given value is not nil.
-func (_u *IssueUpdate) SetNillableState(v *string) *IssueUpdate {
+func (_u *IssueUpdate) SetNillableState(v *enum.IssueState) *IssueUpdate {
 	if v != nil {
 		_u.SetState(*v)
 	}
@@ -433,13 +434,13 @@ func (_u *IssueUpdateOne) SetNillableAuthor(v *string) *IssueUpdateOne {
 }
 
 // SetState sets the "state" field.
-func (_u *IssueUpdateOne) SetState(v string) *IssueUpdateOne {
+func (_u *IssueUpdateOne) SetState(v enum.IssueState) *IssueUpdateOne {
 	_u.mutation.SetState(v)
 	return _u
 }
 
 // SetNillableState sets the "state" field if the given value is not nil.
-func (_u *IssueUpdateOne) SetNillableState(v *string) *IssueUpdateOne {
+func (_u *IssueUpdateOne) SetNillableState(v *enum.IssueState) *IssueUpdateOne {
 	if v != nil {
 		_u.SetState(*v)
 	}

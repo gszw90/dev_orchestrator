@@ -23,7 +23,7 @@ func fakeCLI(t *testing.T, body string) string {
 	return path
 }
 
-func request(t *testing.T, typ, script string) Request {
+func request(t *testing.T, typ enum.AgentType, script string) Request {
 	return Request{
 		Provider: config.AgentProvider{Type: typ, Command: fakeCLI(t, script)},
 		Role:     enum.RoleDevelopment,

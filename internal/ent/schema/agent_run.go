@@ -16,7 +16,7 @@ func (AgentRun) Fields() []ent.Field {
 	return []ent.Field{
 		field.Int("task_id"),
 		field.String("role").GoType(enum.AgentRole("")),
-		field.String("agent"),
+		field.String("agent").GoType(enum.AgentType("")),
 		field.String("status").GoType(enum.RunStatus("")),
 		field.Int("exit_code").Optional().Nillable(),
 		// result is AgentResult or ReviewResult JSON depending on role.

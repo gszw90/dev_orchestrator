@@ -5,6 +5,7 @@ package ent
 import (
 	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent/issue"
+	"dev_orchestrator/internal/enum"
 	"encoding/json"
 	"fmt"
 	"strings"
@@ -36,7 +37,7 @@ type Issue struct {
 	// Author holds the value of the "author" field.
 	Author string `json:"author,omitempty"`
 	// State holds the value of the "state" field.
-	State string `json:"state,omitempty"`
+	State enum.IssueState `json:"state,omitempty"`
 	// Labels holds the value of the "labels" field.
 	Labels []string `json:"labels,omitempty"`
 	// Comments holds the value of the "comments" field.
@@ -138,7 +139,7 @@ func (_m *Issue) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field state", values[i])
 			} else if value.Valid {
-				_m.State = value.String
+				_m.State = enum.IssueState(value.String)
 			}
 		case issue.FieldLabels:
 			if value, ok := values[i].(*[]byte); !ok {
@@ -235,7 +236,7 @@ func (_m *Issue) String() string {
 	builder.WriteString(_m.Author)
 	builder.WriteString(", ")
 	builder.WriteString("state=")
-	builder.WriteString(_m.State)
+	builder.WriteString(fmt.Sprintf("%v", _m.State))
 	builder.WriteString(", ")
 	builder.WriteString("labels=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Labels))

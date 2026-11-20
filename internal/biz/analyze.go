@@ -61,7 +61,7 @@ func (e *Engine) analyze(ctx context.Context, t *dto.Task) error {
 		if err != nil {
 			return err
 		}
-		if e.cfg.Workflow.DuplicatePolicy == "skip" && a.HasHighDuplicate() {
+		if e.cfg.Workflow.DuplicatePolicy == enum.DuplicateSkip && a.HasHighDuplicate() {
 			return e.move(ctx, t, enum.TaskSkipped, nil)
 		}
 		return e.move(ctx, t, enum.TaskAwaitingRequirement, nil)

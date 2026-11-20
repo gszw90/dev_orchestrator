@@ -78,7 +78,7 @@ func (_c *AgentRunCreate) SetRole(v enum.AgentRole) *AgentRunCreate {
 }
 
 // SetAgent sets the "agent" field.
-func (_c *AgentRunCreate) SetAgent(v string) *AgentRunCreate {
+func (_c *AgentRunCreate) SetAgent(v enum.AgentType) *AgentRunCreate {
 	_c.mutation.SetAgent(v)
 	return _c
 }
@@ -437,7 +437,7 @@ func (u *AgentRunUpsert) UpdateRole() *AgentRunUpsert {
 }
 
 // SetAgent sets the "agent" field.
-func (u *AgentRunUpsert) SetAgent(v string) *AgentRunUpsert {
+func (u *AgentRunUpsert) SetAgent(v enum.AgentType) *AgentRunUpsert {
 	u.Set(agentrun.FieldAgent, v)
 	return u
 }
@@ -665,7 +665,7 @@ func (u *AgentRunUpsertOne) UpdateRole() *AgentRunUpsertOne {
 }
 
 // SetAgent sets the "agent" field.
-func (u *AgentRunUpsertOne) SetAgent(v string) *AgentRunUpsertOne {
+func (u *AgentRunUpsertOne) SetAgent(v enum.AgentType) *AgentRunUpsertOne {
 	return u.Update(func(s *AgentRunUpsert) {
 		s.SetAgent(v)
 	})
@@ -1079,7 +1079,7 @@ func (u *AgentRunUpsertBulk) UpdateRole() *AgentRunUpsertBulk {
 }
 
 // SetAgent sets the "agent" field.
-func (u *AgentRunUpsertBulk) SetAgent(v string) *AgentRunUpsertBulk {
+func (u *AgentRunUpsertBulk) SetAgent(v enum.AgentType) *AgentRunUpsertBulk {
 	return u.Update(func(s *AgentRunUpsert) {
 		s.SetAgent(v)
 	})

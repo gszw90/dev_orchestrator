@@ -39,3 +39,12 @@ const (
 	WaitMergeBlocked WaitReason = "merge_blocked"
 	WaitSecretLeak   WaitReason = "secret_leak"
 )
+
+// CleanPolicy is when a finished task's worktree is removed.
+type CleanPolicy string
+
+const (
+	CleanNone      CleanPolicy = "none"      // never
+	CleanImmediate CleanPolicy = "immediate" // right after the task finishes
+	CleanRetain    CleanPolicy = "retain"    // after retain_days
+)

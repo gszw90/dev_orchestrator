@@ -85,13 +85,13 @@ func (_u *AgentRunUpdate) SetNillableRole(v *enum.AgentRole) *AgentRunUpdate {
 }
 
 // SetAgent sets the "agent" field.
-func (_u *AgentRunUpdate) SetAgent(v string) *AgentRunUpdate {
+func (_u *AgentRunUpdate) SetAgent(v enum.AgentType) *AgentRunUpdate {
 	_u.mutation.SetAgent(v)
 	return _u
 }
 
 // SetNillableAgent sets the "agent" field if the given value is not nil.
-func (_u *AgentRunUpdate) SetNillableAgent(v *string) *AgentRunUpdate {
+func (_u *AgentRunUpdate) SetNillableAgent(v *enum.AgentType) *AgentRunUpdate {
 	if v != nil {
 		_u.SetAgent(*v)
 	}
@@ -404,13 +404,13 @@ func (_u *AgentRunUpdateOne) SetNillableRole(v *enum.AgentRole) *AgentRunUpdateO
 }
 
 // SetAgent sets the "agent" field.
-func (_u *AgentRunUpdateOne) SetAgent(v string) *AgentRunUpdateOne {
+func (_u *AgentRunUpdateOne) SetAgent(v enum.AgentType) *AgentRunUpdateOne {
 	_u.mutation.SetAgent(v)
 	return _u
 }
 
 // SetNillableAgent sets the "agent" field if the given value is not nil.
-func (_u *AgentRunUpdateOne) SetNillableAgent(v *string) *AgentRunUpdateOne {
+func (_u *AgentRunUpdateOne) SetNillableAgent(v *enum.AgentType) *AgentRunUpdateOne {
 	if v != nil {
 		_u.SetAgent(*v)
 	}

@@ -17,6 +17,7 @@ import (
 	"dev_orchestrator/internal/config"
 	"dev_orchestrator/internal/ent"
 	_ "dev_orchestrator/internal/ent/runtime" // registers schema defaults, hooks and interceptors
+	"dev_orchestrator/internal/enum"
 )
 
 var (
@@ -47,7 +48,7 @@ func Open(ctx context.Context, cfg config.DB) (*Repo, error) {
 // with its sql driver import and connection settings; config validation must accept it too.
 func driver(cfg config.DB) (*entsql.Driver, error) {
 	switch cfg.Driver {
-	case "sqlite":
+	case enum.DriverSQLite:
 		return openSQLite(cfg.DSN)
 	}
 	return nil, fmt.Errorf("db driver %q not supported", cfg.Driver)

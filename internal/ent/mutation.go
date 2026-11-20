@@ -59,7 +59,7 @@ type AgentRunMutation struct {
 	task_id       *int
 	addtask_id    *int
 	role          *enum.AgentRole
-	agent         *string
+	agent         *enum.AgentType
 	status        *enum.RunStatus
 	exit_code     *int
 	addexit_code  *int
@@ -373,12 +373,12 @@ func (m *AgentRunMutation) ResetRole() {
 }
 
 // SetAgent sets the "agent" field.
-func (m *AgentRunMutation) SetAgent(s string) {
-	m.agent = &s
+func (m *AgentRunMutation) SetAgent(et enum.AgentType) {
+	m.agent = &et
 }
 
 // Agent returns the value of the "agent" field in the mutation.
-func (m *AgentRunMutation) Agent() (r string, exists bool) {
+func (m *AgentRunMutation) Agent() (r enum.AgentType, exists bool) {
 	v := m.agent
 	if v == nil {
 		return
@@ -389,7 +389,7 @@ func (m *AgentRunMutation) Agent() (r string, exists bool) {
 // OldAgent returns the old "agent" field's value of the AgentRun entity.
 // If the AgentRun object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *AgentRunMutation) OldAgent(ctx context.Context) (v string, err error) {
+func (m *AgentRunMutation) OldAgent(ctx context.Context) (v enum.AgentType, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldAgent is only allowed on UpdateOne operations")
 	}
@@ -908,7 +908,7 @@ func (m *AgentRunMutation) SetField(name string, value ent.Value) error {
 		m.SetRole(v)
 		return nil
 	case agentrun.FieldAgent:
-		v, ok := value.(string)
+		v, ok := value.(enum.AgentType)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}
@@ -2939,7 +2939,7 @@ type IssueMutation struct {
 	title          *string
 	body           *string
 	author         *string
-	state          *string
+	state          *enum.IssueState
 	labels         *[]string
 	appendlabels   []string
 	comments       *[]dto.Comment
@@ -3360,12 +3360,12 @@ func (m *IssueMutation) ResetAuthor() {
 }
 
 // SetState sets the "state" field.
-func (m *IssueMutation) SetState(s string) {
-	m.state = &s
+func (m *IssueMutation) SetState(es enum.IssueState) {
+	m.state = &es
 }
 
 // State returns the value of the "state" field in the mutation.
-func (m *IssueMutation) State() (r string, exists bool) {
+func (m *IssueMutation) State() (r enum.IssueState, exists bool) {
 	v := m.state
 	if v == nil {
 		return
@@ -3376,7 +3376,7 @@ func (m *IssueMutation) State() (r string, exists bool) {
 // OldState returns the old "state" field's value of the Issue entity.
 // If the Issue object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *IssueMutation) OldState(ctx context.Context) (v string, err error) {
+func (m *IssueMutation) OldState(ctx context.Context) (v enum.IssueState, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldState is only allowed on UpdateOne operations")
 	}
@@ -3821,7 +3821,7 @@ func (m *IssueMutation) SetField(name string, value ent.Value) error {
 		m.SetAuthor(v)
 		return nil
 	case issue.FieldState:
-		v, ok := value.(string)
+		v, ok := value.(enum.IssueState)
 		if !ok {
 			return fmt.Errorf("unexpected type %T for field %s", value, name)
 		}

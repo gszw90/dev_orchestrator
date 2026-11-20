@@ -19,3 +19,15 @@ const (
 	CINone    CIState = "none"  // no checks reported yet
 	CIAbsent  CIState = "no_ci" // still none after the grace period: the repository has no CI
 )
+
+// Severity is how serious a review finding is.
+type Severity string
+
+const (
+	SeverityHigh   Severity = "high"
+	SeverityMedium Severity = "medium"
+	SeverityLow    Severity = "low"
+)
+
+// Severities lists every severity, most serious first.
+var Severities = []Severity{SeverityHigh, SeverityMedium, SeverityLow}

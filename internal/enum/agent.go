@@ -19,3 +19,19 @@ const (
 	RunQuota       RunStatus = "quota"
 	RunInterrupted RunStatus = "interrupted"
 )
+
+// AgentType is the coding agent CLI behind an agent provider.
+type AgentType string
+
+const (
+	AgentCodex  AgentType = "codex"
+	AgentClaude AgentType = "claude"
+)
+
+// ResultStatus is how a development / fix agent ended its work.
+type ResultStatus string
+
+const (
+	ResultDone    ResultStatus = "done"
+	ResultBlocked ResultStatus = "blocked"
+)

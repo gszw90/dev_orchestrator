@@ -54,7 +54,7 @@ func Run(ctx context.Context, req Request) (Result, error) {
 		return Result{}, fmt.Errorf("write schema: %w", err)
 	}
 	schemaArg := schemaFile // codex takes a file, claude takes the schema inline
-	if req.Provider.Type == "claude" {
+	if req.Provider.Type == enum.AgentClaude {
 		schemaArg = string(req.Schema)
 	}
 
@@ -62,7 +62,7 @@ func Run(ctx context.Context, req Request) (Result, error) {
 	if runErr != nil {
 		return Result{Quota: quotaPattern.Match(out)}, runErr
 	}
-	if req.Provider.Type == "codex" {
+	if req.Provider.Type == enum.AgentCodex {
 		raw, err := os.ReadFile(resultFile)
 		if err != nil {
 			return Result{}, fmt.Errorf("read codex result: %w", err)
@@ -107,7 +107,7 @@ func execute(ctx context.Context, req Request, argv []string) ([]byte, error) {
 }
 
 func args(req Request, schema, result string) []string {
-	if req.Provider.Type == "codex" {
+	if req.Provider.Type == enum.AgentCodex {
 		sandbox := "workspace-write"
 		if req.Role == enum.RoleReview {
 			sandbox = "read-only"

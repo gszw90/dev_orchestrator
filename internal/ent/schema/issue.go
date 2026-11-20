@@ -6,6 +6,7 @@ import (
 	"entgo.io/ent/schema/index"
 
 	"dev_orchestrator/internal/dto"
+	"dev_orchestrator/internal/enum"
 )
 
 // Issue is the local copy of a GitHub issue.
@@ -20,7 +21,7 @@ func (Issue) Fields() []ent.Field {
 		field.String("title"),
 		field.Text("body").Default(""),
 		field.String("author"),
-		field.String("state"),
+		field.String("state").GoType(enum.IssueState("")),
 		field.Strings("labels").Default([]string{}),
 		field.JSON("comments", []dto.Comment{}).Default([]dto.Comment{}),
 		field.String("html_url"),

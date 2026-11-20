@@ -90,7 +90,7 @@ func (e *Engine) write(ctx context.Context, t *dto.Task, role enum.AgentRole, tm
 	if err := res.Validate(); err != nil {
 		return fmt.Errorf("invalid agent result: %w", err)
 	}
-	if res.Status == "blocked" {
+	if res.Status == enum.ResultBlocked {
 		return e.move(ctx, t, enum.TaskAwaitingDecision, func(p *dto.TaskPatch) {
 			p.WaitReason = new(enum.WaitAgentBlocked)
 			p.LastError = new(res.BlockedReason)

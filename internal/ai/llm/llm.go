@@ -29,9 +29,9 @@ type Call struct {
 // newProvider picks the adapter for p.Protocol; a new protocol is one subpackage plus one case here.
 func newProvider(p config.Provider, timeout time.Duration) (provider.Provider, error) {
 	switch p.Protocol {
-	case "openai":
+	case enum.ProtocolOpenAI:
 		return openai.New(p, timeout), nil
-	case "anthropic":
+	case enum.ProtocolAnthropic:
 		return anthropic.New(p, timeout), nil
 	}
 	return nil, fmt.Errorf("llm protocol %q not supported", p.Protocol)

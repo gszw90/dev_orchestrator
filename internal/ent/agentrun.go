@@ -29,7 +29,7 @@ type AgentRun struct {
 	// Role holds the value of the "role" field.
 	Role enum.AgentRole `json:"role,omitempty"`
 	// Agent holds the value of the "agent" field.
-	Agent string `json:"agent,omitempty"`
+	Agent enum.AgentType `json:"agent,omitempty"`
 	// Status holds the value of the "status" field.
 	Status enum.RunStatus `json:"status,omitempty"`
 	// ExitCode holds the value of the "exit_code" field.
@@ -115,7 +115,7 @@ func (_m *AgentRun) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullString); !ok {
 				return fmt.Errorf("unexpected type %T for field agent", values[i])
 			} else if value.Valid {
-				_m.Agent = value.String
+				_m.Agent = enum.AgentType(value.String)
 			}
 		case agentrun.FieldStatus:
 			if value, ok := values[i].(*sql.NullString); !ok {
@@ -214,7 +214,7 @@ func (_m *AgentRun) String() string {
 	builder.WriteString(fmt.Sprintf("%v", _m.Role))
 	builder.WriteString(", ")
 	builder.WriteString("agent=")
-	builder.WriteString(_m.Agent)
+	builder.WriteString(fmt.Sprintf("%v", _m.Agent))
 	builder.WriteString(", ")
 	builder.WriteString("status=")
 	builder.WriteString(fmt.Sprintf("%v", _m.Status))

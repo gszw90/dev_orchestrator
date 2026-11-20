@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"gopkg.in/yaml.v3"
+
+	"dev_orchestrator/internal/enum"
 )
 
 // Config is the whole program configuration.
@@ -28,7 +30,7 @@ type Config struct {
 }
 
 type DB struct {
-	Driver string `yaml:"driver"`
+	Driver enum.DBDriver `yaml:"driver"`
 	DSN    string `yaml:"dsn"`
 }
 
@@ -41,7 +43,7 @@ type LLM struct {
 }
 
 type Provider struct {
-	Protocol string `yaml:"protocol"`
+	Protocol enum.LLMProtocol `yaml:"protocol"`
 	BaseURL  string `yaml:"base_url"`
 	APIKey   string `yaml:"api_key"`
 	Model    string `yaml:"model"`
@@ -55,7 +57,7 @@ type Agents struct {
 }
 
 type AgentProvider struct {
-	Type    string `yaml:"type"`
+	Type    enum.AgentType `yaml:"type"`
 	Command string `yaml:"command"`
 }
 
@@ -76,7 +78,7 @@ type Repo struct {
 	GitHub         string   `yaml:"github"`
 	LocalPath      string   `yaml:"local_path"`
 	WorktreePath   string   `yaml:"worktree_path"`
-	Clean          string   `yaml:"clean"`
+	Clean          enum.CleanPolicy `yaml:"clean"`
 	RetainDays     int      `yaml:"retain_days"`
 	BaseBranch     string   `yaml:"base_branch"`
 	TestCommand    string   `yaml:"test_command"`
@@ -85,7 +87,7 @@ type Repo struct {
 
 type Workflow struct {
 	AdmissionLabel        string        `yaml:"admission_label"`
-	DuplicatePolicy       string        `yaml:"duplicate_policy"`
+	DuplicatePolicy       enum.DuplicatePolicy `yaml:"duplicate_policy"`
 	AutoFix               bool          `yaml:"auto_fix"`
 	MaxFixAttempts        int           `yaml:"max_fix_attempts"`
 	MaxReviewRounds       int           `yaml:"max_review_rounds"`
@@ -98,7 +100,7 @@ type Workflow struct {
 }
 
 type GitHub struct {
-	Auth string `yaml:"auth"`
+	Auth enum.GitHubAuth `yaml:"auth"`
 }
 
 type Feishu struct {
@@ -113,14 +115,14 @@ const DefaultPath = "~/.config/dev_orchestrator/config.yaml"
 
 func defaults() Config {
 	return Config{
-		DB:  DB{Driver: "sqlite", DSN: "~/.local/share/dev_orchestrator/do.sql"},
+		DB:  DB{Driver: enum.DriverSQLite, DSN: "~/.local/share/dev_orchestrator/do.sql"},
 		LLM: LLM{Timeout: 120 * time.Second, MaxRetries: 2},
 		Agents: Agents{
 			MaxConcurrent: 1,
 			Timeouts:      Timeouts{Development: 90 * time.Minute, Review: 30 * time.Minute, Fix: 60 * time.Minute},
 		},
 		Workflow: Workflow{
-			DuplicatePolicy:       "hint",
+			DuplicatePolicy:       enum.DuplicateHint,
 			MaxFixAttempts:        3,
 			MaxReviewRounds:       3,
 			MaxVerifyRetries:      2,
@@ -130,7 +132,7 @@ func defaults() Config {
 			CIAbsentGrace:         5 * time.Minute,
 			DefaultProtectedPaths: []string{".github/workflows/**", ".github/actions/**"},
 		},
-		GitHub: GitHub{Auth: "gh"},
+		GitHub: GitHub{Auth: enum.AuthGH},
 	}
 }
 
@@ -159,7 +161,7 @@ func (c *Config) fill() {
 	c.DB.DSN = expandHome(c.DB.DSN)
 	for name, p := range c.Agents.Providers {
 		if p.Command == "" {
-			p.Command = p.Type
+			p.Command = string(p.Type) // the CLI is named after its type
 		}
 		c.Agents.Providers[name] = p
 	}
@@ -171,7 +173,7 @@ func (c *Config) fill() {
 			r.WorktreePath = filepath.Join(r.LocalPath, ".worktree")
 		}
 		if r.Clean == "" {
-			r.Clean = "none"
+			r.Clean = enum.CleanNone
 		}
 		if r.RetainDays == 0 {
 			r.RetainDays = 7
@@ -187,7 +189,7 @@ func (c *Config) validate() error {
 
 func (c *Config) validateCore() error {
 	var errs []error
-	if c.DB.Driver != "sqlite" {
+	if c.DB.Driver != enum.DriverSQLite {
 		errs = append(errs, fmt.Errorf("db.driver %q not supported", c.DB.Driver))
 	}
 	if _, ok := c.LLM.Providers[c.LLM.Use]; !ok {
@@ -199,14 +201,14 @@ func (c *Config) validateCore() error {
 		}
 	}
 	for name, p := range c.LLM.Providers {
-		if !slices.Contains([]string{"openai", "anthropic"}, p.Protocol) || p.BaseURL == "" || p.Model == "" {
+		if !slices.Contains([]enum.LLMProtocol{enum.ProtocolOpenAI, enum.ProtocolAnthropic}, p.Protocol) || p.BaseURL == "" || p.Model == "" {
 			errs = append(errs, fmt.Errorf("llm.providers.%s needs protocol openai|anthropic, base_url, model", name))
 		}
 	}
-	if c.GitHub.Auth != "gh" {
+	if c.GitHub.Auth != enum.AuthGH {
 		errs = append(errs, fmt.Errorf("github.auth %q not implemented", c.GitHub.Auth))
 	}
-	if c.Workflow.AdmissionLabel == "" || !slices.Contains([]string{"hint", "skip"}, c.Workflow.DuplicatePolicy) {
+	if c.Workflow.AdmissionLabel == "" || !slices.Contains([]enum.DuplicatePolicy{enum.DuplicateHint, enum.DuplicateSkip}, c.Workflow.DuplicatePolicy) {
 		errs = append(errs, errors.New("workflow.admission_label required, duplicate_policy must be hint|skip"))
 	}
 	f := c.Feishu
@@ -219,7 +221,7 @@ func (c *Config) validateCore() error {
 func (c *Config) validateAgents() error {
 	var errs []error
 	for name, p := range c.Agents.Providers {
-		if p.Type != "codex" && p.Type != "claude" {
+		if p.Type != enum.AgentCodex && p.Type != enum.AgentClaude {
 			errs = append(errs, fmt.Errorf("agents.providers.%s.type %q must be codex|claude", name, p.Type))
 		}
 	}
@@ -248,7 +250,7 @@ func (c *Config) validateRepos() error {
 		if _, err := os.Stat(filepath.Join(r.LocalPath, ".git")); err != nil {
 			errs = append(errs, fmt.Errorf("repository %s: local_path is not a git repository", r.GitHub))
 		}
-		if r.BaseBranch == "" || !slices.Contains([]string{"none", "immediate", "retain"}, r.Clean) || r.RetainDays < 1 {
+		if r.BaseBranch == "" || !slices.Contains([]enum.CleanPolicy{enum.CleanNone, enum.CleanImmediate, enum.CleanRetain}, r.Clean) || r.RetainDays < 1 {
 			errs = append(errs, fmt.Errorf("repository %s: base_branch required, clean none|immediate|retain, retain_days > 0", r.GitHub))
 		}
 	}

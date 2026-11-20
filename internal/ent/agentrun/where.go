@@ -82,8 +82,9 @@ func Role(v enum.AgentRole) predicate.AgentRun {
 }
 
 // Agent applies equality check predicate on the "agent" field. It's identical to AgentEQ.
-func Agent(v string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldEQ(FieldAgent, v))
+func Agent(v enum.AgentType) predicate.AgentRun {
+	vc := string(v)
+	return predicate.AgentRun(sql.FieldEQ(FieldAgent, vc))
 }
 
 // Status applies equality check predicate on the "status" field. It's identical to StatusEQ.
@@ -337,68 +338,87 @@ func RoleContainsFold(v enum.AgentRole) predicate.AgentRun {
 }
 
 // AgentEQ applies the EQ predicate on the "agent" field.
-func AgentEQ(v string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldEQ(FieldAgent, v))
+func AgentEQ(v enum.AgentType) predicate.AgentRun {
+	vc := string(v)
+	return predicate.AgentRun(sql.FieldEQ(FieldAgent, vc))
 }
 
 // AgentNEQ applies the NEQ predicate on the "agent" field.
-func AgentNEQ(v string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldNEQ(FieldAgent, v))
+func AgentNEQ(v enum.AgentType) predicate.AgentRun {
+	vc := string(v)
+	return predicate.AgentRun(sql.FieldNEQ(FieldAgent, vc))
 }
 
 // AgentIn applies the In predicate on the "agent" field.
-func AgentIn(vs ...string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldIn(FieldAgent, vs...))
+func AgentIn(vs ...enum.AgentType) predicate.AgentRun {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.AgentRun(sql.FieldIn(FieldAgent, v...))
 }
 
 // AgentNotIn applies the NotIn predicate on the "agent" field.
-func AgentNotIn(vs ...string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldNotIn(FieldAgent, vs...))
+func AgentNotIn(vs ...enum.AgentType) predicate.AgentRun {
+	v := make([]any, len(vs))
+	for i := range v {
+		v[i] = string(vs[i])
+	}
+	return predicate.AgentRun(sql.FieldNotIn(FieldAgent, v...))
 }
 
 // AgentGT applies the GT predicate on the "agent" field.
-func AgentGT(v string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldGT(FieldAgent, v))
+func AgentGT(v enum.AgentType) predicate.AgentRun {
+	vc := string(v)
+	return predicate.AgentRun(sql.FieldGT(FieldAgent, vc))
 }
 
 // AgentGTE applies the GTE predicate on the "agent" field.
-func AgentGTE(v string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldGTE(FieldAgent, v))
+func AgentGTE(v enum.AgentType) predicate.AgentRun {
+	vc := string(v)
+	return predicate.AgentRun(sql.FieldGTE(FieldAgent, vc))
 }
 
 // AgentLT applies the LT predicate on the "agent" field.
-func AgentLT(v string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldLT(FieldAgent, v))
+func AgentLT(v enum.AgentType) predicate.AgentRun {
+	vc := string(v)
+	return predicate.AgentRun(sql.FieldLT(FieldAgent, vc))
 }
 
 // AgentLTE applies the LTE predicate on the "agent" field.
-func AgentLTE(v string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldLTE(FieldAgent, v))
+func AgentLTE(v enum.AgentType) predicate.AgentRun {
+	vc := string(v)
+	return predicate.AgentRun(sql.FieldLTE(FieldAgent, vc))
 }
 
 // AgentContains applies the Contains predicate on the "agent" field.
-func AgentContains(v string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldContains(FieldAgent, v))
+func AgentContains(v enum.AgentType) predicate.AgentRun {
+	vc := string(v)
+	return predicate.AgentRun(sql.FieldContains(FieldAgent, vc))
 }
 
 // AgentHasPrefix applies the HasPrefix predicate on the "agent" field.
-func AgentHasPrefix(v string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldHasPrefix(FieldAgent, v))
+func AgentHasPrefix(v enum.AgentType) predicate.AgentRun {
+	vc := string(v)
+	return predicate.AgentRun(sql.FieldHasPrefix(FieldAgent, vc))
 }
 
 // AgentHasSuffix applies the HasSuffix predicate on the "agent" field.
-func AgentHasSuffix(v string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldHasSuffix(FieldAgent, v))
+func AgentHasSuffix(v enum.AgentType) predicate.AgentRun {
+	vc := string(v)
+	return predicate.AgentRun(sql.FieldHasSuffix(FieldAgent, vc))
 }
 
 // AgentEqualFold applies the EqualFold predicate on the "agent" field.
-func AgentEqualFold(v string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldEqualFold(FieldAgent, v))
+func AgentEqualFold(v enum.AgentType) predicate.AgentRun {
+	vc := string(v)
+	return predicate.AgentRun(sql.FieldEqualFold(FieldAgent, vc))
 }
 
 // AgentContainsFold applies the ContainsFold predicate on the "agent" field.
-func AgentContainsFold(v string) predicate.AgentRun {
-	return predicate.AgentRun(sql.FieldContainsFold(FieldAgent, v))
+func AgentContainsFold(v enum.AgentType) predicate.AgentRun {
+	vc := string(v)
+	return predicate.AgentRun(sql.FieldContainsFold(FieldAgent, vc))
 }
 
 // StatusEQ applies the EQ predicate on the "status" field.
