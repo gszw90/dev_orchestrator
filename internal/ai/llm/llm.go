@@ -67,7 +67,11 @@ func (c *Client) Complete(ctx context.Context, system, user string, parse func([
 		}
 		for attempt := range c.cfg.MaxRetries + 1 {
 			if attempt > 0 {
-				time.Sleep(c.backoff * time.Duration(attempt))
+				select {
+				case <-ctx.Done():
+					return ctx.Err()
+				case <-time.After(c.backoff * time.Duration(attempt)):
+				}
 			}
 			if lastErr = c.try(ctx, name, system, user, parse, record); lastErr == nil {
 				return nil

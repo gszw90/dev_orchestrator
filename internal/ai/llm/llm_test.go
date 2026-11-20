@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"dev_orchestrator/internal/config"
 )
@@ -124,5 +125,17 @@ func TestAllFail(t *testing.T) {
 func TestNewRejectsUnknownProtocol(t *testing.T) {
 	if _, err := New(config.LLM{Providers: map[string]config.Provider{"a": {Protocol: "gemini"}}}); err == nil {
 		t.Fatal("want error")
+	}
+}
+
+// Cancelling ctx during the retry backoff must stop at once instead of sleeping and calling again.
+func TestCancelStopsRetryBackoff(t *testing.T) {
+	srv := openAIServer(t, "500")
+	c, calls := client(t, "a", "", map[string]config.Provider{"a": {Protocol: "openai", BaseURL: srv.URL, APIKey: "k", Model: "m"}})
+	c.backoff = time.Hour
+	ctx, cancel := context.WithCancel(context.Background())
+	err := c.Complete(ctx, "sys", "user", parseAnswer(&answer{}), func(call Call) { record(calls)(call); cancel() })
+	if !errors.Is(err, context.Canceled) || len(*calls) != 1 {
+		t.Fatalf("err = %v, calls = %d; want context.Canceled after 1 call", err, len(*calls))
 	}
 }
