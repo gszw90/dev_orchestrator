@@ -14,6 +14,7 @@ import (
 	entsql "entgo.io/ent/dialect/sql"
 	_ "modernc.org/sqlite"
 
+	"dev_orchestrator/internal/config"
 	"dev_orchestrator/internal/ent"
 	_ "dev_orchestrator/internal/ent/runtime" // registers schema defaults, hooks and interceptors
 )
@@ -28,8 +29,32 @@ var (
 // Repo wraps the ent client.
 type Repo struct{ db *ent.Client }
 
-// Open opens the SQLite file at path and applies the schema.
-func Open(ctx context.Context, path string) (*Repo, error) {
+// Open connects to the database of cfg.Driver and applies the schema.
+func Open(ctx context.Context, cfg config.DB) (*Repo, error) {
+	drv, err := driver(cfg)
+	if err != nil {
+		return nil, err
+	}
+	client := ent.NewClient(ent.Driver(drv))
+	if err := client.Schema.Create(ctx); err != nil {
+		client.Close()
+		return nil, fmt.Errorf("migrate db: %w", err)
+	}
+	return &Repo{db: client}, nil
+}
+
+// driver opens the ent driver for cfg.Driver. Adding mysql or postgres means a case here
+// with its sql driver import and connection settings; config validation must accept it too.
+func driver(cfg config.DB) (*entsql.Driver, error) {
+	switch cfg.Driver {
+	case "sqlite":
+		return openSQLite(cfg.DSN)
+	}
+	return nil, fmt.Errorf("db driver %q not supported", cfg.Driver)
+}
+
+// openSQLite opens the SQLite file at path, creating its directory.
+func openSQLite(path string) (*entsql.Driver, error) {
 	if err := os.MkdirAll(filepath.Dir(path), 0o700); err != nil {
 		return nil, fmt.Errorf("create data dir: %w", err)
 	}
@@ -40,12 +65,7 @@ func Open(ctx context.Context, path string) (*Repo, error) {
 	}
 	// One connection serializes writers; SQLite cannot upgrade concurrent read txs to writes safely.
 	db.SetMaxOpenConns(1)
-	client := ent.NewClient(ent.Driver(entsql.OpenDB(dialect.SQLite, db)))
-	if err := client.Schema.Create(ctx); err != nil {
-		client.Close()
-		return nil, fmt.Errorf("migrate db: %w", err)
-	}
-	return &Repo{db: client}, nil
+	return entsql.OpenDB(dialect.SQLite, db), nil
 }
 
 // Close closes the database.

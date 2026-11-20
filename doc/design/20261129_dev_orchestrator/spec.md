@@ -14,7 +14,7 @@ dev_orchestrator/
     ├── biz/                    # 业务：状态、迁移、调度器、各步骤、卡片动作、Issue 同步、清理
     ├── dto/                    # 业务数据与 AI 结构化结果（§6.2–6.4）及校验，按模块分文件：task、issue、approval、agent、review、llm、event、outbox
     ├── enum/                   # ent model 与 dto 共用的枚举，文件名与 dto 同名对应
-    ├── repo/                   # 唯一访问数据库的层：打开 SQLite、ent 自动迁移、事务、ent → dto 转换（copier，按同名字段）
+    ├── repo/                   # 唯一访问数据库的层：按 db.driver 打开数据库（本期 sqlite）、ent 自动迁移、事务、ent → dto 转换（copier，按同名字段）
     ├── ent/                    # ent 生成代码（model）；表定义在 ent/schema/*.go（go generate）
     ├── ai/
     │   ├── agent/              # codex / claude CLI 执行、环境清洗、额度识别
@@ -95,7 +95,7 @@ feishu:
 
 | 配置 | 默认值 | 说明 |
 |---|---|---|
-| `db.driver` | `sqlite` | 本期仅 `sqlite`（`modernc.org/sqlite`）；后期可扩展 `mysql` / `pgsql`，届时需各自的迁移脚本（§9 为 SQLite 方言） |
+| `db.driver` | `sqlite` | 本期仅 `sqlite`（`modernc.org/sqlite`）；后期可扩展 `mysql` / `pgsql`：在 `repo.Open` 的 driver 分支加对应驱动与连接设置、放开配置校验，并准备各自的迁移脚本（§9 为 SQLite 方言） |
 | `db.dsn` | `~/.local/share/dev_orchestrator/do.sql` | 数据库文件；其所在目录同时存放锁文件 `lock` 与 Agent 日志 `logs/`（下文称数据目录） |
 | `llm.use` | 必填 | 必须是 `providers` 中的键 |
 | `llm.fallback` | 空 | 可选；不能等于 `use` |

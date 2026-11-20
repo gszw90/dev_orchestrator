@@ -199,7 +199,7 @@ func newHarness(t *testing.T) *harness {
 			MaxVerifyRetries: 2, TestTimeout: 10 * time.Second, CIPollInterval: time.Minute, CIAbsentGrace: 5 * time.Minute},
 		Feishu: config.Feishu{AppID: "a", AppSecret: "secret-xyz", ChatID: "oc_1", OwnerOpenID: owner},
 	}
-	db, err := repo.Open(ctx, cfg.DB.DSN)
+	db, err := repo.Open(ctx, cfg.DB)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -44,7 +44,7 @@ func run(ctx context.Context, path string) error {
 		return err
 	}
 	defer unlock()
-	db, err := repo.Open(ctx, cfg.DB.DSN)
+	db, err := repo.Open(ctx, cfg.DB)
 	if err != nil {
 		return err
 	}

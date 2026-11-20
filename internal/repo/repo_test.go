@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"dev_orchestrator/internal/config"
 	"dev_orchestrator/internal/dto"
 	"dev_orchestrator/internal/ent"
 	"dev_orchestrator/internal/ent/schema"
@@ -20,8 +21,7 @@ func open(t *testing.T) *ent.Client {
 
 func openRepo(t *testing.T) *Repo {
 	t.Helper()
-	path := filepath.Join(t.TempDir(), "do.sql")
-	db, err := Open(context.Background(), path)
+	db, err := Open(context.Background(), sqlite(t))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -29,14 +29,25 @@ func openRepo(t *testing.T) *Repo {
 	return db
 }
 
+func sqlite(t *testing.T) config.DB {
+	return config.DB{Driver: "sqlite", DSN: filepath.Join(t.TempDir(), "do.sql")}
+}
+
 func TestOpenIsIdempotent(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "do.sql")
+	cfg := sqlite(t)
 	for range 2 {
-		db, err := Open(context.Background(), path)
+		db, err := Open(context.Background(), cfg)
 		if err != nil {
 			t.Fatal(err)
 		}
 		db.Close()
+	}
+}
+
+// A driver without a case in Open must fail at startup instead of opening the wrong database.
+func TestOpenRejectsUnknownDriver(t *testing.T) {
+	if _, err := Open(context.Background(), config.DB{Driver: "mysql", DSN: "u@/do"}); err == nil {
+		t.Fatal("want error for unsupported driver")
 	}
 }
 
