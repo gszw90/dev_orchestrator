@@ -33,9 +33,9 @@ type LLMRequest struct {
 	// Model holds the value of the "model" field.
 	Model string `json:"model,omitempty"`
 	// InputTokens holds the value of the "input_tokens" field.
-	InputTokens *int `json:"input_tokens,omitempty"`
+	InputTokens int `json:"input_tokens,omitempty"`
 	// OutputTokens holds the value of the "output_tokens" field.
-	OutputTokens *int `json:"output_tokens,omitempty"`
+	OutputTokens int `json:"output_tokens,omitempty"`
 	// LatencyMs holds the value of the "latency_ms" field.
 	LatencyMs int64 `json:"latency_ms,omitempty"`
 	// Status holds the value of the "status" field.
@@ -126,15 +126,13 @@ func (_m *LLMRequest) assignValues(columns []string, values []any) error {
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field input_tokens", values[i])
 			} else if value.Valid {
-				_m.InputTokens = new(int)
-				*_m.InputTokens = int(value.Int64)
+				_m.InputTokens = int(value.Int64)
 			}
 		case llmrequest.FieldOutputTokens:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
 				return fmt.Errorf("unexpected type %T for field output_tokens", values[i])
 			} else if value.Valid {
-				_m.OutputTokens = new(int)
-				*_m.OutputTokens = int(value.Int64)
+				_m.OutputTokens = int(value.Int64)
 			}
 		case llmrequest.FieldLatencyMs:
 			if value, ok := values[i].(*sql.NullInt64); !ok {
@@ -213,15 +211,11 @@ func (_m *LLMRequest) String() string {
 	builder.WriteString("model=")
 	builder.WriteString(_m.Model)
 	builder.WriteString(", ")
-	if v := _m.InputTokens; v != nil {
-		builder.WriteString("input_tokens=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
+	builder.WriteString("input_tokens=")
+	builder.WriteString(fmt.Sprintf("%v", _m.InputTokens))
 	builder.WriteString(", ")
-	if v := _m.OutputTokens; v != nil {
-		builder.WriteString("output_tokens=")
-		builder.WriteString(fmt.Sprintf("%v", *v))
-	}
+	builder.WriteString("output_tokens=")
+	builder.WriteString(fmt.Sprintf("%v", _m.OutputTokens))
 	builder.WriteString(", ")
 	builder.WriteString("latency_ms=")
 	builder.WriteString(fmt.Sprintf("%v", _m.LatencyMs))

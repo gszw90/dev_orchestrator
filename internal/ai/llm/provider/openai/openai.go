@@ -40,5 +40,5 @@ func (a *Adapter) Send(ctx context.Context, req provider.Request) (provider.Resp
 		return provider.Response{}, errors.New("openai: empty choices")
 	}
 	return provider.Response{Text: resp.Choices[0].Message.Content,
-		InputTokens: new(int(resp.Usage.PromptTokens)), OutputTokens: new(int(resp.Usage.CompletionTokens))}, nil
+		InputTokens: int(resp.Usage.PromptTokens), OutputTokens: int(resp.Usage.CompletionTokens)}, nil
 }

@@ -18,6 +18,6 @@ type Request struct {
 // Response is the model's text and token usage.
 type Response struct {
 	Text         string
-	InputTokens  *int
-	OutputTokens *int
+	InputTokens  int
+	OutputTokens int
 }

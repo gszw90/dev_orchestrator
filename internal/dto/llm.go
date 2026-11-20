@@ -8,8 +8,8 @@ type LLMRequest struct {
 	Purpose      string
 	Provider     string
 	Model        string
-	InputTokens  *int
-	OutputTokens *int
+	InputTokens  int
+	OutputTokens int
 	LatencyMs    int64
 	Status       enum.LLMStatus
 	Error        string

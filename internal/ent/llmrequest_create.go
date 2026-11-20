@@ -299,11 +299,11 @@ func (_c *LLMRequestCreate) createSpec() (*LLMRequest, *sqlgraph.CreateSpec) {
 	}
 	if value, ok := _c.mutation.InputTokens(); ok {
 		_spec.SetField(llmrequest.FieldInputTokens, field.TypeInt, value)
-		_node.InputTokens = &value
+		_node.InputTokens = value
 	}
 	if value, ok := _c.mutation.OutputTokens(); ok {
 		_spec.SetField(llmrequest.FieldOutputTokens, field.TypeInt, value)
-		_node.OutputTokens = &value
+		_node.OutputTokens = value
 	}
 	if value, ok := _c.mutation.LatencyMs(); ok {
 		_spec.SetField(llmrequest.FieldLatencyMs, field.TypeInt64, value)

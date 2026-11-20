@@ -162,8 +162,8 @@ func (r *Repo) LatestAgentRun(ctx context.Context, taskID int, status enum.RunSt
 // CreateLLMRequest records one LLM call.
 func (r *Repo) CreateLLMRequest(ctx context.Context, q dto.LLMRequest) error {
 	return r.client(ctx).LLMRequest.Create().SetNillableTaskID(nilIfZero(q.TaskID)).SetPurpose(q.Purpose).
-		SetProvider(q.Provider).SetModel(q.Model).SetNillableInputTokens(q.InputTokens).
-		SetNillableOutputTokens(q.OutputTokens).SetLatencyMs(q.LatencyMs).SetStatus(q.Status).SetError(q.Error).Exec(ctx)
+		SetProvider(q.Provider).SetModel(q.Model).SetInputTokens(q.InputTokens).
+		SetOutputTokens(q.OutputTokens).SetLatencyMs(q.LatencyMs).SetStatus(q.Status).SetError(q.Error).Exec(ctx)
 }
 
 // CreateEvent records an audit event; ErrDuplicate means its SourceID was already recorded.

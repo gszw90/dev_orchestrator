@@ -38,7 +38,7 @@ func (a *Adapter) Send(ctx context.Context, req provider.Request) (provider.Resp
 	for _, b := range resp.Content {
 		if b.Type == "text" {
 			return provider.Response{Text: b.Text,
-				InputTokens: new(int(resp.Usage.InputTokens)), OutputTokens: new(int(resp.Usage.OutputTokens))}, nil
+				InputTokens: int(resp.Usage.InputTokens), OutputTokens: int(resp.Usage.OutputTokens)}, nil
 		}
 	}
 	return provider.Response{}, errors.New("anthropic: no text content")

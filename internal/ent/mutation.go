@@ -4450,7 +4450,7 @@ func (m *LLMRequestMutation) InputTokens() (r int, exists bool) {
 // OldInputTokens returns the old "input_tokens" field's value of the LLMRequest entity.
 // If the LLMRequest object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LLMRequestMutation) OldInputTokens(ctx context.Context) (v *int, err error) {
+func (m *LLMRequestMutation) OldInputTokens(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldInputTokens is only allowed on UpdateOne operations")
 	}
@@ -4520,7 +4520,7 @@ func (m *LLMRequestMutation) OutputTokens() (r int, exists bool) {
 // OldOutputTokens returns the old "output_tokens" field's value of the LLMRequest entity.
 // If the LLMRequest object wasn't provided to the builder, the object is fetched from the database.
 // An error is returned if the mutation operation is not UpdateOne, or the database query fails.
-func (m *LLMRequestMutation) OldOutputTokens(ctx context.Context) (v *int, err error) {
+func (m *LLMRequestMutation) OldOutputTokens(ctx context.Context) (v int, err error) {
 	if !m.op.Is(OpUpdateOne) {
 		return v, errors.New("OldOutputTokens is only allowed on UpdateOne operations")
 	}

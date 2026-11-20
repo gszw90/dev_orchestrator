@@ -88,7 +88,7 @@ func TestRetriesInvalidOutputThenSucceeds(t *testing.T) {
 	if got := string((*calls)[0].Status) + "," + string((*calls)[1].Status); got != "invalid_output,ok" {
 		t.Fatalf("statuses = %s", got)
 	}
-	if *(*calls)[1].InputTokens != 3 {
+	if (*calls)[1].InputTokens != 3 {
 		t.Fatal("usage not recorded")
 	}
 }

@@ -19,8 +19,8 @@ import (
 type Call struct {
 	Provider     string
 	Model        string
-	InputTokens  *int
-	OutputTokens *int
+	InputTokens  int
+	OutputTokens int
 	Latency      time.Duration
 	Status       enum.LLMStatus
 	Err          string
