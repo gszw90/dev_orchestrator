@@ -8,7 +8,7 @@ type Approval struct {
 	Action         enum.Action
 	OperatorOpenID string
 	TaskRev        int
-	ReqVersion     *int
+	ReqVersion     int // 0 when no requirement was approved yet
 	HeadSha        string
 	Input          string
 }

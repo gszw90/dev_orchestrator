@@ -75,7 +75,7 @@ func taskHeader(t *dto.Task, is *dto.Issue) string {
 }
 
 func prURL(t *dto.Task) string {
-	return fmt.Sprintf("https://github.com/%s/pull/%d", t.Repo, deref(t.PrNumber))
+	return fmt.Sprintf("https://github.com/%s/pull/%d", t.Repo, t.PrNumber)
 }
 
 func bullets(items []string) string {
@@ -119,8 +119,8 @@ func withSubmit(button map[string]any) map[string]any {
 func reviewCard(t *dto.Task, head string, rv *dto.Review, maxFix int) map[string]any {
 	var b strings.Builder
 	b.WriteString(head)
-	if t.PrNumber != nil {
-		fmt.Fprintf(&b, "\nPR：[#%d](%s)", *t.PrNumber, prURL(t))
+	if t.PrNumber != 0 {
+		fmt.Fprintf(&b, "\nPR：[#%d](%s)", t.PrNumber, prURL(t))
 	}
 	fmt.Fprintf(&b, "\nReview 轮次：%d　修复次数：%d/%d", t.ReviewRounds, t.FixCount, maxFix)
 	if t.State == enum.TaskAwaitingDecision {

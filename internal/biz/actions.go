@@ -116,7 +116,7 @@ func (e *Engine) validate(t *dto.Task, v CardAction, feedback string) error {
 		if t.WorktreePath == "" {
 			return refusal("还没有可修复或审核的代码")
 		}
-		if v.Action == enum.ActReReview && t.PrNumber == nil {
+		if v.Action == enum.ActReReview && t.PrNumber == 0 {
 			return refusal("还没有 PR，无法审核")
 		}
 	}

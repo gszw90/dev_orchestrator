@@ -135,10 +135,10 @@ func (e *Engine) writeInput(ctx context.Context, t *dto.Task) (writeData, error)
 }
 
 func (e *Engine) approvedRequirement(ctx context.Context, t *dto.Task) (*dto.Requirement, error) {
-	if t.ApprovedReqVersion == nil {
+	if t.ApprovedReqVersion == 0 {
 		return nil, fmt.Errorf("task %d has no approved requirement", t.ID)
 	}
-	return e.db.Requirement(ctx, t.ID, *t.ApprovedReqVersion)
+	return e.db.Requirement(ctx, t.ID, t.ApprovedReqVersion)
 }
 
 func (e *Engine) protected(t *dto.Task) []string {
@@ -171,7 +171,7 @@ func (e *Engine) runAgent(ctx context.Context, t *dto.Task, role enum.AgentRole,
 	case runErr != nil:
 		run.Status = enum.RunFailed
 	default:
-		run.Status, run.Result = enum.RunSucceeded, new(string(res.Output))
+		run.Status, run.Result = enum.RunSucceeded, string(res.Output)
 	}
 	// Record with a fresh context: the step context may already be cancelled.
 	if err := e.db.FinishAgentRun(context.WithoutCancel(ctx), run); err != nil {
@@ -201,11 +201,11 @@ func errText(err error) string {
 // lastSummary is the latest successful development/fix agent summary, for the PR body.
 func (e *Engine) lastSummary(ctx context.Context, t *dto.Task) string {
 	run, err := e.db.LatestAgentRun(ctx, t.ID, enum.RunSucceeded, enum.RoleDevelopment, enum.RoleFix)
-	if err != nil || run.Result == nil {
+	if err != nil || run.Result == "" {
 		return ""
 	}
 	var res dto.AgentResult
-	if err := json.Unmarshal([]byte(*run.Result), &res); err != nil {
+	if err := json.Unmarshal([]byte(run.Result), &res); err != nil {
 		return ""
 	}
 	return res.Summary

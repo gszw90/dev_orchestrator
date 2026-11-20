@@ -106,7 +106,7 @@ func (r *Repo) LatestApproval(ctx context.Context, taskID int, action enum.Actio
 // CreateApproval records an accepted card action.
 func (r *Repo) CreateApproval(ctx context.Context, a dto.Approval) error {
 	return r.client(ctx).Approval.Create().SetTaskID(a.TaskID).SetAction(a.Action).
-		SetOperatorOpenID(a.OperatorOpenID).SetTaskRev(a.TaskRev).SetNillableReqVersion(a.ReqVersion).
+		SetOperatorOpenID(a.OperatorOpenID).SetTaskRev(a.TaskRev).SetNillableReqVersion(nilIfZero(a.ReqVersion)).
 		SetHeadSha(a.HeadSha).SetInput(a.Input).Exec(ctx)
 }
 
@@ -143,7 +143,7 @@ func (r *Repo) CreateAgentRun(ctx context.Context, a dto.AgentRun) (int, error) 
 // FinishAgentRun stores the outcome of agent run a.ID.
 func (r *Repo) FinishAgentRun(ctx context.Context, a dto.AgentRun) error {
 	return r.client(ctx).AgentRun.UpdateOneID(a.ID).SetStatus(a.Status).SetError(a.Error).
-		SetNillableResult(a.Result).SetLogPath(a.LogPath).SetNillableFinishedAt(a.FinishedAt).Exec(ctx)
+		SetNillableResult(nilIfZero(a.Result)).SetLogPath(a.LogPath).SetNillableFinishedAt(a.FinishedAt).Exec(ctx)
 }
 
 // LatestAgentRun loads the newest run of a task in roles, with status when it is not "".

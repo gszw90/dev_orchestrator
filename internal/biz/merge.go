@@ -106,7 +106,7 @@ func (e *Engine) reviewInput(ctx context.Context, t *dto.Task) (reviewData, erro
 
 // watchHead invalidates the merge approval wait when the PR head moves or the PR is closed.
 func (e *Engine) watchHead(ctx context.Context, t *dto.Task) error {
-	pr, err := e.gh.GetPR(ctx, t.Repo, deref(t.PrNumber))
+	pr, err := e.gh.GetPR(ctx, t.Repo, t.PrNumber)
 	if err != nil {
 		return err
 	}
@@ -123,7 +123,7 @@ func (e *Engine) watchHead(ctx context.Context, t *dto.Task) error {
 }
 
 func (e *Engine) merge(ctx context.Context, t *dto.Task) error {
-	pr, err := e.gh.GetPR(ctx, t.Repo, deref(t.PrNumber))
+	pr, err := e.gh.GetPR(ctx, t.Repo, t.PrNumber)
 	if err != nil {
 		return err
 	}
@@ -151,7 +151,7 @@ func (e *Engine) merge(ctx context.Context, t *dto.Task) error {
 			return err
 		}
 	}
-	sha, err := e.gh.SquashMerge(ctx, t.Repo, deref(t.PrNumber), t.HeadSha)
+	sha, err := e.gh.SquashMerge(ctx, t.Repo, t.PrNumber, t.HeadSha)
 	switch github.StatusCode(err) {
 	case 0:
 	case http.StatusConflict:
@@ -182,7 +182,7 @@ func (e *Engine) mergeBlocker(ctx context.Context, t *dto.Task) (string, error) 
 		return "", err
 	}
 	switch {
-	case t.ApprovedReqVersion == nil || rv.ReqVersion != *t.ApprovedReqVersion:
+	case rv.ReqVersion != t.ApprovedReqVersion:
 		return "Review 针对的不是已批准的需求版本", nil
 	case rv.Verdict != enum.VerdictPass || rv.BlockingCount > 0:
 		return "最新 Review 未通过", nil
@@ -210,7 +210,7 @@ func (e *Engine) close(ctx context.Context, t *dto.Task) error {
 		}
 	}
 	return e.db.Tx(ctx, func(ctx context.Context) error {
-		if err := e.comment(ctx, t, "merged", fmt.Sprintf("已合并 PR #%d。", deref(t.PrNumber))); err != nil {
+		if err := e.comment(ctx, t, "merged", fmt.Sprintf("已合并 PR #%d。", t.PrNumber)); err != nil {
 			return err
 		}
 		return e.move(ctx, t, enum.TaskCompleted, nil)
@@ -219,10 +219,10 @@ func (e *Engine) close(ctx context.Context, t *dto.Task) error {
 
 // watchManual waits until the owner merges or closes the PR by hand.
 func (e *Engine) watchManual(ctx context.Context, t *dto.Task) error {
-	if t.PrNumber == nil {
+	if t.PrNumber == 0 {
 		return e.move(ctx, t, enum.TaskCompleted, nil)
 	}
-	pr, err := e.gh.GetPR(ctx, t.Repo, *t.PrNumber)
+	pr, err := e.gh.GetPR(ctx, t.Repo, t.PrNumber)
 	if err != nil {
 		return err
 	}

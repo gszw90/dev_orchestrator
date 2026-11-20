@@ -15,7 +15,7 @@ type AgentRun struct {
 	Role       enum.AgentRole
 	Agent      enum.AgentType
 	Status     enum.RunStatus
-	Result     *string // AgentResult or ReviewResult JSON depending on Role
+	Result     string // AgentResult or ReviewResult JSON depending on Role; "" when there is none
 	LogPath    string
 	Error      string
 	StartedAt  time.Time

@@ -85,7 +85,7 @@ func (e *Engine) notify(ctx context.Context, t *dto.Task) error {
 	case enum.TaskQuotaPaused:
 		return e.card(ctx, t, simpleCard("Agent 额度用尽，任务暂停", "orange", head+"\n暂停步骤："+string(t.ResumeState), action(t, enum.ActContinue)))
 	case enum.TaskCompleted:
-		msg := fmt.Sprintf("%s#%d 已完成：PR #%d 已合并。", t.Repo, t.IssueNumber, deref(t.PrNumber))
+		msg := fmt.Sprintf("%s#%d 已完成：PR #%d 已合并。", t.Repo, t.IssueNumber, t.PrNumber)
 		if t.MergeSha == "" {
 			msg = fmt.Sprintf("%s#%d 的 PR 已被人工处理，任务结束。", t.Repo, t.IssueNumber)
 		}
@@ -158,11 +158,4 @@ func clip(s string) string {
 		return string(r[:errorSummary]) + "…"
 	}
 	return s
-}
-
-func deref(p *int) int {
-	if p == nil {
-		return 0
-	}
-	return *p
 }

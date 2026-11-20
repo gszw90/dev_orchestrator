@@ -19,11 +19,11 @@ type Task struct {
 	LastError          string
 	ResumeState        enum.TaskState
 	WaitReason         enum.WaitReason
-	ApprovedReqVersion *int
+	ApprovedReqVersion int // 0 until a requirement is approved
 	Branch             string
 	WorktreePath       string
 	LastWriter         enum.AgentRole
-	PrNumber           *int
+	PrNumber           int // 0 until the PR is opened
 	HeadSha            string
 	PushedAt           *time.Time
 	VerifyRetries      int

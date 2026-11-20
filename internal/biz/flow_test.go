@@ -266,7 +266,7 @@ func TestHappyPathFromIssueToMerge(t *testing.T) {
 	}
 	h.drain()
 	tk = h.expect(enum.TaskAwaitingMerge)
-	if tk.PrNumber == nil || tk.HeadSha != h.gh.branchSHA("ai/issue-1") {
+	if tk.PrNumber == 0 || tk.HeadSha != h.gh.branchSHA("ai/issue-1") {
 		t.Fatalf("pr/head not recorded: %+v", tk)
 	}
 

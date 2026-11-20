@@ -31,7 +31,7 @@ type Config struct {
 
 type DB struct {
 	Driver enum.DBDriver `yaml:"driver"`
-	DSN    string `yaml:"dsn"`
+	DSN    string        `yaml:"dsn"`
 }
 
 type LLM struct {
@@ -44,9 +44,9 @@ type LLM struct {
 
 type Provider struct {
 	Protocol enum.LLMProtocol `yaml:"protocol"`
-	BaseURL  string `yaml:"base_url"`
-	APIKey   string `yaml:"api_key"`
-	Model    string `yaml:"model"`
+	BaseURL  string           `yaml:"base_url"`
+	APIKey   string           `yaml:"api_key"`
+	Model    string           `yaml:"model"`
 }
 
 type Agents struct {
@@ -58,7 +58,7 @@ type Agents struct {
 
 type AgentProvider struct {
 	Type    enum.AgentType `yaml:"type"`
-	Command string `yaml:"command"`
+	Command string         `yaml:"command"`
 }
 
 // Roles maps each agent role to a key of Agents.Providers.
@@ -75,28 +75,28 @@ type Timeouts struct {
 }
 
 type Repo struct {
-	GitHub         string   `yaml:"github"`
-	LocalPath      string   `yaml:"local_path"`
-	WorktreePath   string   `yaml:"worktree_path"`
+	GitHub         string           `yaml:"github"`
+	LocalPath      string           `yaml:"local_path"`
+	WorktreePath   string           `yaml:"worktree_path"`
 	Clean          enum.CleanPolicy `yaml:"clean"`
-	RetainDays     int      `yaml:"retain_days"`
-	BaseBranch     string   `yaml:"base_branch"`
-	TestCommand    string   `yaml:"test_command"`
-	ProtectedPaths []string `yaml:"protected_paths"`
+	RetainDays     int              `yaml:"retain_days"`
+	BaseBranch     string           `yaml:"base_branch"`
+	TestCommand    string           `yaml:"test_command"`
+	ProtectedPaths []string         `yaml:"protected_paths"`
 }
 
 type Workflow struct {
-	AdmissionLabel        string        `yaml:"admission_label"`
+	AdmissionLabel        string               `yaml:"admission_label"`
 	DuplicatePolicy       enum.DuplicatePolicy `yaml:"duplicate_policy"`
-	AutoFix               bool          `yaml:"auto_fix"`
-	MaxFixAttempts        int           `yaml:"max_fix_attempts"`
-	MaxReviewRounds       int           `yaml:"max_review_rounds"`
-	MaxVerifyRetries      int           `yaml:"max_verify_retries"`
-	TestTimeout           time.Duration `yaml:"test_timeout"`
-	IssuePollInterval     time.Duration `yaml:"issue_poll_interval"`
-	CIPollInterval        time.Duration `yaml:"ci_poll_interval"`
-	CIAbsentGrace         time.Duration `yaml:"ci_absent_grace"`
-	DefaultProtectedPaths []string      `yaml:"default_protected_paths"`
+	AutoFix               bool                 `yaml:"auto_fix"`
+	MaxFixAttempts        int                  `yaml:"max_fix_attempts"`
+	MaxReviewRounds       int                  `yaml:"max_review_rounds"`
+	MaxVerifyRetries      int                  `yaml:"max_verify_retries"`
+	TestTimeout           time.Duration        `yaml:"test_timeout"`
+	IssuePollInterval     time.Duration        `yaml:"issue_poll_interval"`
+	CIPollInterval        time.Duration        `yaml:"ci_poll_interval"`
+	CIAbsentGrace         time.Duration        `yaml:"ci_absent_grace"`
+	DefaultProtectedPaths []string             `yaml:"default_protected_paths"`
 }
 
 type GitHub struct {
