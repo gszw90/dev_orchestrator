@@ -139,3 +139,30 @@ func TestCancelStopsRetryBackoff(t *testing.T) {
 		t.Fatalf("err = %v, calls = %d; want context.Canceled after 1 call", err, len(*calls))
 	}
 }
+
+// A retry after invalid output must tell the model what was wrong, or it repeats the same answer.
+func TestRetryAfterInvalidOutputCarriesTheError(t *testing.T) {
+	var users []string
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var body struct {
+			Messages []struct{ Role, Content string }
+		}
+		json.NewDecoder(r.Body).Decode(&body)
+		users = append(users, body.Messages[len(body.Messages)-1].Content)
+		reply := `{"ok":false}`
+		if len(users) > 1 {
+			reply = `{"ok":true}`
+		}
+		w.Header().Set("Content-Type", "application/json")
+		json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": map[string]any{"content": reply}}}})
+	}))
+	t.Cleanup(srv.Close)
+	c, calls := client(t, "a", "", map[string]config.Provider{"a": {Protocol: "openai", BaseURL: srv.URL, APIKey: "k", Model: "m"}})
+	var out answer
+	if err := c.Complete(context.Background(), "sys", "user", parseAnswer(&out), record(calls)); err != nil {
+		t.Fatal(err)
+	}
+	if len(users) != 2 || users[0] != "user" || !strings.HasPrefix(users[1], "user") || !strings.Contains(users[1], "not ok") {
+		t.Fatalf("user messages = %q", users)
+	}
+}

@@ -121,9 +121,15 @@ type harness struct {
 	db      *repo.Repo
 	gh      *fakeGitHub
 	sent    *[]string
+	llmReqs *[]llmReq
 	local   string
 	remote  string
 	eventID int
+}
+
+// llmReq is the part of an OpenAI chat request the tests look at.
+type llmReq struct {
+	Messages []struct{ Role, Content string }
 }
 
 func script(t *testing.T, body string) string {
@@ -175,7 +181,11 @@ func newHarness(t *testing.T) *harness {
 	}))
 	t.Cleanup(fsSrv.Close)
 
+	var llmReqs []llmReq
 	llmSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var req llmReq
+		json.NewDecoder(r.Body).Decode(&req)
+		llmReqs = append(llmReqs, req)
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": map[string]any{"content": analysis}}}})
 	}))
@@ -211,7 +221,7 @@ func newHarness(t *testing.T) *harness {
 		t.Fatal(err)
 	}
 	e := New(cfg, db, ghc, feishu.New(cfg.Feishu, lark.WithOpenBaseUrl(fsSrv.URL)), ai)
-	return &harness{t: t, ctx: ctx, e: e, db: db, gh: fgh, sent: &sent, local: local, remote: remote}
+	return &harness{t: t, ctx: ctx, e: e, db: db, gh: fgh, sent: &sent, llmReqs: &llmReqs, local: local, remote: remote}
 }
 
 // drain runs due steps until nothing is due.

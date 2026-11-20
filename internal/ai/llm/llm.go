@@ -37,6 +37,9 @@ func newProvider(p config.Provider, timeout time.Duration) (provider.Provider, e
 	return nil, fmt.Errorf("llm protocol %q not supported", p.Protocol)
 }
 
+// retryHint is appended to the user prompt after output failed parse.
+const retryHint = "\n\n上一次输出未通过校验：%v\n请修正后只输出符合要求的 JSON。"
+
 // Client sends prompts to the configured provider, then the fallback.
 type Client struct {
 	cfg       config.LLM
@@ -61,6 +64,7 @@ func New(cfg config.LLM) (*Client, error) {
 // record receives every attempt so the caller can audit it.
 func (c *Client) Complete(ctx context.Context, system, user string, parse func([]byte) error, record func(Call)) error {
 	var lastErr error
+	prompt := user
 	for _, name := range []string{c.cfg.Use, c.cfg.Fallback} {
 		if name == "" {
 			continue
@@ -73,15 +77,19 @@ func (c *Client) Complete(ctx context.Context, system, user string, parse func([
 				case <-time.After(c.backoff * time.Duration(attempt)):
 				}
 			}
-			if lastErr = c.try(ctx, name, system, user, parse, record); lastErr == nil {
+			status, err := c.try(ctx, name, system, prompt, parse, record)
+			if err == nil {
 				return nil
+			}
+			if lastErr = err; status == enum.LLMInvalidOutput {
+				prompt = user + fmt.Sprintf(retryHint, err) // the same prompt tends to get the same wrong answer
 			}
 		}
 	}
 	return fmt.Errorf("llm: all providers failed: %w", lastErr)
 }
 
-func (c *Client) try(ctx context.Context, name, system, user string, parse func([]byte) error, record func(Call)) error {
+func (c *Client) try(ctx context.Context, name, system, user string, parse func([]byte) error, record func(Call)) (enum.LLMStatus, error) {
 	call := Call{Provider: name, Model: c.cfg.Providers[name].Model, Status: enum.LLMOK}
 	start := time.Now()
 	resp, err := c.providers[name].Send(ctx, provider.Request{System: system, User: user})
@@ -98,7 +106,7 @@ func (c *Client) try(ctx context.Context, name, system, user string, parse func(
 	}
 	call.Latency = time.Since(start)
 	record(call)
-	return err
+	return call.Status, err
 }
 
 func stripFence(s string) string {
