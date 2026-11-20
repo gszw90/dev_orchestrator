@@ -12,8 +12,8 @@ dev_orchestrator/
 └── internal/
     ├── config/                 # 加载、展开 ~、校验
     ├── biz/                    # 业务：状态、迁移、调度器、各步骤、卡片动作、Issue 同步、清理
-    ├── dto/                    # 业务数据：entity.go（Task/Issue/Review 等、TaskPatch）、dto.go（AI 结构化结果 §6.2–6.4 与校验）
-    ├── enum/                   # ent model 与 dto 共用的枚举：任务状态、等待原因、卡片动作、角色、运行状态、CI、outbox 等
+    ├── dto/                    # 业务数据与 AI 结构化结果（§6.2–6.4）及校验，按模块分文件：task、issue、approval、agent、review、llm、event、outbox
+    ├── enum/                   # ent model 与 dto 共用的枚举，文件名与 dto 同名对应
     ├── repo/                   # 唯一访问数据库的层：打开 SQLite、ent 自动迁移、事务、ent → dto 转换（copier，按同名字段）
     ├── ent/                    # ent 生成代码（model）；表定义在 ent/schema/*.go（go generate）
     ├── ai/

@@ -52,4 +52,5 @@ bug 修复和小改动可以跳过第 3 步，直接开发。
 - `internal/biz`：业务逻辑。只通过 `repo` 访问数据库，只使用 `dto` 和 `enum`，不引用 `ent`。
 - `internal/repo`：唯一引用 `ent` 的包。事务用 `repo.Tx(ctx, fn)`，fn 内的 repo 调用自动加入该事务。
 - `internal/enum`：所有存库的枚举值；ent schema 字段用 `GoType` 绑定。
+- `internal/dto` 与 `internal/enum` 按功能模块分文件（`task.go`、`issue.go`、`review.go` 等），同一模块在两个包里用同名文件；新增类型放进所属模块的文件，没有合适的就新建模块文件。
 - 修改 `internal/ent/schema` 后运行 `make generate`；生成代码不手改。
