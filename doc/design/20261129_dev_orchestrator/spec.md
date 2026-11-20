@@ -18,7 +18,8 @@ dev_orchestrator/
     ├── ent/                    # ent 生成代码（model）；表定义在 ent/schema/*.go（go generate）
     ├── ai/
     │   ├── agent/              # codex / claude CLI 执行、环境清洗、额度识别
-    │   ├── llm/                # openai 兼容 / anthropic 协议、按名选用、fallback
+    │   ├── llm/                # Client：按名选用、重试、fallback、调用记录；按 protocol 选适配器
+    │   │   └── provider/       # Provider 接口与 Request/Response；openai/、anthropic/ 为官方 SDK 适配器
     │   └── prompts/            # *.md 提示词模板 + schemas/*.json (embed)
     └── platform/
         ├── github/             # go-github 客户端、身份(token)、CI 聚合、合并
@@ -29,7 +30,8 @@ dev_orchestrator/
 - 依赖方向：`main → biz → {repo, dto, ai/*, platform/*}`；`repo → {ent, dto}`；只有 `repo` 引用 `ent`，`biz` 只用 `dto`。适配层互不依赖，`dto`、`enum` 被 `ent/schema`、`repo`、`biz` 共用，`enum` 不依赖任何内部包。
 - 事务：`repo.Tx(ctx, fn)` 把事务放进 ctx，`fn` 内所有 `repo` 调用自动加入同一事务，嵌套调用直接复用（单连接 SQLite 下不会因混用非事务连接而死锁）。`ent` 的未找到 / 唯一约束错误统一为 `repo.ErrNotFound` / `repo.ErrDuplicate`。
 - 不为单实现定义接口（见 [CONSTITUTION](../../CONSTITUTION.md)）：测试用 `httptest` 替换 GitHub/飞书/LLM 的 Base URL，用假 CLI 脚本替换 Agent 命令。
-- Agent 执行器、LLM 协议用 `switch` 分派，不建工厂。
+- Agent 执行器用 `switch` 分派，不建工厂。
+- LLM 协议有两个实现，定义 `provider.Provider` 接口；适配器用官方 SDK（`openai-go`、`anthropic-sdk-go`）把 `Request`/`Response` 转成各协议请求与响应，SDK 自带重试关闭，重试由 `llm.Client` 统一负责并逐次记录。新增协议：在 `provider/` 下加子包，并在 `llm.newProvider` 的 `switch` 加一个分支、放开配置校验。
 
 ## 2. 配置项
 
@@ -611,7 +613,7 @@ type Finding struct {
 | `internal/platform/git` | worktree、提交、推送、ls-remote、diff、受保护路径匹配、测试命令执行 |
 | `internal/platform/feishu` | 长连接、回调分发、发送消息、卡片渲染 |
 | `internal/ai/agent` | codex/claude 执行、环境清洗、额度识别、结果解析 |
-| `internal/ai/llm` | 两协议请求、重试、fallback、调用记录 |
+| `internal/ai/llm` | `Client`（重试、fallback、调用记录）；`provider` 接口与 openai / anthropic 适配器（官方 SDK） |
 | `internal/ai/prompts` | 4 个提示词、3 个 schema |
 | `doc/design/.../prd.md` | 4.1 仓库清单补充工作区位置、清理策略、可选测试命令、受保护路径 |
 | 根目录 `main.go` | 删除 |

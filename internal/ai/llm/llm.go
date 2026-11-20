@@ -1,16 +1,16 @@
-// Package llm calls the internal analysis model over OpenAI-compatible or Anthropic protocols.
+// Package llm calls the internal analysis model through the provider adapters,
+// adding retries, fallback and per-attempt records on top.
 package llm
 
 import (
-	"bytes"
 	"context"
-	"encoding/json"
 	"fmt"
-	"io"
-	"net/http"
 	"strings"
 	"time"
 
+	"dev_orchestrator/internal/ai/llm/provider"
+	"dev_orchestrator/internal/ai/llm/provider/anthropic"
+	"dev_orchestrator/internal/ai/llm/provider/openai"
 	"dev_orchestrator/internal/config"
 	"dev_orchestrator/internal/enum"
 )
@@ -26,15 +26,35 @@ type Call struct {
 	Err          string
 }
 
-// Client sends prompts to the configured provider, then the fallback.
-type Client struct {
-	cfg     config.LLM
-	http    *http.Client
-	backoff time.Duration
+// newProvider picks the adapter for p.Protocol; a new protocol is one subpackage plus one case here.
+func newProvider(p config.Provider, timeout time.Duration) (provider.Provider, error) {
+	switch p.Protocol {
+	case "openai":
+		return openai.New(p, timeout), nil
+	case "anthropic":
+		return anthropic.New(p, timeout), nil
+	}
+	return nil, fmt.Errorf("llm protocol %q not supported", p.Protocol)
 }
 
-func New(cfg config.LLM) *Client {
-	return &Client{cfg: cfg, http: &http.Client{Timeout: cfg.Timeout}, backoff: 2 * time.Second}
+// Client sends prompts to the configured provider, then the fallback.
+type Client struct {
+	cfg       config.LLM
+	providers map[string]provider.Provider
+	backoff   time.Duration
+}
+
+// New builds an adapter for every configured provider.
+func New(cfg config.LLM) (*Client, error) {
+	providers := map[string]provider.Provider{}
+	for name, p := range cfg.Providers {
+		prov, err := newProvider(p, cfg.Timeout)
+		if err != nil {
+			return nil, fmt.Errorf("llm provider %s: %w", name, err)
+		}
+		providers[name] = prov
+	}
+	return &Client{cfg: cfg, providers: providers, backoff: 2 * time.Second}, nil
 }
 
 // Complete asks for JSON; parse rejects bad output, which counts as a failed attempt.
@@ -58,12 +78,12 @@ func (c *Client) Complete(ctx context.Context, system, user string, parse func([
 }
 
 func (c *Client) try(ctx context.Context, name, system, user string, parse func([]byte) error, record func(Call)) error {
-	p := c.cfg.Providers[name]
-	call := Call{Provider: name, Model: p.Model, Status: enum.LLMOK}
+	call := Call{Provider: name, Model: c.cfg.Providers[name].Model, Status: enum.LLMOK}
 	start := time.Now()
-	text, err := c.send(ctx, p, system, user, &call)
+	resp, err := c.providers[name].Send(ctx, provider.Request{System: system, User: user})
+	call.InputTokens, call.OutputTokens = resp.InputTokens, resp.OutputTokens
 	if err == nil {
-		if err = parse([]byte(stripFence(text))); err != nil {
+		if err = parse([]byte(stripFence(resp.Text))); err != nil {
 			call.Status = enum.LLMInvalidOutput
 		}
 	} else {
@@ -75,73 +95,6 @@ func (c *Client) try(ctx context.Context, name, system, user string, parse func(
 	call.Latency = time.Since(start)
 	record(call)
 	return err
-}
-
-type usage struct {
-	PromptTokens     *int `json:"prompt_tokens"`
-	CompletionTokens *int `json:"completion_tokens"`
-	InputTokens      *int `json:"input_tokens"`
-	OutputTokens     *int `json:"output_tokens"`
-}
-
-func (c *Client) send(ctx context.Context, p config.Provider, system, user string, call *Call) (string, error) {
-	var resp struct {
-		Choices []struct {
-			Message struct{ Content string } `json:"message"`
-		} `json:"choices"`
-		Content []struct{ Text string } `json:"content"`
-		Usage   usage                   `json:"usage"`
-	}
-	if p.Protocol == "anthropic" {
-		body := map[string]any{"model": p.Model, "max_tokens": 8192, "system": system,
-			"messages": []any{map[string]string{"role": "user", "content": user}}}
-		header := http.Header{"x-api-key": {p.APIKey}, "anthropic-version": {"2023-06-01"}}
-		if err := c.post(ctx, p.BaseURL+"/v1/messages", header, body, &resp); err != nil {
-			return "", err
-		}
-		call.InputTokens, call.OutputTokens = resp.Usage.InputTokens, resp.Usage.OutputTokens
-		if len(resp.Content) == 0 {
-			return "", fmt.Errorf("anthropic: empty content")
-		}
-		return resp.Content[0].Text, nil
-	}
-	body := map[string]any{"model": p.Model, "response_format": map[string]string{"type": "json_object"},
-		"messages": []any{map[string]string{"role": "system", "content": system}, map[string]string{"role": "user", "content": user}}}
-	header := http.Header{}
-	if p.APIKey != "" {
-		header.Set("Authorization", "Bearer "+p.APIKey)
-	}
-	if err := c.post(ctx, p.BaseURL+"/chat/completions", header, body, &resp); err != nil {
-		return "", err
-	}
-	call.InputTokens, call.OutputTokens = resp.Usage.PromptTokens, resp.Usage.CompletionTokens
-	if len(resp.Choices) == 0 {
-		return "", fmt.Errorf("openai: empty choices")
-	}
-	return resp.Choices[0].Message.Content, nil
-}
-
-func (c *Client) post(ctx context.Context, url string, header http.Header, body, out any) error {
-	raw, err := json.Marshal(body)
-	if err != nil {
-		return err
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodPost, url, bytes.NewReader(raw))
-	if err != nil {
-		return err
-	}
-	req.Header = header
-	req.Header.Set("Content-Type", "application/json")
-	resp, err := c.http.Do(req)
-	if err != nil {
-		return fmt.Errorf("post %s: %w", url, err)
-	}
-	defer resp.Body.Close()
-	data, _ := io.ReadAll(io.LimitReader(resp.Body, 4<<20))
-	if resp.StatusCode/100 != 2 {
-		return fmt.Errorf("post %s: status %d: %.300s", url, resp.StatusCode, data)
-	}
-	return json.Unmarshal(data, out)
 }
 
 func stripFence(s string) string {

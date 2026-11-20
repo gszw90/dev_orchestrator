@@ -41,6 +41,7 @@ func openAIServer(t *testing.T, replies ...string) *httptest.Server {
 			w.WriteHeader(500)
 			return
 		}
+		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]any{
 			"choices": []any{map[string]any{"message": map[string]any{"content": reply}}},
 			"usage":   map[string]any{"prompt_tokens": 3, "completion_tokens": 4},
@@ -56,6 +57,7 @@ func anthropicServer(t *testing.T, reply string) *httptest.Server {
 		if r.URL.Path != "/v1/messages" || r.Header.Get("x-api-key") != "k" || !strings.Contains(string(body), `"system"`) {
 			t.Errorf("bad request %s %s", r.URL.Path, body)
 		}
+		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]any{
 			"content": []any{map[string]any{"type": "text", "text": reply}},
 			"usage":   map[string]any{"input_tokens": 1, "output_tokens": 2},
@@ -65,8 +67,11 @@ func anthropicServer(t *testing.T, reply string) *httptest.Server {
 	return srv
 }
 
-func client(use, fallback string, providers map[string]config.Provider) (*Client, *[]Call) {
-	c := New(config.LLM{Use: use, Fallback: fallback, MaxRetries: 1, Providers: providers, Timeout: 5e9})
+func client(t *testing.T, use, fallback string, providers map[string]config.Provider) (*Client, *[]Call) {
+	c, err := New(config.LLM{Use: use, Fallback: fallback, MaxRetries: 1, Providers: providers, Timeout: 5e9})
+	if err != nil {
+		t.Fatal(err)
+	}
 	c.backoff = 0
 	return c, &[]Call{}
 }
@@ -75,7 +80,7 @@ func record(calls *[]Call) func(Call) { return func(c Call) { *calls = append(*c
 
 func TestRetriesInvalidOutputThenSucceeds(t *testing.T) {
 	srv := openAIServer(t, `{"ok":false}`, "```json\n{\"ok\":true}\n```")
-	c, calls := client("a", "", map[string]config.Provider{"a": {Protocol: "openai", BaseURL: srv.URL, APIKey: "k", Model: "m"}})
+	c, calls := client(t, "a", "", map[string]config.Provider{"a": {Protocol: "openai", BaseURL: srv.URL, APIKey: "k", Model: "m"}})
 	var out answer
 	if err := c.Complete(context.Background(), "sys", "user", parseAnswer(&out), record(calls)); err != nil || !out.OK {
 		t.Fatalf("out=%v err=%v", out, err)
@@ -91,7 +96,7 @@ func TestRetriesInvalidOutputThenSucceeds(t *testing.T) {
 func TestFallsBackToAnthropic(t *testing.T) {
 	bad := openAIServer(t, "500")
 	good := anthropicServer(t, `{"ok":true}`)
-	c, calls := client("a", "b", map[string]config.Provider{
+	c, calls := client(t, "a", "b", map[string]config.Provider{
 		"a": {Protocol: "openai", BaseURL: bad.URL, APIKey: "k", Model: "m"},
 		"b": {Protocol: "anthropic", BaseURL: good.URL, APIKey: "k", Model: "m"},
 	})
@@ -106,11 +111,18 @@ func TestFallsBackToAnthropic(t *testing.T) {
 
 func TestAllFail(t *testing.T) {
 	bad := openAIServer(t, "500")
-	c, calls := client("a", "", map[string]config.Provider{"a": {Protocol: "openai", BaseURL: bad.URL, APIKey: "k", Model: "m"}})
+	c, calls := client(t, "a", "", map[string]config.Provider{"a": {Protocol: "openai", BaseURL: bad.URL, APIKey: "k", Model: "m"}})
 	if err := c.Complete(context.Background(), "sys", "user", parseAnswer(&answer{}), record(calls)); err == nil {
 		t.Fatal("want error")
 	}
 	if len(*calls) != 2 || (*calls)[0].Status != "error" {
 		t.Fatalf("calls = %+v", *calls)
+	}
+}
+
+// A protocol without an adapter must fail at startup, not on the first call.
+func TestNewRejectsUnknownProtocol(t *testing.T) {
+	if _, err := New(config.LLM{Providers: map[string]config.Provider{"a": {Protocol: "gemini"}}}); err == nil {
+		t.Fatal("want error")
 	}
 }

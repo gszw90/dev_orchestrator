@@ -60,8 +60,12 @@ func run(ctx context.Context, path string) error {
 	if err != nil {
 		return err
 	}
+	ai, err := llm.New(cfg.LLM)
+	if err != nil {
+		return err
+	}
 	fs := feishu.New(cfg.Feishu)
-	engine := biz.New(cfg, db, gh, fs, llm.New(cfg.LLM))
+	engine := biz.New(cfg, db, gh, fs, ai)
 
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()

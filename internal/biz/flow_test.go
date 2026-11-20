@@ -176,6 +176,7 @@ func newHarness(t *testing.T) *harness {
 	t.Cleanup(fsSrv.Close)
 
 	llmSrv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]any{"choices": []any{map[string]any{"message": map[string]any{"content": analysis}}}})
 	}))
 	t.Cleanup(llmSrv.Close)
@@ -205,7 +206,11 @@ func newHarness(t *testing.T) *harness {
 	}
 	t.Cleanup(func() { db.Close() })
 	ghc, _ := github.New("tok", ghSrv.URL+"/")
-	e := New(cfg, db, ghc, feishu.New(cfg.Feishu, lark.WithOpenBaseUrl(fsSrv.URL)), llm.New(cfg.LLM))
+	ai, err := llm.New(cfg.LLM)
+	if err != nil {
+		t.Fatal(err)
+	}
+	e := New(cfg, db, ghc, feishu.New(cfg.Feishu, lark.WithOpenBaseUrl(fsSrv.URL)), ai)
 	return &harness{t: t, ctx: ctx, e: e, db: db, gh: fgh, sent: &sent, local: local, remote: remote}
 }
 
