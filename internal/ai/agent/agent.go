@@ -97,7 +97,9 @@ func execute(ctx context.Context, req Request, argv []string) ([]byte, error) {
 	err = cmd.Run()
 	tail := out.Bytes()[max(0, out.Len()-outputTail):]
 	if ctx.Err() != nil {
-		syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+		if cmd.Process != nil { // nil when ctx ended before the CLI started
+			syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+		}
 		return tail, fmt.Errorf("agent %s: %w", req.Provider.Type, ctx.Err())
 	}
 	if err != nil {

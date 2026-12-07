@@ -2,6 +2,7 @@ package agent
 
 import (
 	"context"
+	"errors"
 	"os"
 	"path/filepath"
 	"slices"
@@ -72,6 +73,15 @@ func TestTimeoutKillsProcess(t *testing.T) {
 	}
 	if time.Since(start) > 5*time.Second {
 		t.Fatal("process not killed on timeout")
+	}
+}
+
+func TestCancelledBeforeStartReturnsError(t *testing.T) {
+	// Shutdown can cancel ctx before the CLI starts; there is no process to kill then.
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := Run(ctx, request(t, "claude", `cat > /dev/null`)); !errors.Is(err, context.Canceled) {
+		t.Fatalf("err = %v, want context.Canceled", err)
 	}
 }
 
