@@ -83,7 +83,7 @@ func (r *Repo) Tx(ctx context.Context, fn func(ctx context.Context) error) error
 		return fmt.Errorf("begin tx: %w", err)
 	}
 	if err := fn(ent.NewTxContext(ctx, tx)); err != nil {
-		tx.Rollback()
+		_ = tx.Rollback()
 		return err
 	}
 	if err := tx.Commit(); err != nil {
