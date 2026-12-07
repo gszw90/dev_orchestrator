@@ -111,11 +111,11 @@ type Feishu struct {
 }
 
 // DefaultPath is used when -config is not given.
-const DefaultPath = "~/.config/dev_orchestrator/config.yaml"
+const DefaultPath = "./etc/config.yaml"
 
 func defaults() Config {
 	return Config{
-		DB:  DB{Driver: enum.DriverSQLite, DSN: "~/.local/share/dev_orchestrator/do.sql"},
+		DB:  DB{Driver: enum.DriverSQLite, DSN: "./.data/do.sql"},
 		LLM: LLM{Timeout: 120 * time.Second, MaxRetries: 2},
 		Agents: Agents{
 			MaxConcurrent: 1,

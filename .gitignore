@@ -2,3 +2,7 @@
 .vscode
 .DS_Store
 bin
+.local
+.data
+local_config.yaml
+.claude
