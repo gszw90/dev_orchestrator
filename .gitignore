@@ -6,3 +6,4 @@ bin
 .data
 local_config.yaml
 .claude
+etc/config.yaml

@@ -1,5 +1,5 @@
 # dev_orchestrator 配置示例
-# 复制到 ~/.config/dev_orchestrator/config.yaml（或用 -config 指定）。
+# 复制到 etc/config.yaml（默认路径，或用 -config 指定）。
 # 文件包含明文密钥，注意不要提交到代码仓库。
 # 路径支持 ~ 展开；时长写法如 90s、30m、2h。
 
