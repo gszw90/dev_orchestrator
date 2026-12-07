@@ -35,12 +35,12 @@ dev_orchestrator/
 
 ## 2. 配置项
 
-默认路径 `~/.config/dev_orchestrator/config.yaml`，可用 `-config` 覆盖。路径值支持 `~` 展开。所有值（含 `api_key`、`app_secret`）直接写明文，不读环境变量。
+默认路径 `./etc/config.yaml`，可用 `-config` 覆盖。路径值支持 `~` 展开，相对路径按启动目录解析为绝对路径（git 与 Agent 在其他目录运行）。所有值（含 `api_key`、`app_secret`）直接写明文，不读环境变量。
 
 ```yaml
 db:
   driver: sqlite
-  dsn: ~/.local/share/dev_orchestrator/do.sql
+  dsn: .data/do.sql
 
 llm:
   use: deepseek
@@ -98,7 +98,7 @@ feishu:
 | 配置 | 默认值 | 说明 |
 |---|---|---|
 | `db.driver` | `sqlite` | 本期仅 `sqlite`（`modernc.org/sqlite`）；后期可扩展 `mysql` / `pgsql`：在 `repo.Open` 的 driver 分支加对应驱动与连接设置、放开配置校验，并准备各自的迁移脚本（§9 为 SQLite 方言） |
-| `db.dsn` | `~/.local/share/dev_orchestrator/do.sql` | 数据库文件；其所在目录同时存放锁文件 `lock` 与 Agent 日志 `logs/`（下文称数据目录） |
+| `db.dsn` | `./.data/do.sql` | 数据库文件；其所在目录同时存放锁文件 `lock` 与 Agent 日志 `logs/`（下文称数据目录） |
 | `llm.use` | 必填 | 必须是 `providers` 中的键 |
 | `llm.fallback` | 空 | 可选；不能等于 `use` |
 | `llm.providers.*.protocol` | 必填 | `openai` / `anthropic` |
