@@ -138,7 +138,7 @@ func defaults() Config {
 
 // Load reads, expands, defaults and validates the config file.
 func Load(path string) (*Config, error) {
-	path = expandHome(path)
+	path = absPath(path)
 	raw, err := os.ReadFile(path)
 	if err != nil {
 		return nil, fmt.Errorf("read config: %w", err)
@@ -158,7 +158,7 @@ func Load(path string) (*Config, error) {
 }
 
 func (c *Config) fill() {
-	c.DB.DSN = expandHome(c.DB.DSN)
+	c.DB.DSN = absPath(c.DB.DSN)
 	for name, p := range c.Agents.Providers {
 		if p.Command == "" {
 			p.Command = string(p.Type) // the CLI is named after its type
@@ -167,8 +167,8 @@ func (c *Config) fill() {
 	}
 	for i := range c.Repositories {
 		r := &c.Repositories[i]
-		r.LocalPath = expandHome(r.LocalPath)
-		r.WorktreePath = expandHome(r.WorktreePath)
+		r.LocalPath = absPath(r.LocalPath)
+		r.WorktreePath = absPath(r.WorktreePath)
 		if r.WorktreePath == "" {
 			r.WorktreePath = filepath.Join(r.LocalPath, ".worktree")
 		}
@@ -280,13 +280,19 @@ func (c *Config) Secrets() []string {
 	return out
 }
 
-func expandHome(p string) string {
-	if p != "~" && !strings.HasPrefix(p, "~/") {
+// absPath expands ~ and resolves p against the working directory; "" stays "" so defaults still apply.
+// Paths must be absolute: git -C and agents run in other directories.
+func absPath(p string) string {
+	if p == "" {
 		return p
 	}
-	home, err := os.UserHomeDir()
-	if err != nil {
-		return p
+	if p == "~" || strings.HasPrefix(p, "~/") {
+		if home, err := os.UserHomeDir(); err == nil {
+			p = filepath.Join(home, strings.TrimPrefix(p, "~"))
+		}
 	}
-	return filepath.Join(home, strings.TrimPrefix(p, "~"))
+	if abs, err := filepath.Abs(p); err == nil {
+		return abs
+	}
+	return p
 }

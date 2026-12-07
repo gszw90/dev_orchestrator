@@ -99,3 +99,21 @@ func TestLoadRejectsInvalid(t *testing.T) {
 		})
 	}
 }
+
+func TestLoadResolvesRelativePaths(t *testing.T) {
+	// Agents and git run in other directories, and the agent deny rule needs an absolute config path.
+	body := strings.Replace(validYAML, "~/do/do.sql", ".data/do.sql", 1)
+	path := writeConfig(t, strings.Replace(body, "local_path: REPO", "local_path: repo", 1))
+	t.Chdir(filepath.Dir(path))
+	wd, _ := os.Getwd()
+	cfg, err := Load("config.yaml")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if cfg.Path != filepath.Join(wd, "config.yaml") || cfg.DB.DSN != filepath.Join(wd, ".data/do.sql") {
+		t.Fatalf("path = %q, dsn = %q", cfg.Path, cfg.DB.DSN)
+	}
+	if r := cfg.Repositories[0]; r.LocalPath != filepath.Join(wd, "repo") || r.WorktreePath != filepath.Join(wd, "repo/.worktree") {
+		t.Fatalf("repo paths: %+v", r)
+	}
+}
