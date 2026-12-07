@@ -130,7 +130,16 @@ func (e *Engine) start(ctx context.Context, t *dto.Task) {
 				<-e.slots
 			}
 		}()
-		e.runStep(stepCtx, t)
+		// The due query may predate a step that just finished or backed off; rerunning it would repeat an agent run.
+		cur, err := e.db.Task(stepCtx, t.ID)
+		if err != nil {
+			slog.Error("reload task", "task", t.ID, "err", err)
+			return
+		}
+		if cur.Rev != t.Rev || cur.NextRunAt == nil || cur.NextRunAt.After(e.now()) {
+			return
+		}
+		e.runStep(stepCtx, cur)
 	})
 }
 

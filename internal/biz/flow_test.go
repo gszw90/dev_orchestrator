@@ -492,3 +492,21 @@ func TestTakeoverCompletesWhenPRClosedByHand(t *testing.T) {
 		t.Fatal("immediate policy must clean after a manual merge")
 	}
 }
+
+func TestStaleSnapshotDoesNotRunStep(t *testing.T) {
+	// The task backs off between the due query and start; the snapshot must not run the step again.
+	h := newHarness(t)
+	h.e.syncAll(h.ctx)
+	due, err := h.db.DueTasks(h.ctx, h.e.now(), 1)
+	if err != nil || len(due) != 1 {
+		t.Fatalf("due = %v, %v", due, err)
+	}
+	if err := h.e.reschedule(h.ctx, due[0], time.Hour); err != nil {
+		t.Fatal(err)
+	}
+	h.e.start(h.ctx, due[0])
+	h.e.wg.Wait()
+	if n := len(*h.llmReqs); n != 0 {
+		t.Fatalf("stale snapshot ran the analyze step: %d llm requests", n)
+	}
+}
